@@ -1,6 +1,6 @@
 {
-  "version": "18.6",
-  "build": 57,
-  "notes": "Instant OTA UI update",
+  "version": "19.0",
+  "build": 58,
+  "notes": "v19.0 OTA: Spotify & Apple Music 320k Link Matcher, Smooth ExoPlayer Fade Transitions (JioSaavn 320k & Offline), Smart Queue Tools (Sort/Shuffle/History), and Hi-Res FLAC/WAV Badge.",
   "url": "index.html"
 }

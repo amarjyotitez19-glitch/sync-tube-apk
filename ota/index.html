@@ -1562,6 +1562,20 @@
       margin-left: 5px;
       vertical-align: middle;
     }
+    .hires-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 214, 10, 0.18);
+      border: 1px solid rgba(255, 214, 10, 0.48);
+      color: var(--amber);
+      margin-left: 5px;
+      vertical-align: middle;
+      letter-spacing: 0.02em;
+    }
     .src-tag {
       display: inline-flex;
       align-items: center;
@@ -2348,7 +2362,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v18.6 OTA Live</span>
+          <span class="sec-sub">v19.0 OTA Edition</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -2509,7 +2523,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v18.6</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v19.0</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -2527,7 +2541,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v18.6</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v19.0</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -2623,7 +2637,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v18.6 (Build 57) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v19.0 (Build 58) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -2857,6 +2871,7 @@
         <h3>Up Next (<span id="qCnt">0</span>)</h3>
         <div style="display:flex;gap:6px;align-items:center;">
           <button id="radioBtn" class="auto-pill on">Auto Radio: ON</button>
+          <button id="sortQBtn" class="btn-ghost btn-sm" title="Sort, Shuffle Remaining &amp; Queue History">Tools</button>
           <button id="dedupeQBtn" class="btn-ghost btn-sm" title="Remove duplicate songs">Dedupe</button>
           <button id="clearQBtn" class="btn-ghost btn-sm">Clear</button>
         </div>
@@ -3145,7 +3160,8 @@
     let reqCounter = 1;
     const cbSearch = new Map(), cbRadio = new Map(), cbAlbum = new Map(), cbArtist = new Map(), cbLyrics = new Map(), cbPlImport = new Map(), cbOtaCheck = new Map(), cbOtaApply = new Map(), cbCharts = new Map(), cbCounterpart = new Map(), cbFallback = new Map(), cbValidate = new Map(), cbSuggest = new Map(), cbDirectAudio = new Map(), cbYtFallback = new Map();
     let counterpartSeq = 0;
-    let localVer = { versionCode: 57, versionName: "18.6" };
+    const OTA_UI_VER = "19.0", OTA_UI_BUILD = 58;
+    let localVer = { versionCode: 58, versionName: "19.0" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     const LOCAL_ART_FALLBACK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FE4428"/><stop offset="100%" stop-color="#FF8777"/></linearGradient></defs><rect width="200" height="200" rx="28" fill="url(#g)"/><path fill="#fff" d="M97 46l46-10c5-1 10 3 10 8v26c0 4-3 8-7 9l-35 8v55c0 18-15 32-34 32-18 0-30-12-30-27 0-17 14-30 33-30 5 0 10 1 13 2V53c0-4 2-6 4-7z"/></svg>');
@@ -3299,6 +3315,118 @@
         return v && v.length === 11 ? v : null;
       } catch { return null; }
     }
+    function isHiResTrack(tr) {
+      if (!tr || !tr.isLocal) return false;
+      const hay = `${tr.localUri || ""} ${tr.title || ""} ${tr.channel || ""}`.toLowerCase();
+      return /\.(flac|wav|alac|aiff|aif|dsf)\b|\b(flac|lossless|24-?bit|hi-?res)\b/.test(hay);
+    }
+
+    function detectExternalMusicLink(inp) {
+      const m = String(inp || "").trim().match(/https?:\/\/[^\s]+/i);
+      if (!m) return null;
+      try {
+        const u = new URL(m[0]);
+        const host = u.hostname.toLowerCase();
+        if (host.includes("spotify.com") || host === "spotify.link" || host.endsWith(".spotify.link")) {
+          return { provider: "spotify", url: u.href };
+        }
+        if (host.includes("music.apple.com") || host.includes("itunes.apple.com")) {
+          const trackId = u.searchParams.get("i") || (u.pathname.match(/\/(?:song|album)\/[^/]+\/(\d+)/)?.[1] || "");
+          const slugMatch = u.pathname.match(/\/(?:song|album)\/([^/]+)/);
+          const slugHint = slugMatch ? decodeURIComponent(slugMatch[1]).replace(/[-_]+/g, " ").trim() : "";
+          return { provider: "apple", url: u.href, trackId, slugHint };
+        }
+      } catch {}
+      return null;
+    }
+
+    async function resolveExternalMusicLink(ext, fromShare = false) {
+      const pName = ext.provider === "spotify" ? "Spotify" : "Apple Music";
+      if (!fromShare) {
+        $("resTitle").textContent = `Matching ${pName} → 320k`;
+        $("resMeta").textContent = "Resolving...";
+        $("searchResults").innerHTML = `<div class="empty"><div class="spin"></div>Matching your ${pName} link to JioSaavn 320 kbps...</div>`;
+      } else {
+        toast(`Matching ${pName} link to 320k...`);
+      }
+
+      let query = "";
+      try {
+        if (ext.provider === "spotify") {
+          const r = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(ext.url)}`);
+          if (r.ok) {
+            const d = await r.json();
+            const cleanT = String(d.title || "").replace(/\s*[-|–]\s*song\s+by\s+/i, " ").replace(/\s*\|\s*Spotify$/i, "").trim();
+            const author = String(d.author_name || "").trim();
+            query = author && !cleanT.toLowerCase().includes(author.toLowerCase()) ? `${cleanT} ${author}` : cleanT;
+          }
+        } else if (ext.provider === "apple") {
+          if (ext.trackId) {
+            const r = await fetch(`https://itunes.apple.com/lookup?id=${encodeURIComponent(ext.trackId)}`);
+            if (r.ok) {
+              const d = await r.json();
+              const item = Array.isArray(d.results) ? (d.results.find((x) => x.trackName) || d.results[0]) : null;
+              if (item) {
+                const t = item.trackName || item.collectionName || "";
+                const a = item.artistName || "";
+                query = `${t} ${a}`.trim();
+              }
+            }
+          }
+          if (!query && ext.slugHint) query = ext.slugHint;
+        }
+      } catch {
+        if (ext.slugHint) query = ext.slugHint;
+      }
+
+      if (!query) {
+        if (!fromShare) {
+          $("resMeta").textContent = "Could not read link";
+          $("searchResults").innerHTML = `<div class="empty">Could not read this ${pName} link. Try searching the song name directly!</div>`;
+        } else {
+          toast(`Could not read ${pName} link — try searching by name`);
+        }
+        return;
+      }
+
+      if (!window.AndroidBridge?.searchMusicV16 && !window.AndroidBridge?.searchMusic) {
+        toast(`Matched: ${query}`);
+        return;
+      }
+
+      const id = reqCounter++;
+      cbSearch.set(id, (res) => {
+        const items = (res?.ok && Array.isArray(res.items)) ? res.items.filter((x) => x?.videoId) : [];
+        if (!items.length) {
+          if (!fromShare) {
+            $("resTitle").textContent = `${pName} Match: "${query}"`;
+            $("resMeta").textContent = "0 results";
+            $("searchResults").innerHTML = `<div class="empty">No 320k match found for "${esc(query)}".</div>`;
+          } else {
+            toast(`No match found for "${query}"`);
+          }
+          return;
+        }
+        const best = items[0];
+        if (!fromShare) {
+          $("resTitle").textContent = `${pName} → 320k: "${query}"`;
+          $("resMeta").textContent = `${items.length} matches`;
+          const box = $("searchResults"); box.innerHTML = "";
+          items.forEach((it) => { rememberArt(it); box.appendChild(buildTrackRow(it, { showRadio: true, showSource: true })); });
+        }
+        rememberArt(best);
+        addTrack(best, true);
+        const srcLbl = String(best.videoId || "").startsWith("js_") ? "JioSaavn 320k" : "YT Music";
+        toast(`Matched ${pName} → ${srcLbl}!`);
+      });
+
+      if (window.AndroidBridge.searchMusicV16) {
+        window.AndroidBridge.searchMusicV16(query, "music", "all", id);
+      } else {
+        window.AndroidBridge.searchMusic(query, "music", id);
+      }
+    }
+
     function extractPlId(inp) {
       const txt = (inp || "").trim();
       if (/^(PL|OLAK5uy_|RDCLAK5uy_|UU|FL)[a-zA-Z0-9_-]{10,}$/.test(txt)) return txt;
@@ -3455,7 +3583,7 @@
       const pure = Boolean(audioFx.pureBypass || (curTr?.videoId && isSongPureBypass(curTr.videoId)));
       const profLbl = audioFx.songProfileLabel || "Bass+";
       const srcTag = playingLocalMode
-        ? (playingNativeRemote ? (activeStreamLabel || "JioSaavn 320k") : "Offline")
+        ? (playingNativeRemote ? (activeStreamLabel || "JioSaavn 320k") : (isHiResTrack(curTr) ? "Hi-Res Lossless" : "Offline"))
         : "YTM Web";
       $("artTag").textContent = pure ? `Pure · ${srcTag}` : `${profLbl} · ${srcTag}`;
     }
@@ -4820,7 +4948,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v18.6`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v19.0`;
     }
 
     function renderHome() {
@@ -5070,7 +5198,7 @@
             : '<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#fe4428,#3b82f6);color:#fff;font-weight:800;">♫</div>';
           row.innerHTML = `
             <div class="thumb sq">${locCov}${lt.duration ? `<span class="dur">${esc(lt.duration)}</span>` : ""}</div>
-            <div class="t-info"><div class="t-title">${esc(lt.title)}<span class="local-tag">Offline</span></div><div class="t-meta">${esc(lt.channel || lt.artist || "Offline Device Audio")}</div></div>
+            <div class="t-info"><div class="t-title">${esc(lt.title)}${isHiResTrack(lt) ? '<span class="hires-tag">Hi-Res</span>' : '<span class="local-tag">Offline</span>'}</div><div class="t-meta">${esc(lt.channel || lt.artist || "Offline Device Audio")}</div></div>
             <div class="t-acts"><button class="ico-btn danger rm-loc">×</button></div>`;
           row.querySelector(".thumb").addEventListener("click", () => addTrack(lt, true));
           row.querySelector(".t-info").addEventListener("click", () => addTrack(lt, true));
@@ -5165,6 +5293,8 @@
       hideSearchSuggestions();
       const q = (raw || "").trim();
       if (!q) return;
+      const extLink = detectExternalMusicLink(q);
+      if (extLink) { resolveExternalMusicLink(extLink, false); return; }
       const pl = extractPlId(q), vid = extractVid(q);
       if (pl && !vid) { importPlaylistById(pl); return; }
       if (vid) {
@@ -5378,7 +5508,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "18.6", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "19.0", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -5542,9 +5672,9 @@
           </div>
 
           <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:2px;">
-            <div style="font-size:0.86rem;font-weight:750;margin-bottom:8px;">Dual-Deck Crossfade Mix</div>
+            <div style="font-size:0.86rem;font-weight:750;margin-bottom:8px;">Smooth Fade &amp; Crossfade Mix</div>
             <div class="p-grid" id="cfGrid"></div>
-            <div class="sec-sub" style="margin-top:6px;">Smoothly blends tracks when playing through the web deck fallback.</div>
+            <div class="sec-sub" style="margin-top:6px;">Smooth fade-out/fade-in on JioSaavn 320k &amp; Offline Audio, plus dual-deck overlap on web fallback.</div>
           </div>`;
 
         const engLbl = box.querySelector("#dspEngineLbl");
@@ -6286,13 +6416,20 @@
         }
       }
 
-      // True Dual-Deck Overlap Crossfade (2s-8s) when Next track is pre-buffered!
-      if (!playingLocalMode && crossfadeSec > 0 && !crossfadeActive && isPlayingNow && dur > 15 && !sleepEndTrack && repeatMode !== "one" && !(abStart !== null && abEnd !== null)) {
+      // Smooth ExoPlayer Fade Transitions (JioSaavn 320k & Offline) + Dual-Deck Overlap Crossfade (YT Web)!
+      if (crossfadeSec > 0 && !crossfadeActive && isPlayingNow && dur > 15 && !sleepEndTrack && repeatMode !== "one" && !(abStart !== null && abEnd !== null)) {
         const rem = dur - cur;
         const nextIdx = (currentIndex + 1 < queue.length) ? (currentIndex + 1) : (repeatMode === "all" && queue.length > 1 ? 0 : -1);
-        if (rem <= crossfadeSec && rem > 0.6 && nextIdx >= 0) {
+        if (playingLocalMode) {
+          if (rem <= crossfadeSec && rem > 0.25 && nextIdx >= 0) {
+            crossfadeMul = Math.max(0.08, rem / crossfadeSec);
+          } else if (cur < 1.6) {
+            crossfadeMul = Math.max(0.18, Math.min(1.0, cur / 1.6));
+          } else {
+            crossfadeMul = 1.0;
+          }
+        } else if (rem <= crossfadeSec && rem > 0.6 && nextIdx >= 0) {
           if (!triggerDualDeckCrossfade(nextIdx)) {
-            // Smooth fallback fade if next deck is still cold
             crossfadeMul = Math.max(0.12, rem / crossfadeSec);
           }
         } else if (cur < 1.8) {
@@ -6464,9 +6601,11 @@
     window.__onBackupImport = (raw) => { try { const r = JSON.parse(raw); if (r.ok && r.content) applyBackupJson(r.content); else toast(r.error || "Import failed"); } catch {} };
     window.__onDeepLinkRoom = (roomId) => { if (roomId) { joinRoom(roomId, false); switchTab("tabStudio"); } };
     window.__onSharedLink = (txt) => {
+      const extLink = detectExternalMusicLink(txt);
+      if (extLink) { resolveExternalMusicLink(extLink, true); return; }
       const pl = extractPlId(txt), vid = extractVid(txt);
       if (pl && !vid) { importPlaylistById(pl); return; }
-      if (!vid) return toast("No YouTube Music link found");
+      if (!vid) return toast("No supported music link found");
       toast("Verifying YouTube Music audio...");
       handleStrictDirectAudioLink(vid, true);
     };
@@ -6542,7 +6681,7 @@
       document.querySelectorAll("#searchSourceBar .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.src === searchSource));
       const srcLbl = { all: "JioSaavn 320k + YT Music", jiosaavn: "JioSaavn 320k", yt: "YouTube Music" }[searchSource] || "JioSaavn 320k + YT Music";
       $("searchInput").placeholder = {
-        music: `Search ${srcLbl} songs or paste link`,
+        music: `Search ${srcLbl} or paste YT / Spotify / Apple link`,
         album: `Search ${srcLbl} albums (e.g. Aashiqui 2)`,
         artist: `Search ${srcLbl} artists (e.g. Zubeen Garg)`
       }[searchMode] || `Search ${srcLbl}`;
@@ -7157,6 +7296,71 @@
       } catch {}
     };
 
+    function openQueueToolsModal() {
+      haptic("light");
+      const remCount = Math.max(0, queue.length - Math.max(0, currentIndex + 1));
+      openModal("Smart Queue Tools", (box) => {
+        const mkBtn = (label, primary, fn) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = primary ? "btn-primary" : "btn-ghost";
+          b.textContent = label;
+          b.addEventListener("click", fn);
+          return b;
+        };
+
+        const applyUpcoming = (transformFn, msg) => {
+          if (isLockedForMe()) return toast("Room is locked by Host");
+          if (remCount < 2) return toast("Need at least 2 upcoming tracks");
+          haptic("medium");
+          captureQueueUndo("Modified Up Next order");
+          const head = queue.slice(0, currentIndex + 1);
+          const tail = transformFn(queue.slice(currentIndex + 1));
+          queue = [...head, ...tail];
+          renderQueue();
+          pushRoomState(isPlayingNow, getActivePosDur().pos);
+          closeModal();
+          toast(msg);
+        };
+
+        box.appendChild(mkBtn("Play Similar 320k Radio Mix", true, () => {
+          const seed = queue[currentIndex];
+          if (!seed) return toast("Play a song first");
+          haptic("medium");
+          closeModal();
+          fetchRadio(seed, false);
+          toast(`Adding similar tracks to "${seed.title.slice(0, 22)}"...`);
+        }));
+
+        box.appendChild(mkBtn(`Shuffle Remaining (${remCount})`, false, () => {
+          applyUpcoming((tail) => fisherYates(tail), "Shuffled upcoming queue!");
+        }));
+
+        box.appendChild(mkBtn(`Sort Remaining A–Z (${remCount})`, false, () => {
+          applyUpcoming((tail) => [...tail].sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""))), "Sorted upcoming A–Z");
+        }));
+
+        box.appendChild(mkBtn(`Sort Remaining by Artist (${remCount})`, false, () => {
+          applyUpcoming((tail) => [...tail].sort((a, b) => String(a.channel || "").localeCompare(String(b.channel || "")) || String(a.title || "").localeCompare(String(b.title || ""))), "Sorted upcoming by Artist");
+        }));
+
+        box.appendChild(mkBtn(`Reverse Remaining (${remCount})`, false, () => {
+          applyUpcoming((tail) => [...tail].reverse(), "Reversed upcoming order");
+        }));
+
+        box.appendChild(mkBtn(`Queue History (${historySongs.length})`, false, () => {
+          openModal("Recently Played History", (hbox) => {
+            if (!historySongs.length) {
+              hbox.innerHTML = '<div class="empty">Songs you play appear here so you can jump back anytime.</div>';
+              return;
+            }
+            historySongs.slice(0, 20).forEach((t) => hbox.appendChild(buildTrackRow(t)));
+          });
+        }));
+      });
+    }
+
+    $("sortQBtn").addEventListener("click", openQueueToolsModal);
     $("dedupeQBtn").addEventListener("click", dedupeQueue);
     $("addLocalAudioBtn").addEventListener("click", () => {
       haptic("light");
@@ -7620,7 +7824,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v18.6 OTA Live");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v19.0 OTA Edition");
         });
       });
     }
@@ -8157,7 +8361,12 @@
     // Stage 2 (~110ms after first paint): Spin up YouTube IFrame API & sync audio/theme metadata
     setTimeout(() => {
       startYtApiDeferred();
-      try { if (window.AndroidBridge?.getAppVersionInfo) localVer = JSON.parse(window.AndroidBridge.getAppVersionInfo()); } catch {}
+      try {
+        if (window.AndroidBridge?.getAppVersionInfo) {
+          const apkV = JSON.parse(window.AndroidBridge.getAppVersionInfo());
+          localVer = (apkV.versionCode > OTA_UI_BUILD) ? apkV : { versionCode: OTA_UI_BUILD, versionName: OTA_UI_VER };
+        }
+      } catch {}
       refreshOtaUI();
       applyAutoTheme(true);
       if (queue[currentIndex]) applyTrackAudioContext(queue[currentIndex]);
