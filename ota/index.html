@@ -2270,6 +2270,137 @@
       color: var(--accent-2);
     }
     html[data-theme="light"] .chart-tab.active { color: var(--accent); }
+
+    /* v20.5 Multi-Select Batch Bar, Lyrics Font Sizes, Live Radio & Custom EQ Presets */
+    .chart-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 68%; }
+    .chart-tabs::-webkit-scrollbar { display: none; }
+    .chart-tab { white-space: nowrap; flex-shrink: 0; }
+    .batch-chk {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.8px solid var(--border);
+      background: var(--input-bg);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .track-row.batch-sel {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .track-row.batch-sel .batch-chk {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .batch-bar {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(16px + var(--safe-bottom));
+      max-width: 552px;
+      margin: 0 auto;
+      z-index: 103;
+      background: var(--modal-bg);
+      border: 1px solid rgba(255, 83, 59, 0.42);
+      border-radius: 20px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 32px, 0) scale(0.96);
+      transition: opacity 0.2s ease, transform 0.26s var(--spring);
+    }
+    .batch-bar.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .batch-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .k-stage.k-sz-sm .lyr-line { font-size: 1.12rem; }
+    .k-stage.k-sz-sm .lyr-plain { font-size: 0.88rem; }
+    .k-stage.k-sz-lg .lyr-line { font-size: 1.72rem; }
+    .k-stage.k-sz-lg .lyr-plain { font-size: 1.16rem; }
+    .radio-card {
+      width: 142px;
+      flex-shrink: 0;
+      border-radius: 18px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.16s var(--bounce);
+    }
+    .radio-card:active { transform: scale(0.94); }
+    .radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .radio-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-2); }
+    html[data-theme="light"] .preset-chip.active { color: var(--accent); }
+    .preset-del {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .q-theme-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .q-theme-btn {
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .q-theme-btn.active { border-color: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
   </style>
 </head>
 <body>
@@ -2282,6 +2413,20 @@
 
   <div id="toast" class="toast"></div>
   <div id="undoBar" class="undo-bar" role="status"><span id="undoMsg" class="undo-msg">Removed from queue</span><button type="button" id="undoActionBtn" class="undo-btn">Undo</button></div>
+  <div id="batchBar" class="batch-bar" role="region" aria-label="Batch selection">
+    <div class="batch-row">
+      <span id="batchCountLbl" style="font-size:0.8rem;font-weight:800;">0 selected</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="batchAllBtn" class="btn-ghost btn-sm">All</button>
+        <button type="button" id="batchCancelBtn" class="btn-ghost btn-sm">Done</button>
+      </div>
+    </div>
+    <div class="batch-row">
+      <button type="button" id="batchPlBtn" class="btn-primary btn-sm" style="flex:1;">+ Playlist</button>
+      <button type="button" id="batchNextBtn" class="btn-ghost btn-sm" style="flex:1;">Play Next</button>
+      <button type="button" id="batchDelBtn" class="btn-danger-soft btn-sm" style="flex:1;">Remove</button>
+    </div>
+  </div>
   <div id="reactLayer" class="react-layer"></div>
 
   <!-- Auto-Hiding Topbar -->
@@ -2320,11 +2465,21 @@
         <div class="sec-head">
           <h3>Live 320k Charts</h3>
           <div class="chart-tabs" id="chartTabsBar">
-            <button type="button" class="chart-tab active" data-chart="trending">Trending India</button>
+            <button type="button" class="chart-tab active" data-chart="trending">Trending</button>
             <button type="button" class="chart-tab" data-chart="assamese">Assamese</button>
+            <button type="button" class="chart-tab" data-chart="punjabi">Punjabi</button>
+            <button type="button" class="chart-tab" data-chart="english">English</button>
           </div>
         </div>
         <div id="liveChartsCarousel" class="h-scroll"></div>
+      </div>
+
+      <div id="liveRadioSection" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="sec-head">
+          <h3>Live 24×7 Radio</h3>
+          <button type="button" id="browseRadioBtn" class="btn-ghost btn-sm">More FM</button>
+        </div>
+        <div id="liveRadioCarousel" class="h-scroll"></div>
       </div>
 
       <div id="smartMixSection" style="display:none;flex-direction:column;gap:10px;">
@@ -2362,7 +2517,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v19.0 OTA Edition</span>
+          <span class="sec-sub">v20.5 Ultimate OTA</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -2410,6 +2565,8 @@
         <button type="button" class="chip" data-q="90s Bollywood evergreen romantic songs">90s Retro</button>
         <button type="button" class="chip" data-q="Punjabi trending songs">Punjabi</button>
         <button type="button" class="chip" data-q="English pop hits">English Hits</button>
+        <button type="button" class="chip" data-q="Hindi slowed reverb lofi remix">Slowed + Reverb</button>
+        <button type="button" class="chip" data-q="Indian indie acoustic covers">Indie Covers</button>
       </div>
 
       <div id="recentSearchWrap" class="recent-wrap">
@@ -2475,7 +2632,7 @@
       <div class="sec-head">
         <h3 id="plSectionTitle">My Playlists</h3>
         <div style="display:flex;gap:6px;">
-          <button id="importPlBtn" class="btn-ghost btn-sm">Import Link</button>
+          <button id="importPlBtn" class="btn-ghost btn-sm">Import</button>
           <button id="backupBtn" class="btn-ghost btn-sm">Backup</button>
           <button id="newPlBtn" class="btn-primary btn-sm">+ New</button>
         </div>
@@ -2484,7 +2641,10 @@
 
       <div class="sec-head" style="margin-top:4px;">
         <h3>Liked Songs (<span id="likedCnt">0</span>)</h3>
-        <button id="playLikedBtn" class="btn-ghost btn-sm">Play All</button>
+        <div style="display:flex;gap:6px;">
+          <button id="likeSelectBtn" class="btn-ghost btn-sm">Select</button>
+          <button id="playLikedBtn" class="btn-ghost btn-sm">Play All</button>
+        </div>
       </div>
       <div id="likedList" class="list-col"></div>
 
@@ -2523,7 +2683,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v19.0</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v20.5</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -2541,7 +2701,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v19.0</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v20.5</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -2637,7 +2797,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v19.0 (Build 58) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v20.5 (Build 60) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -2871,6 +3031,7 @@
         <h3>Up Next (<span id="qCnt">0</span>)</h3>
         <div style="display:flex;gap:6px;align-items:center;">
           <button id="radioBtn" class="auto-pill on">Auto Radio: ON</button>
+          <button id="qSelectBtn" class="btn-ghost btn-sm" title="Multi-select queue tracks">Select</button>
           <button id="sortQBtn" class="btn-ghost btn-sm" title="Sort, Shuffle Remaining &amp; Queue History">Tools</button>
           <button id="dedupeQBtn" class="btn-ghost btn-sm" title="Remove duplicate songs">Dedupe</button>
           <button id="clearQBtn" class="btn-ghost btn-sm">Clear</button>
@@ -2900,7 +3061,9 @@
         <button type="button" id="lrcResetBtn" class="k-tool-btn" style="min-width:52px;font-variant-numeric:tabular-nums;">0.0s</button>
         <button type="button" id="lrcPlusBtn" class="k-tool-btn">+0.25s</button>
       </div>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" id="lrcSizeBtn" class="k-tool-btn" title="Lyrics font size">Aa M</button>
+        <button type="button" id="lrcVerseBtn" class="k-tool-btn" title="Loop current 4-line verse">Verse</button>
         <button type="button" id="karAbBtn" class="k-tool-btn" title="Cycle A-B Section Loop">A–B</button>
         <button type="button" id="lrcManualBtn" class="k-tool-btn">Manual</button>
         <button type="button" id="lrcQuoteBtn" class="k-tool-btn hi">Quote</button>
@@ -3160,8 +3323,8 @@
     let reqCounter = 1;
     const cbSearch = new Map(), cbRadio = new Map(), cbAlbum = new Map(), cbArtist = new Map(), cbLyrics = new Map(), cbPlImport = new Map(), cbOtaCheck = new Map(), cbOtaApply = new Map(), cbCharts = new Map(), cbCounterpart = new Map(), cbFallback = new Map(), cbValidate = new Map(), cbSuggest = new Map(), cbDirectAudio = new Map(), cbYtFallback = new Map();
     let counterpartSeq = 0;
-    const OTA_UI_VER = "19.0", OTA_UI_BUILD = 58;
-    let localVer = { versionCode: 58, versionName: "19.0" };
+    const OTA_UI_VER = "20.5", OTA_UI_BUILD = 60;
+    let localVer = { versionCode: 60, versionName: "20.5" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     const LOCAL_ART_FALLBACK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FE4428"/><stop offset="100%" stop-color="#FF8777"/></linearGradient></defs><rect width="200" height="200" rx="28" fill="url(#g)"/><path fill="#fff" d="M97 46l46-10c5-1 10 3 10 8v26c0 4-3 8-7 9l-35 8v55c0 18-15 32-34 32-18 0-30-12-30-27 0-17 14-30 33-30 5 0 10 1 13 2V53c0-4 2-6 4-7z"/></svg>');
@@ -3583,7 +3746,7 @@
       const pure = Boolean(audioFx.pureBypass || (curTr?.videoId && isSongPureBypass(curTr.videoId)));
       const profLbl = audioFx.songProfileLabel || "Bass+";
       const srcTag = playingLocalMode
-        ? (playingNativeRemote ? (activeStreamLabel || "JioSaavn 320k") : (isHiResTrack(curTr) ? "Hi-Res Lossless" : "Offline"))
+        ? (playingNativeRemote ? (activeStreamLabel || "JioSaavn 320k") : (curTr?.isRadio ? "LIVE · FM" : (isHiResTrack(curTr) ? "Hi-Res Lossless" : "Offline")))
         : "YTM Web";
       $("artTag").textContent = pure ? `Pure · ${srcTag}` : `${profLbl} · ${srcTag}`;
     }
@@ -4131,6 +4294,7 @@
           channel: t.channel || "YouTube Music",
           duration: t.duration || "",
           isLocal: Boolean(t.isLocal),
+          isRadio: Boolean(t.isRadio),
           localUri: t.localUri || ""
         }));
         localStorage.setItem("synctube_solo_queue", JSON.stringify({ queue: compact, currentIndex }));
@@ -4336,7 +4500,7 @@
         if (playerReady && player) { try { player.pauseVideo?.(); } catch {} }
         playingLocalMode = true;
         playingNativeRemote = false;
-        activeStreamLabel = "Offline";
+        activeStreamLabel = tr.isRadio ? "LIVE · FM" : "Offline";
         localPosSec = resumeSec || 0; localDurSec = 0;
         fadeMul = 1.0; crossfadeMul = 1.0; sleepFadeMul = 1.0; lastVol = -1;
         window.AndroidBridge.localSetVolume(100);
@@ -4410,7 +4574,7 @@
       if (playNow) lastPlayTap = now;
       if (isLockedForMe()) { toast("Room is locked by Host"); return; }
       haptic("light");
-      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), videoId: tr.videoId, title: tr.title || `Track (${tr.videoId})`, channel: tr.channel || "YouTube Music", duration: tr.duration || "", isAudioTrack: tr.isAudioTrack !== false, artUrl: tr.artUrl || artUrlMap[tr.videoId] || "", exactYt: Boolean(tr.exactYt || tr.source === "yt"), isLocal: Boolean(tr.isLocal), localUri: tr.localUri || "", audioVideoId: tr.isAudioTrack !== false ? tr.videoId : "", videoVideoId: tr.isAudioTrack === false ? tr.videoId : "" };
+      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), videoId: tr.videoId, title: tr.title || `Track (${tr.videoId})`, channel: tr.channel || "YouTube Music", duration: tr.duration || "", isAudioTrack: tr.isAudioTrack !== false, artUrl: tr.artUrl || artUrlMap[tr.videoId] || "", exactYt: Boolean(tr.exactYt || tr.source === "yt"), isLocal: Boolean(tr.isLocal), isRadio: Boolean(tr.isRadio), localUri: tr.localUri || "", audioVideoId: tr.isAudioTrack !== false ? tr.videoId : "", videoVideoId: tr.isAudioTrack === false ? tr.videoId : "" };
       if (!queue.length) { queue.push(item); playIndex(0, true); openSheet(); }
       else if (playNow) { const at = Math.max(0, currentIndex + 1); queue.splice(at, 0, item); playIndex(at, true); openSheet(); }
       else {
@@ -4423,7 +4587,7 @@
     function playNextInQueue(tr) {
       if (isLockedForMe()) { toast("Room is locked by Host"); return; }
       haptic("light");
-      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), videoId: tr.videoId, title: tr.title || `Track (${tr.videoId})`, channel: tr.channel || "YouTube Music", duration: tr.duration || "", isAudioTrack: tr.isAudioTrack !== false, artUrl: tr.artUrl || artUrlMap[tr.videoId] || "", exactYt: Boolean(tr.exactYt || tr.source === "yt"), isLocal: Boolean(tr.isLocal), localUri: tr.localUri || "", audioVideoId: tr.isAudioTrack !== false ? tr.videoId : "", videoVideoId: tr.isAudioTrack === false ? tr.videoId : "" };
+      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), videoId: tr.videoId, title: tr.title || `Track (${tr.videoId})`, channel: tr.channel || "YouTube Music", duration: tr.duration || "", isAudioTrack: tr.isAudioTrack !== false, artUrl: tr.artUrl || artUrlMap[tr.videoId] || "", exactYt: Boolean(tr.exactYt || tr.source === "yt"), isLocal: Boolean(tr.isLocal), isRadio: Boolean(tr.isRadio), localUri: tr.localUri || "", audioVideoId: tr.isAudioTrack !== false ? tr.videoId : "", videoVideoId: tr.isAudioTrack === false ? tr.videoId : "" };
       if (!queue.length) { queue.push(item); playIndex(0, true); openSheet(); return; }
       queue.splice(Math.min(queue.length, Math.max(0, currentIndex + 1)), 0, item);
       renderQueue(); updateNowPlaying();
@@ -4435,7 +4599,7 @@
       if (!tracks?.length) return;
       if (isLockedForMe()) { toast("Room is locked by Host"); return; }
       haptic("medium");
-      const mapped = tracks.map((t, i) => ({ id: Date.now().toString(36) + "_" + i, videoId: t.videoId, title: t.title, channel: t.channel || "YouTube Music", duration: t.duration || "", isAudioTrack: t.isAudioTrack !== false, artUrl: t.artUrl || artUrlMap[t.videoId] || "", exactYt: Boolean(t.exactYt || t.source === "yt"), isLocal: Boolean(t.isLocal), localUri: t.localUri || "", audioVideoId: t.isAudioTrack !== false ? t.videoId : "", videoVideoId: t.isAudioTrack === false ? t.videoId : "" }));
+      const mapped = tracks.map((t, i) => ({ id: Date.now().toString(36) + "_" + i, videoId: t.videoId, title: t.title, channel: t.channel || "YouTube Music", duration: t.duration || "", isAudioTrack: t.isAudioTrack !== false, artUrl: t.artUrl || artUrlMap[t.videoId] || "", exactYt: Boolean(t.exactYt || t.source === "yt"), isLocal: Boolean(t.isLocal), isRadio: Boolean(t.isRadio), localUri: t.localUri || "", audioVideoId: t.isAudioTrack !== false ? t.videoId : "", videoVideoId: t.isAudioTrack === false ? t.videoId : "" }));
       originalOrder = mapped.map((t) => t.id);
       queue = (shuffleOn && mapped.length >= 2) ? fisherYates(mapped) : mapped;
       playIndex(0, true);
@@ -4810,24 +4974,31 @@
       box.innerHTML = "";
       queue.forEach((item, idx) => {
         const d = document.createElement("div");
-        d.className = "track-row" + (idx === currentIndex ? " active" : "");
+        const qKey = item.id || String(idx);
+        const qBatchOn = batchMode === "queue";
+        const qChecked = qBatchOn && batchSelected.has(qKey);
+        d.className = "track-row" + (idx === currentIndex ? " active" : "") + (qChecked ? " batch-sel" : "");
         d.dataset.vid = item.videoId;
         const voted = Array.isArray(item.votes) && item.votes.includes(clientId);
         const vCnt = Array.isArray(item.votes) ? item.votes.length : 0;
         d.innerHTML = `
-          <div class="drag-h" title="Drag to reorder"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="8" x2="19" y2="8"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="16" x2="19" y2="16"/></svg></div>
+          ${qBatchOn ? `<div class="batch-chk">${qChecked ? "✓" : ""}</div>` : '<div class="drag-h" title="Drag to reorder"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="8" x2="19" y2="8"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="16" x2="19" y2="16"/></svg></div>'}
           <div class="thumb"><img src="${thumb(item.videoId, item.artUrl) || LOCAL_ART_FALLBACK}" loading="lazy" decoding="async" alt="" />${item.duration ? `<span class="dur">${esc(item.duration)}</span>` : ""}</div>
           <div class="t-info"><div class="t-title">${idx === currentIndex ? "▶ " : ""}${esc(item.title)}${isHotBuffered(item.videoId) ? '<span class="cache-badge">⚡ Ready</span>' : (cachedSongSet.has(item.videoId) ? '<span class="cache-badge warm">Cached</span>' : "")}</div><div class="t-meta">${esc(item.channel || item.videoId)}</div></div>
           <div class="t-acts">
-            ${idx > currentIndex ? `<button class="vote-btn ${voted ? "voted" : ""}">▲ ${vCnt || ""}</button>` : ""}
-            <button class="ico-btn danger rm-q">×</button>
+            ${(!qBatchOn && idx > currentIndex) ? `<button class="vote-btn ${voted ? "voted" : ""}">▲ ${vCnt || ""}</button>` : ""}
+            ${!qBatchOn ? '<button class="ico-btn danger rm-q">×</button>' : ""}
           </div>`;
-        bindQueueDrag(d.querySelector(".drag-h"), d, idx);
-        bindQueueSwipeRemove(d, idx);
-        d.querySelector(".thumb").addEventListener("click", () => { haptic("light"); playIndex(idx, true); });
-        d.querySelector(".t-info").addEventListener("click", () => { haptic("light"); playIndex(idx, true); });
-        d.querySelector(".vote-btn")?.addEventListener("click", (e) => { e.stopPropagation(); voteQueue(idx); });
-        d.querySelector(".rm-q").addEventListener("click", () => removeQueueIdx(idx));
+        if (qBatchOn) {
+          d.addEventListener("click", () => toggleBatchSelection(qKey, d));
+        } else {
+          bindQueueDrag(d.querySelector(".drag-h"), d, idx);
+          bindQueueSwipeRemove(d, idx);
+          d.querySelector(".thumb").addEventListener("click", () => { haptic("light"); playIndex(idx, true); });
+          d.querySelector(".t-info").addEventListener("click", () => { haptic("light"); playIndex(idx, true); });
+          d.querySelector(".vote-btn")?.addEventListener("click", (e) => { e.stopPropagation(); voteQueue(idx); });
+          d.querySelector(".rm-q").addEventListener("click", () => removeQueueIdx(idx));
+        }
         box.appendChild(d);
       });
     }
@@ -4948,7 +5119,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v19.0`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v20.5`;
     }
 
     function renderHome() {
@@ -5147,12 +5318,25 @@
             : '<div class="empty">Tap the heart icon in Now Playing to save favorites.</div>');
       } else {
         lkBox.innerHTML = "";
-        likeEntries.forEach(({ item: t, origIdx }) => lkBox.appendChild(buildTrackRow(t, { removable: true, onRemove: () => {
-          activeLikes.splice(origIdx, 1);
-          if (isShared) { localStorage.setItem("synctube_shared_liked", JSON.stringify(sharedLiked)); pushCloudLibrary(); }
-          else saveJSON("synctube_liked", likedSongs);
-          updateNowPlaying(); renderLibrary(); renderHome();
-        } })));
+        const likeBatchOn = batchMode === "liked";
+        likeEntries.forEach(({ item: t, origIdx }) => {
+          if (likeBatchOn) {
+            const lKey = t.videoId || String(origIdx);
+            const lSel = batchSelected.has(lKey);
+            const row = document.createElement("div");
+            row.className = "track-row" + (lSel ? " batch-sel" : "");
+            row.innerHTML = `<div class="batch-chk">${lSel ? "✓" : ""}</div><div class="thumb"><img src="${thumb(t.videoId, t.artUrl) || LOCAL_ART_FALLBACK}" loading="lazy" decoding="async" alt="" /></div><div class="t-info"><div class="t-title">${esc(t.title)}</div><div class="t-meta">${esc(t.channel || "YouTube Music")}</div></div>`;
+            row.addEventListener("click", () => toggleBatchSelection(lKey, row));
+            lkBox.appendChild(row);
+          } else {
+            lkBox.appendChild(buildTrackRow(t, { removable: true, onRemove: () => {
+              activeLikes.splice(origIdx, 1);
+              if (isShared) { localStorage.setItem("synctube_shared_liked", JSON.stringify(sharedLiked)); pushCloudLibrary(); }
+              else saveJSON("synctube_liked", likedSongs);
+              updateNowPlaying(); renderLibrary(); renderHome();
+            } }));
+          }
+        });
       }
 
       // 3. Recently Played (filtered)
@@ -5435,9 +5619,11 @@
       const pl = list[idx]; if (!pl) return;
       openModal(pl.name, (box) => {
         if (!pl.tracks.length) { box.innerHTML = '<div class="empty">Playlist is empty.</div>'; return; }
-        const topBar = document.createElement("div"); topBar.style.cssText = "display:grid;grid-template-columns:1fr auto;gap:8px;";
+        const topBar = document.createElement("div"); topBar.style.cssText = "display:grid;grid-template-columns:1fr auto auto;gap:6px;";
         const pb = document.createElement("button"); pb.className = "btn-primary"; pb.textContent = `Play All (${pl.tracks.length})`;
         pb.addEventListener("click", () => { closeModal(); loadTrackList(pl.tracks, pl.name); });
+        const scb = document.createElement("button"); scb.className = "btn-ghost btn-sm"; scb.textContent = "Share Code";
+        scb.addEventListener("click", () => sharePlaylistCode(pl));
         const db = document.createElement("button"); db.className = "btn-ghost btn-sm"; db.textContent = "Dedupe";
         db.addEventListener("click", () => {
           const seen = new Set(); const before = pl.tracks.length;
@@ -5449,7 +5635,7 @@
             renderLibrary(); openPlDetail(idx, isShared); toast(`Removed ${rem} duplicate${rem > 1 ? "s" : ""}`);
           } else toast("No duplicates found");
         });
-        topBar.append(pb, db);
+        topBar.append(pb, scb, db);
         box.appendChild(topBar);
         pl.tracks.forEach((t, ti) => box.appendChild(buildTrackRow(t, { removable: true, onRemove: () => {
           pl.tracks.splice(ti, 1);
@@ -5508,7 +5694,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "19.0", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "20.5", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -5671,6 +5857,18 @@
             <label class="switch"><input type="checkbox" id="perDevSw" ${audioFx.perDeviceAutoProfile !== false ? "checked" : ""} /><span class="slider"></span></label>
           </div>
 
+          <div style="border-top:1px solid var(--border);padding-top:11px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="font-size:0.86rem;font-weight:750;">Saved Custom Audio Profiles</div>
+              <button type="button" id="saveCustomPresetBtn" class="btn-ghost btn-sm" style="padding:3px 9px;font-size:0.68rem;">+ Save Current</button>
+            </div>
+            <div class="p-grid" id="customPresetGrid"></div>
+            <div id="presetSaveRow" style="display:none;gap:6px;">
+              <input id="presetNameInp" class="field" type="text" maxlength="22" placeholder="Name (e.g. Wired IEM, Car AUX)" style="padding:8px 10px;font-size:0.8rem;" />
+              <button type="button" id="confirmSavePresetBtn" class="btn-primary btn-sm">Save</button>
+            </div>
+          </div>
+
           <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:2px;">
             <div style="font-size:0.86rem;font-weight:750;margin-bottom:8px;">Smooth Fade &amp; Crossfade Mix</div>
             <div class="p-grid" id="cfGrid"></div>
@@ -5792,6 +5990,77 @@
           if (window.AndroidBridge?.setPerDeviceAutoProfile) refreshFx(window.AndroidBridge.setPerDeviceAutoProfile(on));
           else audioFx.perDeviceAutoProfile = on;
           toast(on ? `Auto Profile saved for ${audioFx.outputDeviceName || "this device"}` : "Per-Device Auto Profile OFF");
+        });
+
+        const presetGrid = box.querySelector("#customPresetGrid");
+        const saveRow = box.querySelector("#presetSaveRow");
+        const nameInp = box.querySelector("#presetNameInp");
+        const renderCustomPresets = () => {
+          presetGrid.innerHTML = "";
+          const list = getCustomEqPresets();
+          list.forEach((p) => {
+            const chip = document.createElement("div");
+            chip.className = "preset-chip" + (p.id === activeCustomPresetId ? " active" : "");
+            chip.innerHTML = `<span>${esc(p.name)}</span>${p.builtIn ? "" : '<button type="button" class="preset-del" title="Delete">×</button>'}`;
+            chip.addEventListener("click", (ev) => {
+              if (ev.target.closest(".preset-del")) return;
+              applyCustomEqPreset(p);
+              bSl.value = String(p.bassTrim || 0); vSl.value = String(p.vocalTrim || 0); tSl.value = String(p.trebleTrim || 0);
+              bVl.textContent = fmtDb(p.bassTrim || 0); vVl.textContent = fmtDb(p.vocalTrim || 0); tVl.textContent = fmtDb(p.trebleTrim || 0);
+              balSl.value = String(p.stereoBalance || 0); balVl.textContent = fmtBal(p.stereoBalance || 0);
+              box.querySelector("#loudSw").checked = Boolean(p.loudnessBoost);
+              lvlGrid.querySelectorAll(".p-chip").forEach((c, i) => {
+                const ids = ["low_bass", "bal_bass", "high_bass"];
+                c.classList.toggle("active", ids[i] === p.soundLevel);
+              });
+              spdGrid.querySelectorAll(".p-chip").forEach((c, i) => {
+                const rs = [0.8, 0.9, 1.0, 1.1, 1.25];
+                c.classList.toggle("active", Math.abs((p.speed || 1.0) - rs[i]) < 0.02);
+              });
+              syncModalHeader();
+              renderCustomPresets();
+            });
+            chip.querySelector(".preset-del")?.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              haptic("light");
+              customEqPresets = customEqPresets.filter((x) => x.id !== p.id);
+              localStorage.setItem("synctube_custom_eq_presets", JSON.stringify(customEqPresets));
+              if (activeCustomPresetId === p.id) activeCustomPresetId = "";
+              renderCustomPresets();
+              toast(`Deleted "${p.name}"`);
+            });
+            presetGrid.appendChild(chip);
+          });
+        };
+        renderCustomPresets();
+        box.querySelector("#saveCustomPresetBtn").addEventListener("click", () => {
+          haptic("light");
+          saveRow.style.display = saveRow.style.display === "flex" ? "none" : "flex";
+          if (saveRow.style.display === "flex") nameInp.focus();
+        });
+        box.querySelector("#confirmSavePresetBtn").addEventListener("click", () => {
+          const nm = nameInp.value.trim().slice(0, 22);
+          if (!nm) return toast("Enter a preset name");
+          haptic("medium");
+          const rec = {
+            id: "eqp_" + Date.now().toString(36),
+            name: nm,
+            soundLevel: audioFx.soundLevel || "bal_bass",
+            loudnessBoost: Boolean(audioFx.loudnessBoost),
+            bassTrim: Number(audioFx.bassTrim || 0),
+            vocalTrim: Number(audioFx.vocalTrim || 0),
+            trebleTrim: Number(audioFx.trebleTrim || 0),
+            stereoBalance: Number(audioFx.stereoBalance || 0),
+            speed: playbackSpeed || 1.0
+          };
+          customEqPresets.unshift(rec);
+          if (customEqPresets.length > 12) customEqPresets = customEqPresets.slice(0, 12);
+          localStorage.setItem("synctube_custom_eq_presets", JSON.stringify(customEqPresets));
+          activeCustomPresetId = rec.id;
+          nameInp.value = "";
+          saveRow.style.display = "none";
+          renderCustomPresets();
+          toast(`Saved preset: ${nm}`);
         });
 
         const cfGrid = box.querySelector("#cfGrid");
@@ -6123,6 +6392,7 @@
 
     function switchTab(id) {
       haptic("light");
+      if (batchMode) exitBatchMode();
       document.querySelectorAll(".tab-view").forEach((el) => el.classList.toggle("active", el.id === id));
       document.querySelectorAll("#bottomDock .nav-btn").forEach((el) => el.classList.toggle("active", el.dataset.tab === id));
       $("topbar").classList.remove("hide-top");
@@ -6417,7 +6687,7 @@
       }
 
       // Smooth ExoPlayer Fade Transitions (JioSaavn 320k & Offline) + Dual-Deck Overlap Crossfade (YT Web)!
-      if (crossfadeSec > 0 && !crossfadeActive && isPlayingNow && dur > 15 && !sleepEndTrack && repeatMode !== "one" && !(abStart !== null && abEnd !== null)) {
+      if (crossfadeSec > 0 && !crossfadeActive && isPlayingNow && !queue[currentIndex]?.isRadio && dur > 15 && !sleepEndTrack && repeatMode !== "one" && !(abStart !== null && abEnd !== null)) {
         const rem = dur - cur;
         const nextIdx = (currentIndex + 1 < queue.length) ? (currentIndex + 1) : (repeatMode === "all" && queue.length > 1 ? 0 : -1);
         if (playingLocalMode) {
@@ -6454,14 +6724,18 @@
       // Skip all visual DOM updates while screen is off or app is in background (big battery saver!)
       if (document.hidden) return;
 
-      if (dur > 0 && !isSeeking) {
+      if (queue[currentIndex]?.isRadio) {
+        if (lastDur !== -99) {
+          lastDur = -99;
+          $("seekBar").max = 100; $("seekBar").value = 100;
+          $("tCur").textContent = "LIVE"; $("tDur").textContent = "24×7 FM";
+          updateScrubberFill(100, 100);
+        }
+      } else if (dur > 0 && !isSeeking) {
         const si = Math.floor(cur), di = Math.floor(dur);
         if (di !== lastDur) { lastDur = di; $("seekBar").max = dur; $("tDur").textContent = fmt(dur); }
         if (si !== lastSec) {
           lastSec = si; $("seekBar").value = cur; $("tCur").textContent = fmt(cur); updateScrubberFill(cur, dur);
-          if (roomAuth && queue[currentIndex]) {
-            const s = `Own Music · ${onlineCount} family online`;
-          }
         }
       }
       if ((karOpen || deskOpen || $("playerSheet").classList.contains("open")) && lrcLines.length) syncLyrics(cur);
@@ -6821,13 +7095,7 @@
 
     // Library & Studio buttons
     $("newPlBtn").addEventListener("click", () => { haptic("light"); openCreatePlModal(null); });
-    $("importPlBtn").addEventListener("click", () => {
-      haptic("light");
-      openModal("Import YT / YT Music Playlist", (box) => {
-        box.innerHTML = '<div class="sec-sub">Paste any public YouTube Music album or playlist link to import all tracks.</div><input id="impPlUrl" class="field" type="text" placeholder="https://music.youtube.com/playlist?list=..." /><button id="goImpPl" class="btn-primary">Import Songs</button>';
-        box.querySelector("#goImpPl").addEventListener("click", () => { const v = box.querySelector("#impPlUrl").value.trim(); if (!v) return toast("Paste URL"); importPlaylistById(v); });
-      });
-    });
+    $("importPlBtn").addEventListener("click", openImportSuiteModal);
     $("backupBtn").addEventListener("click", openBackupModal);
     $("playLikedBtn").addEventListener("click", () => { const list = libScope === "shared" ? sharedLiked : likedSongs; if (!list.length) return toast("No liked songs yet"); loadTrackList(list, libScope === "shared" ? "Family Shared Likes" : "Liked Songs"); });
     $("clearHistBtn").addEventListener("click", () => { haptic("light"); historySongs = []; saveJSON("synctube_history", historySongs); renderLibrary(); renderHome(); toast("History cleared"); });
@@ -7357,6 +7625,23 @@
             historySongs.slice(0, 20).forEach((t) => hbox.appendChild(buildTrackRow(t)));
           });
         }));
+
+        if (queue[currentIndex] && !queue[currentIndex].isLocal) {
+          const curT = queue[currentIndex];
+          const qEnc = encodeURIComponent(`${curT.title} ${curT.channel || ""}`.trim());
+          const hRow = document.createElement("div");
+          hRow.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--border);padding-top:10px;";
+          const amBtn = mkBtn("Open in Apple Music", false, () => {
+            haptic("light");
+            window.open(`https://music.apple.com/in/search?term=${qEnc}`, "_blank");
+          });
+          const spBtn = mkBtn("Open in Spotify", false, () => {
+            haptic("light");
+            window.open(`https://open.spotify.com/search/${qEnc}`, "_blank");
+          });
+          hRow.append(amBtn, spBtn);
+          box.appendChild(hRow);
+        }
       });
     }
 
@@ -7666,23 +7951,30 @@
       return lines.length;
     }
 
-    function renderQuoteCardAndShare(quoteText, title, artist) {
+    const QUOTE_THEMES = {
+      coral:   { name: "Coral",   c0: "#1c0e12", c1: "#421512", c2: "#0d0a10", glow: "rgba(255, 83, 59, 0.34)", mark: "#ff6f5c" },
+      indigo:  { name: "Indigo",  c0: "#0b1026", c1: "#221a56", c2: "#080914", glow: "rgba(96, 165, 250, 0.34)", mark: "#93c5fd" },
+      emerald: { name: "Emerald", c0: "#071a15", c1: "#0f3d2e", c2: "#060e0c", glow: "rgba(48, 209, 88, 0.30)", mark: "#6ee7b7" },
+      gold:    { name: "Gold",    c0: "#1c1509", c1: "#473210", c2: "#0e0b06", glow: "rgba(255, 214, 10, 0.28)", mark: "#fde047" }
+    };
+    let selectedQuoteTheme = localStorage.getItem("synctube_quote_theme") || "coral";
+
+    function renderQuoteCardAndShare(quoteText, title, artist, themeKey = selectedQuoteTheme) {
+      const th = QUOTE_THEMES[themeKey] || QUOTE_THEMES.coral;
       const cvs = document.createElement("canvas");
       cvs.width = 1080; cvs.height = 1080;
       const ctx = cvs.getContext("2d");
 
-      // Rich studio gradient backdrop
       const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
-      grad.addColorStop(0, "#1c0e12");
-      grad.addColorStop(0.55, "#421512");
-      grad.addColorStop(1, "#0d0a10");
+      grad.addColorStop(0, th.c0);
+      grad.addColorStop(0.55, th.c1);
+      grad.addColorStop(1, th.c2);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1080, 1080);
 
-      // Soft coral glow orb
       const rad = ctx.createRadialGradient(840, 220, 40, 840, 220, 520);
-      rad.addColorStop(0, "rgba(255, 83, 59, 0.34)");
-      rad.addColorStop(1, "rgba(255, 83, 59, 0)");
+      rad.addColorStop(0, th.glow);
+      rad.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = rad;
       ctx.fillRect(0, 0, 1080, 1080);
 
@@ -7719,7 +8011,7 @@
       drawWrappedCanvasText(ctx, artist, 266, 224, 720, 36, 1);
 
       // Giant quote mark + lyric lines
-      ctx.fillStyle = "#ff6f5c";
+      ctx.fillStyle = th.mark;
       ctx.font = "bold 110px serif";
       ctx.fillText("“", 82, 410);
 
@@ -7759,16 +8051,26 @@
         defaultQuote = tr.title;
       }
       openModal("Share Lyric Quote Card", (box) => {
+        const themeBtns = Object.entries(QUOTE_THEMES).map(([k, v]) =>
+          `<button type="button" class="q-theme-btn ${selectedQuoteTheme === k ? "active" : ""}" data-qt="${k}" style="background:linear-gradient(135deg,${v.c0},${v.c1});">${v.name}</button>`
+        ).join("");
         box.innerHTML = `
-          <div class="sec-sub">Edit or keep the highlighted lines below to generate a 1080×1080 shareable card for WhatsApp / Status.</div>
+          <div class="sec-sub">Pick a studio theme and customize lines for a 1080×1080 WhatsApp / Status card.</div>
+          <div class="q-theme-row" id="qThemeRow">${themeBtns}</div>
           <textarea id="quoteEditArea" rows="4" class="field">${esc(defaultQuote)}</textarea>
           <button id="goShareQuoteBtn" class="btn-primary">Generate &amp; Share Card</button>`;
+        box.querySelectorAll("#qThemeRow .q-theme-btn").forEach((b) => b.addEventListener("click", () => {
+          haptic("light");
+          selectedQuoteTheme = b.dataset.qt || "coral";
+          localStorage.setItem("synctube_quote_theme", selectedQuoteTheme);
+          box.querySelectorAll("#qThemeRow .q-theme-btn").forEach((x) => x.classList.toggle("active", x === b));
+        }));
         box.querySelector("#goShareQuoteBtn").addEventListener("click", () => {
           const q = box.querySelector("#quoteEditArea").value.trim();
           if (!q) return toast("Enter lyric lines first");
           haptic("medium");
           closeModal();
-          renderQuoteCardAndShare(q, tr.title, tr.channel || "YouTube Music");
+          renderQuoteCardAndShare(q, tr.title, tr.channel || "YouTube Music", selectedQuoteTheme);
         });
       });
     });
@@ -7824,7 +8126,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v19.0 OTA Edition");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v20.5 Ultimate OTA");
         });
       });
     }
@@ -8206,7 +8508,25 @@
         loadTrackList(fisherYates(commPool).slice(0, 6), "Quick Commute Mix");
       });
 
-      grid.append(t1, t2);
+      const hrNow = new Date().getHours();
+      const tod = hrNow < 11
+        ? { tag: "Morning Vibe", name: "Morning Acoustic", q: "Hindi Assamese morning acoustic soft songs" }
+        : (hrNow < 17
+          ? { tag: "Afternoon Focus", name: "Acoustic Focus", q: "Bollywood acoustic chill instrumental songs" }
+          : (hrNow < 21
+            ? { tag: "Evening Unwind", name: "Sunset Unwind", q: "Arijit Singh Zubeen Garg evening romantic hits" }
+            : { tag: "Night Session", name: "Late Night Drive", q: "Hindi lofi slowed reverb night drive songs" }));
+      const t3 = document.createElement("button");
+      t3.type = "button"; t3.className = "smart-tile"; t3.style.gridColumn = "1 / -1";
+      t3.innerHTML = `<span class="smart-tag">${tod.tag}</span><div class="smart-name">${tod.name}</div><div class="smart-sub">Time-aware 320k discovery mix</div>`;
+      t3.addEventListener("click", () => {
+        haptic("medium");
+        switchTab("tabSearch");
+        $("searchInput").value = tod.q;
+        runSearch(tod.q);
+      });
+
+      grid.append(t1, t2, t3);
     }
 
     // 5. Spinning Vinyl Stage & Desk Clock Mode
@@ -8389,23 +8709,560 @@
       initFirebaseLazy();
     }, 260);
 
-    // v18.1 Live 320k Charts on Home (Trending India + Assamese)
-    let liveChartsData = { trending: [], assamese: [] };
+    // =====================================================
+    // v20.5 ULTIMATE OTA ENGINES:
+    // 1. MULTI-SELECT BATCH EDITOR (UP NEXT & LIKED SONGS)
+    // 2. LYRICS VERSE A-B LOOP + S/M/L FONT SIZING
+    // 3. NAMED CUSTOM AUDIO PROFILES
+    // 4. BATCH TEXT-TO-320K MATCHER & FAMILY PLAYLIST SHARE CODES
+    // 5. LIVE 24x7 INDIAN & ASSAMESE RADIO (EXOPLAYER + 64-BIT EQ)
+    // 6. EXPANDED 4-TAB LIVE 320K HOME CHARTS
+    // =====================================================
+
+    // --- 1. MULTI-SELECT BATCH EDITOR ---
+    let batchMode = ""; // "" | "queue" | "liked"
+    const batchSelected = new Set();
+
+    function updateBatchBarUI() {
+      const bar = $("batchBar");
+      const active = Boolean(batchMode);
+      bar.classList.toggle("show", active);
+      $("qSelectBtn").classList.toggle("btn-primary", batchMode === "queue");
+      $("qSelectBtn").classList.toggle("btn-ghost", batchMode !== "queue");
+      $("likeSelectBtn").classList.toggle("btn-primary", batchMode === "liked");
+      $("likeSelectBtn").classList.toggle("btn-ghost", batchMode !== "liked");
+      if (!active) return;
+      $("batchCountLbl").textContent = `${batchSelected.size} selected`;
+      $("batchNextBtn").style.display = batchMode === "liked" ? "inline-block" : "none";
+    }
+
+    function exitBatchMode() {
+      if (!batchMode) return;
+      const prev = batchMode;
+      batchMode = "";
+      batchSelected.clear();
+      updateBatchBarUI();
+      if (prev === "queue") renderQueue();
+      if (prev === "liked") renderLibrary();
+    }
+
+    function toggleBatchMode(mode) {
+      haptic("light");
+      if (batchMode === mode) { exitBatchMode(); return; }
+      if (batchMode) exitBatchMode();
+      batchMode = mode;
+      batchSelected.clear();
+      updateBatchBarUI();
+      if (mode === "queue") renderQueue();
+      if (mode === "liked") renderLibrary();
+    }
+
+    function toggleBatchSelection(key, rowEl) {
+      haptic("light");
+      if (batchSelected.has(key)) batchSelected.delete(key);
+      else batchSelected.add(key);
+      const on = batchSelected.has(key);
+      rowEl.classList.toggle("batch-sel", on);
+      const chk = rowEl.querySelector(".batch-chk");
+      if (chk) chk.textContent = on ? "✓" : "";
+      updateBatchBarUI();
+    }
+
+    function getBatchSelectedTracks() {
+      if (batchMode === "queue") {
+        return queue.filter((t, i) => batchSelected.has(t.id || String(i)));
+      }
+      if (batchMode === "liked") {
+        const list = libScope === "shared" ? sharedLiked : likedSongs;
+        return list.filter((t, i) => batchSelected.has(t.videoId || String(i)));
+      }
+      return [];
+    }
+
+    $("qSelectBtn").addEventListener("click", () => {
+      if (!queue.length) return toast("Queue is empty");
+      toggleBatchMode("queue");
+    });
+    $("likeSelectBtn").addEventListener("click", () => {
+      const list = libScope === "shared" ? sharedLiked : likedSongs;
+      if (!list.length) return toast("No liked songs yet");
+      toggleBatchMode("liked");
+    });
+    $("batchCancelBtn").addEventListener("click", () => { haptic("light"); exitBatchMode(); });
+    $("batchAllBtn").addEventListener("click", () => {
+      haptic("light");
+      const allKeys = batchMode === "queue"
+        ? queue.map((t, i) => t.id || String(i))
+        : (libScope === "shared" ? sharedLiked : likedSongs).map((t, i) => t.videoId || String(i));
+      if (batchSelected.size >= allKeys.length) batchSelected.clear();
+      else allKeys.forEach((k) => batchSelected.add(k));
+      updateBatchBarUI();
+      if (batchMode === "queue") renderQueue();
+      if (batchMode === "liked") renderLibrary();
+    });
+
+    $("batchPlBtn").addEventListener("click", () => {
+      const picked = getBatchSelectedTracks();
+      if (!picked.length) return toast("Select at least 1 song");
+      haptic("medium");
+      openModal(`Add ${picked.length} Songs to Playlist`, (box) => {
+        const nb = document.createElement("button"); nb.className = "btn-primary"; nb.textContent = `+ New Playlist (${picked.length} songs)`;
+        nb.addEventListener("click", () => { exitBatchMode(); openCreatePlModal(picked); });
+        box.appendChild(nb);
+        playlists.forEach((pl) => {
+          const b = document.createElement("button"); b.className = "btn-ghost"; b.style.textAlign = "left";
+          b.textContent = `${pl.name} (${pl.tracks.length} songs)`;
+          b.addEventListener("click", () => {
+            const have = new Set(pl.tracks.map((x) => x.videoId));
+            let added = 0;
+            picked.forEach((t) => {
+              if (t?.videoId && !have.has(t.videoId)) {
+                pl.tracks.push({ videoId: t.videoId, title: t.title, channel: t.channel || "JioSaavn", duration: t.duration || "", artUrl: t.artUrl || artUrlMap[t.videoId] || "" });
+                have.add(t.videoId);
+                added++;
+              }
+            });
+            saveJSON("synctube_playlists", playlists);
+            exitBatchMode();
+            renderLibrary();
+            closeModal();
+            toast(added ? `Added ${added} songs to ${pl.name}` : "Selected songs already in playlist");
+          });
+          box.appendChild(b);
+        });
+      });
+    });
+
+    $("batchNextBtn").addEventListener("click", () => {
+      const picked = getBatchSelectedTracks();
+      if (!picked.length) return toast("Select at least 1 song");
+      haptic("medium");
+      [...picked].reverse().forEach((t) => playNextInQueue(t));
+      exitBatchMode();
+      toast(`Queued ${picked.length} songs to Play Next!`);
+    });
+
+    $("batchDelBtn").addEventListener("click", () => {
+      const picked = getBatchSelectedTracks();
+      if (!picked.length) return toast("Select at least 1 song");
+      haptic("medium");
+      if (batchMode === "queue") {
+        if (isLockedForMe()) return toast("Room is locked by Host");
+        captureQueueUndo(`Removed ${picked.length} tracks from Up Next`);
+        const curId = queue[currentIndex]?.id || "";
+        const removeKeys = new Set(batchSelected);
+        queue = queue.filter((t, i) => !removeKeys.has(t.id || String(i)));
+        if (!queue.length) {
+          currentIndex = -1;
+          try { window.AndroidBridge?.localStop?.(); } catch {}
+          if (playerReady) { holdGuard(600); player.stopVideo(); }
+          setPlayIcons(false);
+        } else {
+          const found = queue.findIndex((t) => t.id === curId);
+          currentIndex = found >= 0 ? found : Math.min(currentIndex, queue.length - 1);
+        }
+        exitBatchMode();
+        renderQueue();
+        updateNowPlaying();
+        pushRoomState(isPlayingNow, getActivePosDur().pos);
+      } else if (batchMode === "liked") {
+        const isSh = libScope === "shared";
+        const removeKeys = new Set(batchSelected);
+        if (isSh) {
+          sharedLiked = sharedLiked.filter((t, i) => !removeKeys.has(t.videoId || String(i)));
+          localStorage.setItem("synctube_shared_liked", JSON.stringify(sharedLiked));
+          pushCloudLibrary();
+        } else {
+          likedSongs = likedSongs.filter((t, i) => !removeKeys.has(t.videoId || String(i)));
+          saveJSON("synctube_liked", likedSongs);
+        }
+        exitBatchMode();
+        renderLibrary();
+        updateNowPlaying();
+        toast(`Removed ${picked.length} liked songs`);
+      }
+    });
+
+    $("closeSheetBtn").addEventListener("click", () => { if (batchMode === "queue") exitBatchMode(); });
+
+    // --- 2. LYRICS STUDIO PRO: S/M/L FONT SIZE + VERSE A-B LOOP ---
+    let lrcSize = localStorage.getItem("synctube_lrc_size") || "md";
+    function applyLrcSizeUI() {
+      const st = $("karStage");
+      st.classList.remove("k-sz-sm", "k-sz-lg");
+      if (lrcSize === "sm") st.classList.add("k-sz-sm");
+      else if (lrcSize === "lg") st.classList.add("k-sz-lg");
+      $("lrcSizeBtn").textContent = lrcSize === "sm" ? "Aa S" : (lrcSize === "lg" ? "Aa L" : "Aa M");
+    }
+    applyLrcSizeUI();
+    $("lrcSizeBtn").addEventListener("click", () => {
+      haptic("light");
+      lrcSize = lrcSize === "sm" ? "md" : (lrcSize === "md" ? "lg" : "sm");
+      localStorage.setItem("synctube_lrc_size", lrcSize);
+      applyLrcSizeUI();
+    });
+    $("lrcVerseBtn").addEventListener("click", () => {
+      if (!lrcLines.length) return toast("Synced lyrics needed to loop a verse");
+      if (abStart !== null && abEnd !== null) {
+        haptic("light");
+        clearAbLoop(false);
+        $("lrcVerseBtn").classList.remove("hi");
+        return;
+      }
+      haptic("medium");
+      const startIdx = Math.max(0, activeLrc >= 0 ? activeLrc : 0);
+      const endIdx = Math.min(lrcLines.length - 1, startIdx + 4);
+      const tA = Math.max(0, lrcLines[startIdx].time - curLrcOffset);
+      const tB = endIdx > startIdx
+        ? Math.max(tA + 2, lrcLines[endIdx].time - curLrcOffset)
+        : Math.max(tA + 10, (getActivePosDur().dur || tA + 12));
+      abStart = tA;
+      abEnd = tB;
+      updateAbLoopUI();
+      $("lrcVerseBtn").classList.add("hi");
+      seekActivePlayer(abStart);
+      toast(`Looping verse (${fmt(abStart)} → ${fmt(abEnd)})`);
+    });
+
+    // --- 3. NAMED CUSTOM AUDIO PROFILES ---
+    const BUILTIN_EQ_PRESETS = [
+      { id: "bi_iem", name: "Wired IEM", builtIn: true, soundLevel: "low_bass", loudnessBoost: false, bassTrim: -0.5, vocalTrim: 0.5, trebleTrim: 0.5, stereoBalance: 0, speed: 1.0 },
+      { id: "bi_hp",  name: "Headphones", builtIn: true, soundLevel: "bal_bass", loudnessBoost: true, bassTrim: 0.0, vocalTrim: 0.0, trebleTrim: 1.0, stereoBalance: 0, speed: 1.0 },
+      { id: "bi_slw", name: "Late Night Chill", builtIn: true, soundLevel: "low_bass", loudnessBoost: false, bassTrim: 0.5, vocalTrim: -0.5, trebleTrim: 0.0, stereoBalance: 0, speed: 0.9 }
+    ];
+    let customEqPresets = loadJSON("synctube_custom_eq_presets", []);
+    let activeCustomPresetId = "";
+
+    function getCustomEqPresets() {
+      return [...customEqPresets, ...BUILTIN_EQ_PRESETS];
+    }
+
+    function applyCustomEqPreset(p) {
+      if (!p) return;
+      haptic("medium");
+      activeCustomPresetId = p.id || "";
+      if (window.AndroidBridge?.setSoundLevel) refreshFx(window.AndroidBridge.setSoundLevel(p.soundLevel || "bal_bass"));
+      else audioFx.soundLevel = p.soundLevel || "bal_bass";
+      if (window.AndroidBridge?.setLoudnessBoost) refreshFx(window.AndroidBridge.setLoudnessBoost(Boolean(p.loudnessBoost)));
+      else audioFx.loudnessBoost = Boolean(p.loudnessBoost);
+      if (window.AndroidBridge?.setEqTrim) refreshFx(window.AndroidBridge.setEqTrim(Number(p.bassTrim || 0), Number(p.vocalTrim || 0), Number(p.trebleTrim || 0)));
+      else { audioFx.bassTrim = Number(p.bassTrim || 0); audioFx.vocalTrim = Number(p.vocalTrim || 0); audioFx.trebleTrim = Number(p.trebleTrim || 0); }
+      if (window.AndroidBridge?.setStereoBalance) refreshFx(window.AndroidBridge.setStereoBalance(Number(p.stereoBalance || 0)));
+      else audioFx.stereoBalance = Number(p.stereoBalance || 0);
+      applyPlaybackSpeed(Number(p.speed || 1.0), true);
+      refreshFx();
+      toast(`Applied Profile: ${p.name}`);
+    }
+
+    // --- 4. BATCH TEXT-TO-320K MATCHER & FAMILY PLAYLIST SHARE CODES ---
+    function sharePlaylistCode(pl) {
+      if (!pl?.tracks?.length) return toast("Playlist is empty");
+      haptic("medium");
+      try {
+        const compact = {
+          n: String(pl.name || "Shared Playlist").slice(0, 48),
+          t: pl.tracks.slice(0, 60).map((x) => [x.videoId, String(x.title || "").slice(0, 64), String(x.channel || "").slice(0, 36), x.duration || ""])
+        };
+        const bytes = new TextEncoder().encode(JSON.stringify(compact));
+        let bin = "";
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        const code = "MUSICPL:" + btoa(bin);
+        if (window.AndroidBridge?.shareText) window.AndroidBridge.shareText(`Playlist: ${pl.name}`, code);
+        else if (window.AndroidBridge?.copyText) window.AndroidBridge.copyText(code);
+        else navigator.clipboard?.writeText(code).catch(() => {});
+        toast(`Playlist Share Code ready (${pl.tracks.length} songs)!`);
+      } catch {
+        toast("Could not encode playlist");
+      }
+    }
+
+    function tryImportShareCode(raw) {
+      const m = String(raw || "").trim().match(/MUSICPL:([A-Za-z0-9+/=]+)/);
+      if (!m) return false;
+      try {
+        const bin = atob(m[1]);
+        const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+        const obj = JSON.parse(new TextDecoder().decode(bytes));
+        if (!obj?.n || !Array.isArray(obj.t) || !obj.t.length) return false;
+        const tracks = obj.t
+          .filter((r) => Array.isArray(r) && r[0])
+          .map((r) => ({ videoId: String(r[0]), title: String(r[1] || "Track"), channel: String(r[2] || "JioSaavn"), duration: String(r[3] || "") }));
+        if (!tracks.length) return false;
+        playlists.unshift({ id: Date.now().toString(36), name: String(obj.n), tracks });
+        saveJSON("synctube_playlists", playlists);
+        renderLibrary();
+        closeModal();
+        haptic("medium");
+        toast(`Imported "${obj.n}" (${tracks.length} songs)!`);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function searchSingleSongAsync(query) {
+      return new Promise((resolve) => {
+        if (!window.AndroidBridge?.searchMusicV16 && !window.AndroidBridge?.searchMusic) { resolve(null); return; }
+        const id = reqCounter++;
+        const tmr = setTimeout(() => { cbSearch.delete(id); resolve(null); }, 4500);
+        cbSearch.set(id, (res) => {
+          clearTimeout(tmr);
+          const first = (res?.ok && Array.isArray(res.items)) ? res.items.find((x) => x?.videoId && !x.isAlbum && !x.isArtist) : null;
+          resolve(first || null);
+        });
+        if (window.AndroidBridge.searchMusicV16) window.AndroidBridge.searchMusicV16(query, "music", "all", id);
+        else window.AndroidBridge.searchMusic(query, "music", id);
+      });
+    }
+
+    function openImportSuiteModal() {
+      haptic("light");
+      openModal("Import Playlist · Link, List or Code", (box) => {
+        box.innerHTML = `
+          <div class="seg-bar cols-2" id="impTabBar">
+            <button type="button" class="seg-btn active" data-it="link">Link / Code</button>
+            <button type="button" class="seg-btn" data-it="batch">Song List → 320k</button>
+          </div>
+          <div id="impLinkPane" style="display:flex;flex-direction:column;gap:9px;">
+            <div class="sec-sub">Paste a YouTube Music playlist link, a Spotify/Apple track link, or a <b>MUSICPL:</b> share code.</div>
+            <textarea id="impPlUrl" rows="3" class="field" placeholder="https://music.youtube.com/playlist?list=... or MUSICPL:..."></textarea>
+            <button type="button" id="goImpPl" class="btn-primary">Import Now</button>
+          </div>
+          <div id="impBatchPane" style="display:none;flex-direction:column;gap:9px;">
+            <div class="sec-sub">Paste up to 25 song names (one per line) to auto-match every song to <b>JioSaavn 320k</b> as a playlist!</div>
+            <input id="batchPlName" class="field" type="text" maxlength="36" placeholder="Playlist name (e.g. Road Trip 320k)" />
+            <textarea id="batchSongsTxt" rows="5" class="field" placeholder="Mayabini Zubeen Garg&#10;Tum Hi Ho Arijit Singh&#10;Kesariya"></textarea>
+            <div id="batchMatchStatus" class="sec-sub"></div>
+            <button type="button" id="goBatchMatch" class="btn-primary">Match &amp; Build 320k Playlist</button>
+          </div>`;
+
+        const lp = box.querySelector("#impLinkPane"), bp = box.querySelector("#impBatchPane");
+        box.querySelectorAll("#impTabBar .seg-btn").forEach((b) => b.addEventListener("click", () => {
+          haptic("light");
+          const isBatch = b.dataset.it === "batch";
+          box.querySelectorAll("#impTabBar .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+          lp.style.display = isBatch ? "none" : "flex";
+          bp.style.display = isBatch ? "flex" : "none";
+        }));
+
+        box.querySelector("#goImpPl").addEventListener("click", () => {
+          const v = box.querySelector("#impPlUrl").value.trim();
+          if (!v) return toast("Paste a link or MUSICPL code");
+          if (tryImportShareCode(v)) return;
+          const ext = detectExternalMusicLink(v);
+          if (ext) { closeModal(); resolveExternalMusicLink(ext, true); return; }
+          importPlaylistById(v);
+        });
+
+        box.querySelector("#goBatchMatch").addEventListener("click", async () => {
+          const plName = box.querySelector("#batchPlName").value.trim() || "Matched 320k Mix";
+          const lines = box.querySelector("#batchSongsTxt").value.split("\n").map((s) => s.replace(/^\s*\d+[.\u0029\-]\s*/, "").trim()).filter((s) => s.length >= 2).slice(0, 25);
+          if (!lines.length) return toast("Paste at least 1 song name");
+          const btn = box.querySelector("#goBatchMatch"), st = box.querySelector("#batchMatchStatus");
+          btn.disabled = true; btn.textContent = "Matching...";
+          const matched = [], seen = new Set();
+          for (let i = 0; i < lines.length; i++) {
+            st.textContent = `Matching ${i + 1} / ${lines.length}: "${lines[i].slice(0, 26)}"...`;
+            const hit = await searchSingleSongAsync(lines[i]);
+            if (hit?.videoId && !seen.has(hit.videoId)) {
+              seen.add(hit.videoId);
+              rememberArt(hit);
+              matched.push({ videoId: hit.videoId, title: hit.title, channel: hit.channel || "JioSaavn", duration: hit.duration || "", artUrl: hit.artUrl || "" });
+            }
+          }
+          btn.disabled = false; btn.textContent = "Match & Build 320k Playlist";
+          if (!matched.length) { st.textContent = "No songs matched — check connection."; return; }
+          playlists.unshift({ id: Date.now().toString(36), name: plName, tracks: matched });
+          saveJSON("synctube_playlists", playlists);
+          renderLibrary();
+          closeModal();
+          haptic("medium");
+          toast(`Built "${plName}" (${matched.length}/${lines.length} matched)!`);
+        });
+      });
+    }
+
+    // --- 5. LIVE 24x7 INDIAN & ASSAMESE RADIO (NATIVE EXOPLAYER + 64-BIT EQ) ---
+    const FALLBACK_RADIO_STATIONS = [
+      { id: "rad_bolly90", name: "90s Bollywood FM", tag: "90s Hindi", url: "https://stream.zeno.fm/rm4i96km3c9uv", grad: "linear-gradient(135deg,#fe4428,#991b1b)" },
+      { id: "rad_hindi",   name: "Bollywood Hits 24×7", tag: "Hindi FM", url: "https://stream.zeno.fm/1k0y9f0cm0hvv", grad: "linear-gradient(135deg,#ea580c,#7c2d12)" },
+      { id: "rad_assam",   name: "Assamese Beats FM", tag: "Assamese", url: "https://stream.zeno.fm/fyn8eh3h5f8uv", grad: "linear-gradient(135deg,#059669,#064e3b)" },
+      { id: "rad_lofi",    name: "Lofi Chill 24×7", tag: "Study / Night", url: "https://streams.ilovemusic.de/iloveradio17.mp3", grad: "linear-gradient(135deg,#4f46e5,#1e1b4b)" },
+      { id: "rad_indie",   name: "Indian Retro Gold", tag: "Evergreen", url: "https://stream.zeno.fm/0r0xa792kwzuv", grad: "linear-gradient(135deg,#b45309,#451a03)" }
+    ];
+    let liveRadioStations = [...FALLBACK_RADIO_STATIONS];
+    let customRadioStations = loadJSON("synctube_custom_radio", []);
+
+    function playLiveRadioStation(st) {
+      if (!st?.url) return;
+      haptic("medium");
+      const tr = {
+        videoId: st.id || ("rad_" + Date.now().toString(36)),
+        title: st.name || "Live FM Radio",
+        channel: `${st.tag || "24×7 Live FM"} · ExoPlayer 64-bit EQ`,
+        duration: "LIVE",
+        isLocal: true,
+        isRadio: true,
+        localUri: st.url
+      };
+      addTrack(tr, true);
+      toast(`Tuning Live FM: ${st.name}`);
+    }
+
+    function renderLiveRadioHome() {
+      const box = $("liveRadioCarousel");
+      if (!box) return;
+      box.innerHTML = "";
+      const all = [...customRadioStations, ...liveRadioStations];
+      all.slice(0, 10).forEach((st, idx) => {
+        const grads = [
+          "linear-gradient(135deg,#fe4428,#991b1b)",
+          "linear-gradient(135deg,#059669,#064e3b)",
+          "linear-gradient(135deg,#4f46e5,#1e1b4b)",
+          "linear-gradient(135deg,#d97706,#78350f)",
+          "linear-gradient(135deg,#db2777,#701a75)"
+        ];
+        const c = document.createElement("div");
+        c.className = "radio-card";
+        c.style.background = st.grad || grads[idx % grads.length];
+        c.innerHTML = `
+          <span class="radio-pill"><span class="radio-dot"></span>LIVE FM</span>
+          <div>
+            <div style="font-size:0.86rem;font-weight:800;line-height:1.25;">${esc(st.name)}</div>
+            <div style="font-size:0.68rem;opacity:0.84;margin-top:2px;">${esc(st.tag || "India 24×7")}</div>
+          </div>`;
+        c.addEventListener("click", () => playLiveRadioStation(st));
+        box.appendChild(c);
+      });
+    }
+
+    async function fetchLiveDirectoryRadio(keyword = "") {
+      const q = keyword.trim();
+      const base = "https://de1.api.radio-browser.info/json/stations/search";
+      const url = q
+        ? `${base}?name=${encodeURIComponent(q)}&limit=18&hidebroken=true&order=clickcount&reverse=true`
+        : `${base}?countrycode=IN&limit=18&hidebroken=true&order=clickcount&reverse=true`;
+      try {
+        const r = await fetch(url);
+        if (!r.ok) return [];
+        const arr = await r.json();
+        return (Array.isArray(arr) ? arr : [])
+          .filter((x) => x && x.url_resolved && /^https:\/\//i.test(x.url_resolved) && !/\.m3u8(\?|$)/i.test(x.url_resolved))
+          .slice(0, 14)
+          .map((x, i) => ({
+            id: "rad_rb_" + (x.stationuuid || i).slice(0, 10),
+            name: String(x.name || "India FM").trim().slice(0, 34),
+            tag: String(x.tags || x.language || "India FM").split(",")[0].trim().slice(0, 18) || "India FM",
+            url: x.url_resolved
+          }));
+      } catch {
+        return [];
+      }
+    }
+
+    function openRadioDirectoryModal() {
+      haptic("light");
+      openModal("Live 24×7 Indian & Assamese Radio", (box) => {
+        box.innerHTML = `
+          <div style="display:flex;gap:6px;">
+            <input id="radSearchInp" class="field" type="text" placeholder="Search station (e.g. Assamese, Hindi, Lofi)" />
+            <button type="button" id="radSearchGo" class="btn-primary btn-sm">Find</button>
+          </div>
+          <div class="chips" id="radQuickChips">
+            <button type="button" class="chip" data-rq="">Top India</button>
+            <button type="button" class="chip" data-rq="assam">Assamese</button>
+            <button type="button" class="chip" data-rq="bollywood">Bollywood</button>
+            <button type="button" class="chip" data-rq="90s">90s Retro</button>
+            <button type="button" class="chip" data-rq="lofi">Lo-Fi</button>
+          </div>
+          <div id="radDirList" class="list-col"></div>
+          <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:7px;">
+            <div style="font-size:0.8rem;font-weight:750;">Add Custom FM / Stream URL</div>
+            <input id="custRadName" class="field" type="text" placeholder="Station name" />
+            <div style="display:flex;gap:6px;">
+              <input id="custRadUrl" class="field" type="url" placeholder="https://... (MP3 / AAC stream)" />
+              <button type="button" id="saveCustRadBtn" class="btn-ghost btn-sm">Add</button>
+            </div>
+          </div>`;
+
+        const listBox = box.querySelector("#radDirList");
+        const paintList = (stations) => {
+          listBox.innerHTML = "";
+          if (!stations.length) { listBox.innerHTML = '<div class="empty">No live HTTPS stations found. Try another keyword!</div>'; return; }
+          stations.forEach((st) => {
+            const row = document.createElement("div"); row.className = "track-row";
+            row.innerHTML = `
+              <div class="thumb sq"><div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#fe4428,#059669);color:#fff;font-weight:800;font-size:0.72rem;">FM</div></div>
+              <div class="t-info"><div class="t-title">${esc(st.name)}</div><div class="t-meta">${esc(st.tag || "24×7 Live FM")}</div></div>
+              <button type="button" class="btn-primary btn-sm">Tune</button>`;
+            row.addEventListener("click", () => { closeModal(); playLiveRadioStation(st); });
+            listBox.appendChild(row);
+          });
+        };
+
+        const runRadQuery = async (kw) => {
+          listBox.innerHTML = '<div class="empty"><div class="spin"></div>Loading live 24×7 FM stations...</div>';
+          const live = await fetchLiveDirectoryRadio(kw);
+          paintList(live.length ? live : FALLBACK_RADIO_STATIONS);
+        };
+        paintList([...customRadioStations, ...liveRadioStations]);
+
+        box.querySelector("#radSearchGo").addEventListener("click", () => runRadQuery(box.querySelector("#radSearchInp").value));
+        box.querySelectorAll("#radQuickChips .chip").forEach((c) => c.addEventListener("click", () => {
+          haptic("light");
+          box.querySelector("#radSearchInp").value = c.dataset.rq || "";
+          runRadQuery(c.dataset.rq || "");
+        }));
+        box.querySelector("#saveCustRadBtn").addEventListener("click", () => {
+          const nm = box.querySelector("#custRadName").value.trim().slice(0, 32);
+          const u = box.querySelector("#custRadUrl").value.trim();
+          if (!nm || !/^https?:\/\//i.test(u)) return toast("Enter station name and valid http/https stream URL");
+          haptic("medium");
+          const rec = { id: "rad_c_" + Date.now().toString(36), name: nm, tag: "Custom FM", url: u };
+          customRadioStations.unshift(rec);
+          localStorage.setItem("synctube_custom_radio", JSON.stringify(customRadioStations.slice(0, 12)));
+          renderLiveRadioHome();
+          closeModal();
+          playLiveRadioStation(rec);
+        });
+      });
+    }
+
+    $("browseRadioBtn").addEventListener("click", openRadioDirectoryModal);
+    renderLiveRadioHome();
+    setTimeout(async () => {
+      const live = await fetchLiveDirectoryRadio("");
+      if (live.length >= 3) {
+        liveRadioStations = [...FALLBACK_RADIO_STATIONS.slice(0, 3), ...live.slice(0, 5)];
+        renderLiveRadioHome();
+      }
+    }, 1800);
+
+    // --- 6. EXPANDED 4-TAB LIVE 320K HOME CHARTS (TRENDING, ASSAMESE, PUNJABI, ENGLISH) ---
+    let liveChartsData = { trending: [], assamese: [], punjabi: [], english: [] };
     let activeChartTab = "trending";
+    const chartFetching = new Set();
+
     function renderLiveChartsHome() {
       const sec = $("liveChartsSection"), box = $("liveChartsCarousel");
       if (!sec || !box) return;
-      const list = liveChartsData[activeChartTab] || [];
-      if (!list.length) {
-        const other = activeChartTab === "trending" ? "assamese" : "trending";
-        if ((liveChartsData[other] || []).length) activeChartTab = other;
-        else { sec.style.display = "none"; return; }
-      }
-      const items = liveChartsData[activeChartTab] || [];
       document.querySelectorAll("#chartTabsBar .chart-tab").forEach((b) => b.classList.toggle("active", b.dataset.chart === activeChartTab));
+      const items = liveChartsData[activeChartTab] || [];
+      if (!items.length) {
+        if (chartFetching.has(activeChartTab)) {
+          sec.style.display = "flex";
+          box.innerHTML = '<div class="empty" style="width:100%;padding:16px;">Loading 320k chart...</div>';
+          return;
+        }
+        const anyPop = ["trending", "assamese", "punjabi", "english"].find((k) => (liveChartsData[k] || []).length);
+        if (!anyPop) { sec.style.display = "none"; return; }
+        activeChartTab = anyPop;
+        document.querySelectorAll("#chartTabsBar .chart-tab").forEach((b) => b.classList.toggle("active", b.dataset.chart === activeChartTab));
+      }
+      const list = liveChartsData[activeChartTab] || [];
       sec.style.display = "flex";
       box.innerHTML = "";
-      items.forEach((tr) => {
+      list.forEach((tr) => {
         rememberArt(tr);
         const u = thumb(tr.videoId, tr.artUrl) || LOCAL_ART_FALLBACK;
         const c = document.createElement("div");
@@ -8421,20 +9278,40 @@
         box.appendChild(c);
       });
     }
+
+    function loadExtraChartTab(tabKey) {
+      if ((liveChartsData[tabKey] || []).length || chartFetching.has(tabKey)) return;
+      if (!window.AndroidBridge?.searchMusicV16 && !window.AndroidBridge?.searchMusic) return;
+      chartFetching.add(tabKey);
+      renderLiveChartsHome();
+      const q = tabKey === "punjabi" ? "Latest Punjabi top hit songs" : "Top English pop trending songs";
+      const id = reqCounter++;
+      cbSearch.set(id, (res) => {
+        chartFetching.delete(tabKey);
+        liveChartsData[tabKey] = (res?.ok && Array.isArray(res.items)) ? res.items.filter((x) => x?.videoId && !x.isAlbum && !x.isArtist).slice(0, 14) : [];
+        renderLiveChartsHome();
+      });
+      if (window.AndroidBridge.searchMusicV16) window.AndroidBridge.searchMusicV16(q, "music", "jiosaavn", id);
+      else window.AndroidBridge.searchMusic(q, "music", id);
+    }
+
     document.querySelectorAll("#chartTabsBar .chart-tab").forEach((b) => b.addEventListener("click", () => {
       haptic("light");
       activeChartTab = b.dataset.chart || "trending";
-      renderLiveChartsHome();
+      if ((activeChartTab === "punjabi" || activeChartTab === "english") && !(liveChartsData[activeChartTab] || []).length) {
+        loadExtraChartTab(activeChartTab);
+      } else {
+        renderLiveChartsHome();
+      }
     }));
+
     function loadLiveChartsLazy() {
       if (!window.AndroidBridge?.fetchHomeCharts) return;
       const id = reqCounter++;
       cbCharts.set(id, (res) => {
         if (!res?.ok) return;
-        liveChartsData = {
-          trending: Array.isArray(res.trending) ? res.trending : [],
-          assamese: Array.isArray(res.assamese) ? res.assamese : []
-        };
+        liveChartsData.trending = Array.isArray(res.trending) ? res.trending : [];
+        liveChartsData.assamese = Array.isArray(res.assamese) ? res.assamese : [];
         renderLiveChartsHome();
       });
       window.AndroidBridge.fetchHomeCharts(id);

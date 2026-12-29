@@ -1,6 +1,6 @@
 {
-  "version": "19.0",
-  "build": 58,
-  "notes": "v19.0 OTA: Spotify & Apple Music 320k Link Matcher, Smooth ExoPlayer Fade Transitions (JioSaavn 320k & Offline), Smart Queue Tools (Sort/Shuffle/History), and Hi-Res FLAC/WAV Badge.",
+  "version": "20.5",
+  "build": 60,
+  "notes": "v20.5 Ultimate OTA: Live 24x7 Indian & Assamese FM Radio (ExoPlayer 64-bit EQ), Multi-Select Batch Editor, Named Custom Audio Profiles, Lyrics Verse A-B Loop + S/M/L Font Size + 4 Quote Card Themes, 4-Tab Live 320k Home Charts, Time-Aware Smart Mix, Batch Text-to-320k Matcher & Family Playlist Share Codes.",
   "url": "index.html"
 }
