@@ -2553,7 +2553,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v20.9 Precision Lyrics Pro</span>
+          <span class="sec-sub">v20.10 Lean Cloud Sync</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -2719,7 +2719,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v20.9</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v20.10</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -2737,7 +2737,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v20.9</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v20.10</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -2833,7 +2833,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v20.9 (Build 64) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v20.10 (Build 65) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3190,8 +3190,9 @@
 
     // Offline-First Non-Blocking Firebase SDK Handles (loaded asynchronously AFTER instant UI paint!)
     let db = null, fbReady = false, fbLoading = false;
-    let ref = null, set = null, onValue = null, off = null, onDisconnect = null, remove = null;
+    let ref = null, set = null, update = null, onValue = null, off = null, onDisconnect = null, remove = null;
     let pendingRoomJoin = null, pendingCloudJoin = null;
+    let cloudHydrated = false, pendingCloudScope = null;
     const $ = (id) => document.getElementById(id);
 
     // =====================================================
@@ -3263,7 +3264,7 @@
     let isApplyingCloudLib = false;
     function saveJSON(k, val) {
       try { localStorage.setItem(k, JSON.stringify(val)); } catch {}
-      if (!isApplyingCloudLib && (k === "synctube_playlists" || k === "synctube_liked")) pushCloudLibrary();
+      if (!isApplyingCloudLib && (k === "synctube_playlists" || k === "synctube_liked")) pushCloudLibrary("personal");
     }
 
     let playlists = loadJSON("synctube_playlists", []);
@@ -3370,8 +3371,8 @@
     let reqCounter = 1;
     const cbSearch = new Map(), cbRadio = new Map(), cbAlbum = new Map(), cbArtist = new Map(), cbLyrics = new Map(), cbPlImport = new Map(), cbOtaCheck = new Map(), cbOtaApply = new Map(), cbCharts = new Map(), cbCounterpart = new Map(), cbFallback = new Map(), cbValidate = new Map(), cbSuggest = new Map(), cbDirectAudio = new Map(), cbYtFallback = new Map();
     let counterpartSeq = 0;
-    const OTA_UI_VER = "20.9", OTA_UI_BUILD = 64;
-    let localVer = { versionCode: 64, versionName: "20.9" };
+    const OTA_UI_VER = "20.10", OTA_UI_BUILD = 65;
+    let localVer = { versionCode: 65, versionName: "20.10" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     const LOCAL_ART_FALLBACK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FE4428"/><stop offset="100%" stop-color="#FF8777"/></linearGradient></defs><rect width="200" height="200" rx="28" fill="url(#g)"/><path fill="#fff" d="M97 46l46-10c5-1 10 3 10 8v26c0 4-3 8-7 9l-35 8v55c0 18-15 32-34 32-18 0-30-12-30-27 0-17 14-30 33-30 5 0 10 1 13 2V53c0-4 2-6 4-7z"/></svg>');
@@ -4308,6 +4309,7 @@
         db = dbMod.getDatabase(fbApp);
         ref = dbMod.ref;
         set = dbMod.set;
+        update = dbMod.update;
         onValue = dbMod.onValue;
         off = dbMod.off;
         onDisconnect = dbMod.onDisconnect;
@@ -4471,12 +4473,28 @@
         initFirebaseLazy();
         return;
       }
+      cloudHydrated = false;
       cloudRef = ref(db, `rooms/_lib_${cloudSecret}/state`);
       onValue(cloudRef, (snap) => {
         const d = snap.val();
-        if (!d) { $("cloudBadge").textContent = "Cloud Ready"; if (playlists.length || likedSongs.length || sharedPlaylists.length) pushCloudLibrary(); return; }
+        cloudHydrated = true;
+        if (!d) {
+          $("cloudBadge").textContent = "Cloud Ready";
+          if (pendingCloudScope || playlists.length || likedSongs.length || sharedPlaylists.length || familyInbox.length) {
+            pendingCloudScope = null;
+            pushCloudLibrary("all");
+          }
+          return;
+        }
         $("cloudBadge").textContent = "Cloud Synced";
-        if (d.updatedBy === clientId) return;
+        if (d.updatedBy === clientId) {
+          if (pendingCloudScope) {
+            const sc = pendingCloudScope;
+            pendingCloudScope = null;
+            pushCloudLibrary(sc);
+          }
+          return;
+        }
         isApplyingCloudLib = true;
         cloudMembers = (d.members && typeof d.members === "object") ? d.members : {};
         const myKey = getMyProfileKey();
@@ -4484,9 +4502,14 @@
         if (myRemote) {
           if (Array.isArray(myRemote.playlists)) { playlists = myRemote.playlists; localStorage.setItem("synctube_playlists", JSON.stringify(playlists)); }
           if (Array.isArray(myRemote.likedSongs)) { likedSongs = myRemote.likedSongs; localStorage.setItem("synctube_liked", JSON.stringify(likedSongs)); }
-        } else if (!playlists.length && Array.isArray(d.playlists)) {
-          // One-time migration from v9.1 flat library if personal library is empty
-          playlists = d.playlists; localStorage.setItem("synctube_playlists", JSON.stringify(playlists));
+        } else {
+          // One-time migration from legacy flat library if personal library is empty
+          if (!playlists.length && Array.isArray(d.playlists)) {
+            playlists = d.playlists; localStorage.setItem("synctube_playlists", JSON.stringify(playlists));
+          }
+          if (!likedSongs.length && Array.isArray(d.likedSongs)) {
+            likedSongs = d.likedSongs; localStorage.setItem("synctube_liked", JSON.stringify(likedSongs));
+          }
         }
         if (Array.isArray(d.sharedPlaylists)) {
           sharedPlaylists = d.sharedPlaylists; localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists));
@@ -4503,6 +4526,11 @@
         if ($("tabLibrary").classList.contains("active")) renderLibrary(); else libraryDirty = true;
         if ($("tabHome").classList.contains("active")) renderHome(); else homeDirty = true;
         updateNowPlaying();
+        if (pendingCloudScope) {
+          const sc = pendingCloudScope;
+          pendingCloudScope = null;
+          pushCloudLibrary(sc);
+        }
       });
       if (!silent) { haptic("medium"); toast("Cloud Library Linked!"); }
     }
@@ -4511,20 +4539,33 @@
       return (myNickname || clientId).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_").slice(0, 24) || clientId;
     }
 
-    function pushCloudLibrary() {
-      if (!fbReady || !cloudAuth || !cloudRef || !cloudSecret) return;
+    function pushCloudLibrary(scope = "all") {
+      if (!fbReady || !update || !cloudAuth || !cloudRef || !cloudSecret) return;
+      if (!cloudHydrated && scope !== "personal") {
+        pendingCloudScope = pendingCloudScope === "all" ? "all" : scope;
+        return;
+      }
       const myKey = getMyProfileKey();
-      cloudMembers[myKey] = { name: myNickname || "Listener", playlists, likedSongs, updatedAt: serverNow() };
-      set(cloudRef, {
-        playlists,
-        likedSongs,
-        sharedPlaylists,
-        sharedLiked,
-        familyInbox: familyInbox.slice(0, 25),
-        members: cloudMembers,
-        updatedAt: serverNow(),
+      const now = serverNow();
+      const patch = {
+        playlists: null,
+        likedSongs: null,
+        updatedAt: now,
         updatedBy: clientId
-      })
+      };
+      if (scope === "personal" || scope === "all") {
+        const myEntry = { name: myNickname || "Listener", playlists, likedSongs, updatedAt: now };
+        cloudMembers[myKey] = myEntry;
+        patch[`members/${myKey}`] = myEntry;
+      }
+      if (scope === "shared" || scope === "all") {
+        patch.sharedPlaylists = sharedPlaylists;
+        patch.sharedLiked = sharedLiked;
+      }
+      if (scope === "inbox" || scope === "all") {
+        patch.familyInbox = familyInbox.slice(0, 25);
+      }
+      update(cloudRef, patch)
         .then(() => { $("cloudBadge").textContent = "Cloud Synced"; })
         .catch(() => { $("cloudBadge").textContent = "Offline"; });
     }
@@ -5208,7 +5249,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v20.9`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v20.10`;
     }
 
     function renderHome() {
@@ -5372,7 +5413,7 @@
             sharedPlaylists = sharedPlaylists.filter((x) => x.name !== pl.name);
             sharedPlaylists.unshift(copy);
             localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists));
-            pushCloudLibrary();
+            pushCloudLibrary("shared");
             toast(`Shared "${pl.name}" to Family Folder!`);
           });
           row.querySelector(".pin-b").addEventListener("click", () => {
@@ -5386,7 +5427,7 @@
           row.querySelector(".del-pl").addEventListener("click", () => {
             haptic("light");
             activePls.splice(origIdx, 1);
-            if (isShared) { localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary(); }
+            if (isShared) { localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary("shared"); }
             else saveJSON("synctube_playlists", playlists);
             renderLibrary(); toast("Playlist deleted");
           });
@@ -5420,7 +5461,7 @@
           } else {
             lkBox.appendChild(buildTrackRow(t, { removable: true, onRemove: () => {
               activeLikes.splice(origIdx, 1);
-              if (isShared) { localStorage.setItem("synctube_shared_liked", JSON.stringify(sharedLiked)); pushCloudLibrary(); }
+              if (isShared) { localStorage.setItem("synctube_shared_liked", JSON.stringify(sharedLiked)); pushCloudLibrary("shared"); }
               else saveJSON("synctube_liked", likedSongs);
               updateNowPlaying(); renderLibrary(); renderHome();
             } }));
@@ -5719,7 +5760,7 @@
           pl.tracks = pl.tracks.filter((t) => t?.videoId && !seen.has(t.videoId) && seen.add(t.videoId));
           const rem = before - pl.tracks.length;
           if (rem > 0) {
-            if (isShared) { localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary(); }
+            if (isShared) { localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary("shared"); }
             else saveJSON("synctube_playlists", playlists);
             renderLibrary(); openPlDetail(idx, isShared); toast(`Removed ${rem} duplicate${rem > 1 ? "s" : ""}`);
           } else toast("No duplicates found");
@@ -5728,7 +5769,7 @@
         box.appendChild(topBar);
         pl.tracks.forEach((t, ti) => box.appendChild(buildTrackRow(t, { removable: true, onRemove: () => {
           pl.tracks.splice(ti, 1);
-          if (isShared) { localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary(); }
+          if (isShared) { localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary("shared"); }
           else saveJSON("synctube_playlists", playlists);
           renderLibrary(); openPlDetail(idx, isShared);
         } })));
@@ -5783,7 +5824,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "20.9", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "20.10", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -7744,7 +7785,7 @@
     $("clearHistBtn").addEventListener("click", () => { haptic("light"); historySongs = []; saveJSON("synctube_history", historySongs); renderLibrary(); renderHome(); toast("History cleared"); });
 
     $("cloudLinkBtn").addEventListener("click", () => connectCloud($("cloudInput").value, false));
-    $("cloudSyncBtn").addEventListener("click", () => { haptic("light"); if (!cloudAuth || !cloudSecret) return toast("Link your private Sync ID first"); pushCloudLibrary(); toast("Synced to Cloud!"); });
+    $("cloudSyncBtn").addEventListener("click", () => { haptic("light"); if (!cloudAuth || !cloudSecret) return toast("Link your private Sync ID first"); pushCloudLibrary("all"); toast("Synced to Cloud!"); });
     $("joinBtn").addEventListener("click", () => joinRoom($("roomInput").value, false));
     $("lockOutBtn").addEventListener("click", () => { haptic("medium"); disconnectRoom(true); });
 
@@ -9092,7 +9133,7 @@
           haptic("light");
           familyInbox.splice(idx, 1);
           saveFamilyInbox();
-          pushCloudLibrary();
+          pushCloudLibrary("inbox");
           renderFamilyInbox();
         });
         box.appendChild(card);
@@ -9129,7 +9170,7 @@
           saveFamilyInbox();
           myDedic = { id, to, note, track: compactTr, at: serverNow() };
           writePresence(true);
-          pushCloudLibrary();
+          pushCloudLibrary("inbox");
           renderFamilyInbox();
           haptic("medium");
           closeModal();
@@ -9599,7 +9640,7 @@
         if (isSh) {
           sharedLiked = sharedLiked.filter((t, i) => !removeKeys.has(t.videoId || String(i)));
           localStorage.setItem("synctube_shared_liked", JSON.stringify(sharedLiked));
-          pushCloudLibrary();
+          pushCloudLibrary("shared");
         } else {
           likedSongs = likedSongs.filter((t, i) => !removeKeys.has(t.videoId || String(i)));
           saveJSON("synctube_liked", likedSongs);

@@ -1,6 +1,6 @@
 {
-  "version": "20.9",
-  "build": 64,
-  "notes": "v20.9 Precision Lyrics Pro: Fixed remaining wrong-lyrics bugs by parsing track duration immediately from metadata (fixes dur=0 startup check), enforcing strict full-artist matching (blocks surname collisions like Arijit Singh vs Honey Singh), enforcing symmetric title precision (blocks Tum Se Hi vs Tum Hi Ho), bypassing poisoned v18.5 cached lyrics & lyrics.ovh, adding regional/SE-Asian language filters, and upgrading Pick/Fix with clickable previewed matches saved per song.",
+  "version": "20.10",
+  "build": 65,
+  "notes": "v20.10 Lean Cloud Sync: Removed duplicate top-level playlists and likedSongs fields from Firebase RTDB sync, switched pushCloudLibrary to scoped atomic update() patches (personal, shared, inbox, all) so personal edits only sync members/<profileKey> without re-uploading other family members' libraries, and automatically prunes legacy top-level duplicates on next sync.",
   "url": "index.html"
 }
