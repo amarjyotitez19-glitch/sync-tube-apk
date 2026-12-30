@@ -2405,6 +2405,7 @@
 </head>
 <body>
   <div class="aura"></div>
+  <audio id="fmWebAudio" preload="none" playsinline style="display:none;"></audio>
   <div id="ytAudioHost" class="yt-audio-host" aria-hidden="true">
     <div id="ytDeck0" class="yt-deck active"><div id="player0"></div></div>
     <div id="ytDeck1" class="yt-deck"><div id="player1"></div></div>
@@ -2476,8 +2477,8 @@
 
       <div id="liveRadioSection" style="display:flex;flex-direction:column;gap:10px;">
         <div class="sec-head">
-          <h3>Live 24×7 Radio</h3>
-          <button type="button" id="browseRadioBtn" class="btn-ghost btn-sm">More FM</button>
+          <h3>Guwahati &amp; Live FM</h3>
+          <button type="button" id="browseRadioBtn" class="btn-ghost btn-sm">All FM</button>
         </div>
         <div id="liveRadioCarousel" class="h-scroll"></div>
       </div>
@@ -2517,7 +2518,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v20.5 Ultimate OTA</span>
+          <span class="sec-sub">v20.6 Guwahati FM OTA</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -2683,7 +2684,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v20.5</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v20.6</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -2701,7 +2702,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v20.5</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v20.6</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -2797,7 +2798,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v20.5 (Build 60) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v20.6 (Build 61) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3283,6 +3284,13 @@
     let localTracks = loadJSON("synctube_local_tracks", []);
     let playingLocalMode = false;
     let playingNativeRemote = false;
+    let playingWebRadio = false;
+    let fmHlsInstance = null;
+    let fmRadioSeq = 0;
+    let fmWatchdogTimer = null;
+    let fmActiveUrls = [];
+    let fmAttemptIdx = 0;
+    let fmActiveTrack = null;
     let activeStreamLabel = "";
     let directAudioSeq = 0, directAudioTimeout = null;
     const failedDirectAudioSet = new Set();
@@ -3323,8 +3331,8 @@
     let reqCounter = 1;
     const cbSearch = new Map(), cbRadio = new Map(), cbAlbum = new Map(), cbArtist = new Map(), cbLyrics = new Map(), cbPlImport = new Map(), cbOtaCheck = new Map(), cbOtaApply = new Map(), cbCharts = new Map(), cbCounterpart = new Map(), cbFallback = new Map(), cbValidate = new Map(), cbSuggest = new Map(), cbDirectAudio = new Map(), cbYtFallback = new Map();
     let counterpartSeq = 0;
-    const OTA_UI_VER = "20.5", OTA_UI_BUILD = 60;
-    let localVer = { versionCode: 60, versionName: "20.5" };
+    const OTA_UI_VER = "20.6", OTA_UI_BUILD = 61;
+    let localVer = { versionCode: 61, versionName: "20.6" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     const LOCAL_ART_FALLBACK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FE4428"/><stop offset="100%" stop-color="#FF8777"/></linearGradient></defs><rect width="200" height="200" rx="28" fill="url(#g)"/><path fill="#fff" d="M97 46l46-10c5-1 10 3 10 8v26c0 4-3 8-7 9l-35 8v55c0 18-15 32-34 32-18 0-30-12-30-27 0-17 14-30 33-30 5 0 10 1 13 2V53c0-4 2-6 4-7z"/></svg>');
@@ -3629,7 +3637,9 @@
       const vol = Math.max(0, Math.min(100, Math.round(100 * fadeMul * crossfadeMul * sleepFadeMul * (isDucked ? 0.25 : 1))));
       if (vol !== lastVol) {
         lastVol = vol;
-        if (playingLocalMode) {
+        if (playingWebRadio) {
+          try { $("fmWebAudio").volume = Math.max(0, Math.min(1, vol / 100)); } catch {}
+        } else if (playingLocalMode) {
           try { window.AndroidBridge?.localSetVolume?.(vol); } catch {}
         } else if (playerReady && player?.setVolume) {
           try { player.setVolume(vol); } catch {}
@@ -3745,9 +3755,11 @@
       const curTr = queue[currentIndex];
       const pure = Boolean(audioFx.pureBypass || (curTr?.videoId && isSongPureBypass(curTr.videoId)));
       const profLbl = audioFx.songProfileLabel || "Bass+";
-      const srcTag = playingLocalMode
-        ? (playingNativeRemote ? (activeStreamLabel || "JioSaavn 320k") : (curTr?.isRadio ? "LIVE · FM" : (isHiResTrack(curTr) ? "Hi-Res Lossless" : "Offline")))
-        : "YTM Web";
+      const srcTag = playingWebRadio
+        ? (activeStreamLabel || "LIVE · FM")
+        : (playingLocalMode
+          ? (playingNativeRemote ? (activeStreamLabel || "JioSaavn 320k") : (curTr?.isRadio ? (activeStreamLabel || "LIVE · FM") : (isHiResTrack(curTr) ? "Hi-Res Lossless" : "Offline")))
+          : "YTM Web");
       $("artTag").textContent = pure ? `Pure · ${srcTag}` : `${profLbl} · ${srcTag}`;
     }
     function enforceQuality(userTriggered = false) {
@@ -4002,6 +4014,7 @@
     }
 
     function startTrackClean(videoId, startSeconds = 0, shouldPlay = true) {
+      stopWebRadio();
       cancelDualCrossfade();
       clearTimeout(directAudioTimeout);
       if (playingLocalMode) {
@@ -4295,7 +4308,9 @@
           duration: t.duration || "",
           isLocal: Boolean(t.isLocal),
           isRadio: Boolean(t.isRadio),
-          localUri: t.localUri || ""
+          localUri: t.localUri || "",
+          radioUrls: Array.isArray(t.radioUrls) ? t.radioUrls : null,
+          radioMeta: t.radioMeta || null
         }));
         localStorage.setItem("synctube_solo_queue", JSON.stringify({ queue: compact, currentIndex }));
       } catch {}
@@ -4494,13 +4509,20 @@
       applyTrackAudioContext(tr);
       clearTimeout(directAudioTimeout);
       const myDirectSeq = ++directAudioSeq;
-      if (tr.isLocal && tr.localUri && window.AndroidBridge?.localPlayUri) {
+      stopWebRadio();
+      if (tr.isRadio) {
+        cancelDualCrossfade();
+        cancelAllStandbyWarming();
+        if (playerReady && player) { try { player.pauseVideo?.(); } catch {} }
+        try { window.AndroidBridge?.localStop?.(); } catch {}
+        startLiveRadioTrack(tr);
+      } else if (tr.isLocal && tr.localUri && window.AndroidBridge?.localPlayUri) {
         cancelDualCrossfade();
         cancelAllStandbyWarming();
         if (playerReady && player) { try { player.pauseVideo?.(); } catch {} }
         playingLocalMode = true;
         playingNativeRemote = false;
-        activeStreamLabel = tr.isRadio ? "LIVE · FM" : "Offline";
+        activeStreamLabel = "Offline";
         localPosSec = resumeSec || 0; localDurSec = 0;
         fadeMul = 1.0; crossfadeMul = 1.0; sleepFadeMul = 1.0; lastVol = -1;
         window.AndroidBridge.localSetVolume(100);
@@ -4565,7 +4587,7 @@
       }
       if (push) pushRoomState(true, resumeSec || 0);
       lastPrebufferedVid = "";
-      if (autoplayRadio && !isLockedForMe() && currentIndex >= queue.length - 1) fetchRadio(tr, false);
+      if (autoplayRadio && !tr.isRadio && !isLockedForMe() && currentIndex >= queue.length - 1) fetchRadio(tr, false);
     }
 
     function addTrack(tr, playNow = false) {
@@ -4574,7 +4596,7 @@
       if (playNow) lastPlayTap = now;
       if (isLockedForMe()) { toast("Room is locked by Host"); return; }
       haptic("light");
-      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), videoId: tr.videoId, title: tr.title || `Track (${tr.videoId})`, channel: tr.channel || "YouTube Music", duration: tr.duration || "", isAudioTrack: tr.isAudioTrack !== false, artUrl: tr.artUrl || artUrlMap[tr.videoId] || "", exactYt: Boolean(tr.exactYt || tr.source === "yt"), isLocal: Boolean(tr.isLocal), isRadio: Boolean(tr.isRadio), localUri: tr.localUri || "", audioVideoId: tr.isAudioTrack !== false ? tr.videoId : "", videoVideoId: tr.isAudioTrack === false ? tr.videoId : "" };
+      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), videoId: tr.videoId, title: tr.title || `Track (${tr.videoId})`, channel: tr.channel || "YouTube Music", duration: tr.duration || "", isAudioTrack: tr.isAudioTrack !== false, artUrl: tr.artUrl || artUrlMap[tr.videoId] || "", exactYt: Boolean(tr.exactYt || tr.source === "yt"), isLocal: Boolean(tr.isLocal), isRadio: Boolean(tr.isRadio), localUri: tr.localUri || "", radioUrls: Array.isArray(tr.radioUrls) ? tr.radioUrls : null, radioMeta: tr.radioMeta || null, audioVideoId: tr.isAudioTrack !== false ? tr.videoId : "", videoVideoId: tr.isAudioTrack === false ? tr.videoId : "" };
       if (!queue.length) { queue.push(item); playIndex(0, true); openSheet(); }
       else if (playNow) { const at = Math.max(0, currentIndex + 1); queue.splice(at, 0, item); playIndex(at, true); openSheet(); }
       else {
@@ -4587,7 +4609,7 @@
     function playNextInQueue(tr) {
       if (isLockedForMe()) { toast("Room is locked by Host"); return; }
       haptic("light");
-      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), videoId: tr.videoId, title: tr.title || `Track (${tr.videoId})`, channel: tr.channel || "YouTube Music", duration: tr.duration || "", isAudioTrack: tr.isAudioTrack !== false, artUrl: tr.artUrl || artUrlMap[tr.videoId] || "", exactYt: Boolean(tr.exactYt || tr.source === "yt"), isLocal: Boolean(tr.isLocal), isRadio: Boolean(tr.isRadio), localUri: tr.localUri || "", audioVideoId: tr.isAudioTrack !== false ? tr.videoId : "", videoVideoId: tr.isAudioTrack === false ? tr.videoId : "" };
+      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), videoId: tr.videoId, title: tr.title || `Track (${tr.videoId})`, channel: tr.channel || "YouTube Music", duration: tr.duration || "", isAudioTrack: tr.isAudioTrack !== false, artUrl: tr.artUrl || artUrlMap[tr.videoId] || "", exactYt: Boolean(tr.exactYt || tr.source === "yt"), isLocal: Boolean(tr.isLocal), isRadio: Boolean(tr.isRadio), localUri: tr.localUri || "", radioUrls: Array.isArray(tr.radioUrls) ? tr.radioUrls : null, radioMeta: tr.radioMeta || null, audioVideoId: tr.isAudioTrack !== false ? tr.videoId : "", videoVideoId: tr.isAudioTrack === false ? tr.videoId : "" };
       if (!queue.length) { queue.push(item); playIndex(0, true); openSheet(); return; }
       queue.splice(Math.min(queue.length, Math.max(0, currentIndex + 1)), 0, item);
       renderQueue(); updateNowPlaying();
@@ -4599,7 +4621,7 @@
       if (!tracks?.length) return;
       if (isLockedForMe()) { toast("Room is locked by Host"); return; }
       haptic("medium");
-      const mapped = tracks.map((t, i) => ({ id: Date.now().toString(36) + "_" + i, videoId: t.videoId, title: t.title, channel: t.channel || "YouTube Music", duration: t.duration || "", isAudioTrack: t.isAudioTrack !== false, artUrl: t.artUrl || artUrlMap[t.videoId] || "", exactYt: Boolean(t.exactYt || t.source === "yt"), isLocal: Boolean(t.isLocal), isRadio: Boolean(t.isRadio), localUri: t.localUri || "", audioVideoId: t.isAudioTrack !== false ? t.videoId : "", videoVideoId: t.isAudioTrack === false ? t.videoId : "" }));
+      const mapped = tracks.map((t, i) => ({ id: Date.now().toString(36) + "_" + i, videoId: t.videoId, title: t.title, channel: t.channel || "YouTube Music", duration: t.duration || "", isAudioTrack: t.isAudioTrack !== false, artUrl: t.artUrl || artUrlMap[t.videoId] || "", exactYt: Boolean(t.exactYt || t.source === "yt"), isLocal: Boolean(t.isLocal), isRadio: Boolean(t.isRadio), localUri: t.localUri || "", radioUrls: Array.isArray(t.radioUrls) ? t.radioUrls : null, radioMeta: t.radioMeta || null, audioVideoId: t.isAudioTrack !== false ? t.videoId : "", videoVideoId: t.isAudioTrack === false ? t.videoId : "" }));
       originalOrder = mapped.map((t) => t.id);
       queue = (shuffleOn && mapped.length >= 2) ? fisherYates(mapped) : mapped;
       playIndex(0, true);
@@ -4679,6 +4701,18 @@
     function togglePlayPause() {
       if (currentIndex < 0) return;
       const curTr = queue[currentIndex];
+      if (playingWebRadio) {
+        haptic("medium");
+        const aud = $("fmWebAudio");
+        if (isPlayingNow) {
+          try { aud.pause(); } catch {}
+          setPlayIcons(false);
+        } else {
+          try { aud.play().catch(() => {}); } catch {}
+          setPlayIcons(true);
+        }
+        return;
+      }
       if (playingLocalMode) {
         haptic("medium");
         if (isPlayingNow) {
@@ -4692,7 +4726,7 @@
       }
       // On cold boot before any engine has started, launch via playIndex() (Direct ExoPlayer Hi-Fi or Local Offline!)
       const loadedVidNow = (playerReady && player?.getVideoData) ? (player.getVideoData()?.video_id || "") : "";
-      if (curTr && (curTr.isLocal || loadedVidNow !== curTr.videoId)) {
+      if (curTr && (curTr.isLocal || curTr.isRadio || loadedVidNow !== curTr.videoId)) {
         const savedSec = (resumePosObj && resumePosObj.videoId === curTr.videoId && resumePosObj.position > 5) ? resumePosObj.position : 0;
         playIndex(currentIndex, !curTr.isLocal, savedSec);
         if (savedSec > 5) toast(`Resumed @ ${fmt(savedSec)}`);
@@ -4928,7 +4962,9 @@
           }
         }
         refreshSpotifyCarousel();
-        if (tr.isLocal) {
+        if (tr.isRadio) {
+          updateLiveLyricsCard(`Live Broadcast · ${tr.title}`, tr.channel || "Guwahati & Assam 24×7 FM", "LIVE · FM");
+        } else if (tr.isLocal) {
           updateLiveLyricsCard("Offline Audio Track", "Tap to search lyrics manually", "Offline ↗");
         }
       }
@@ -5119,7 +5155,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v20.5`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v20.6`;
     }
 
     function renderHome() {
@@ -5439,7 +5475,7 @@
     function recordHistory(tr) {
       if (!tr?.videoId) return;
       historySongs = historySongs.filter((t) => t.videoId !== tr.videoId);
-      rememberArt(tr); historySongs.unshift({ videoId: tr.videoId, title: tr.title, channel: tr.channel || "JioSaavn", duration: tr.duration || "", artUrl: tr.artUrl || artUrlMap[tr.videoId] || "", exactYt: Boolean(tr.exactYt) });
+      rememberArt(tr); historySongs.unshift({ videoId: tr.videoId, title: tr.title, channel: tr.channel || "JioSaavn", duration: tr.duration || "", artUrl: tr.artUrl || artUrlMap[tr.videoId] || "", exactYt: Boolean(tr.exactYt), isLocal: Boolean(tr.isLocal), isRadio: Boolean(tr.isRadio), localUri: tr.localUri || "", radioUrls: Array.isArray(tr.radioUrls) ? tr.radioUrls : null, radioMeta: tr.radioMeta || null });
       if (historySongs.length > 25) historySongs = historySongs.slice(0, 25);
       saveJSON("synctube_history", historySongs);
       listeningStats.plays = (listeningStats.plays || 0) + 1;
@@ -5694,7 +5730,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "20.5", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "20.6", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -6641,7 +6677,9 @@
         const remSleepMs = sleepEnd - Date.now();
         if (remSleepMs <= 0) {
           sleepEnd = 0; sleepFadeMul = 1.0; updateSleepUI();
-          if (playingLocalMode && isPlayingNow) {
+          if (playingWebRadio && isPlayingNow) {
+            try { $("fmWebAudio").pause(); } catch {} setPlayIcons(false);
+          } else if (playingLocalMode && isPlayingNow) {
             window.AndroidBridge?.localPause?.(); setPlayIcons(false);
           } else if (playerReady && isPlayingNow) {
             holdGuard(800); player.pauseVideo(); setPlayIcons(false);
@@ -6659,12 +6697,14 @@
         sleepFadeMul = 1.0;
       }
 
-      if (!playingLocalMode && (!playerReady || !player?.getCurrentTime)) return;
+      if (!playingLocalMode && !playingWebRadio && (!playerReady || !player?.getCurrentTime)) return;
       tickN++;
       if (!isPlayingNow && !isSeeking) return;
 
       let dur = 0, cur = 0;
-      if (playingLocalMode) {
+      if (playingWebRadio) {
+        cur = 0; dur = 0;
+      } else if (playingLocalMode) {
         try {
           const snap = JSON.parse(window.AndroidBridge?.localGetSnapshot?.() || "{}");
           if (typeof snap.position === "number") localPosSec = snap.position;
@@ -6900,20 +6940,25 @@
       if (act === "toggle_like") { if (queue[currentIndex]) toggleLike(queue[currentIndex]); return; }
       if (act === "toggle") togglePlayPause();
       else if (act === "play") {
+        if (playingWebRadio) { try { $("fmWebAudio").play().catch(() => {}); } catch {} setPlayIcons(true); return; }
         if (playingLocalMode) { window.AndroidBridge?.localResume?.(); setPlayIcons(true); return; }
         if (!playerReady || isLockedForMe()) return; holdGuard(850); player.playVideo(); setPlayIcons(true); pushRoomState(true, player.getCurrentTime() || 0);
       } else if (act === "pause") {
+        if (playingWebRadio) { try { $("fmWebAudio").pause(); } catch {} setPlayIcons(false); return; }
         if (playingLocalMode) { window.AndroidBridge?.localPause?.(); setPlayIcons(false); return; }
         if (!playerReady || isLockedForMe()) return; holdGuard(850); player.pauseVideo(); setPlayIcons(false); pushRoomState(false, player.getCurrentTime() || 0);
       } else if (act === "next") playNext();
       else if (act === "prev") playPrev();
       else if (act === "noisy_pause") {
+        if (playingWebRadio) { try { $("fmWebAudio").pause(); } catch {} setPlayIcons(false); toast("Earphones disconnected — Paused"); return; }
         if (playingLocalMode) { window.AndroidBridge?.localPause?.(); setPlayIcons(false); toast("Earphones disconnected — Paused"); return; }
         if (!playerReady) return; holdGuard(850); player.pauseVideo(); setPlayIcons(false); toast("Earphones disconnected — Paused");
       } else if (act === "focus_pause") {
+        if (playingWebRadio) { try { $("fmWebAudio").pause(); } catch {} setPlayIcons(false); return; }
         if (playingLocalMode) { window.AndroidBridge?.localPause?.(); setPlayIcons(false); return; }
         if (!playerReady) return; holdGuard(850); player.pauseVideo(); setPlayIcons(false);
       } else if (act === "focus_resume") {
+        if (playingWebRadio) { try { $("fmWebAudio").play().catch(() => {}); } catch {} setPlayIcons(true); return; }
         if (playingLocalMode) { window.AndroidBridge?.localResume?.(); setPlayIcons(true); return; }
         if (!playerReady) return; holdGuard(850); player.playVideo(); setPlayIcons(true);
       } else if (act === "duck") { isDucked = true; applyVolume(); }
@@ -7080,7 +7125,7 @@
       captureQueueUndo(`Cleared ${cnt} track${cnt !== 1 ? "s" : ""} from Up Next`);
       clearAbLoop(true);
       queue = []; currentIndex = -1;
-      clearTimeout(directAudioTimeout); directAudioSeq++; if (playingLocalMode) { playingLocalMode = false; playingNativeRemote = false; activeStreamLabel = ""; try { window.AndroidBridge?.localStop?.(); } catch {} setPlayIcons(false); }
+      stopWebRadio(); clearTimeout(directAudioTimeout); directAudioSeq++; if (playingLocalMode) { playingLocalMode = false; playingNativeRemote = false; activeStreamLabel = ""; try { window.AndroidBridge?.localStop?.(); } catch {} setPlayIcons(false); }
       else if (playerReady) { holdGuard(600); player.stopVideo(); setPlayIcons(false); }
       renderQueue(); updateNowPlaying(); pushRoomState(false, 0);
     });
@@ -7542,6 +7587,7 @@
         if (typeof ev.position === "number") localPosSec = ev.position;
         if (typeof ev.duration === "number" && ev.duration > 0) localDurSec = ev.duration;
         if (ev.type === "playing" || ev.type === "ready") {
+          if (queue[currentIndex]?.isRadio) { clearTimeout(fmWatchdogTimer); activeStreamLabel = "LIVE · Exo"; updateQualityUI(); }
           setPlayIcons(Boolean(ev.isPlaying));
           syncLockscreenPosition(true);
           if (playingNativeRemote && ev.isPlaying) {
@@ -7559,7 +7605,12 @@
           else if (currentIndex + 1 < queue.length) playIndex(currentIndex + 1, playingNativeRemote);
           else if (playingNativeRemote) playNext();
         } else if (ev.type === "error") {
-          toast(ev.message || "Could not play offline file");
+          const curTr = queue[currentIndex];
+          if (curTr?.isRadio) {
+            onExoRadioError(curTr);
+          } else {
+            toast(ev.message || "Could not play offline file");
+          }
         }
       } catch {}
     };
@@ -8126,7 +8177,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v20.5 Ultimate OTA");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v20.6 Guwahati FM OTA");
         });
       });
     }
@@ -8854,6 +8905,7 @@
         queue = queue.filter((t, i) => !removeKeys.has(t.id || String(i)));
         if (!queue.length) {
           currentIndex = -1;
+          stopWebRadio();
           try { window.AndroidBridge?.localStop?.(); } catch {}
           if (playerReady) { holdGuard(600); player.stopVideo(); }
           setPlayIcons(false);
@@ -9082,31 +9134,463 @@
       });
     }
 
-    // --- 5. LIVE 24x7 INDIAN & ASSAMESE RADIO (NATIVE EXOPLAYER + 64-BIT EQ) ---
-    const FALLBACK_RADIO_STATIONS = [
-      { id: "rad_bolly90", name: "90s Bollywood FM", tag: "90s Hindi", url: "https://stream.zeno.fm/rm4i96km3c9uv", grad: "linear-gradient(135deg,#fe4428,#991b1b)" },
-      { id: "rad_hindi",   name: "Bollywood Hits 24×7", tag: "Hindi FM", url: "https://stream.zeno.fm/1k0y9f0cm0hvv", grad: "linear-gradient(135deg,#ea580c,#7c2d12)" },
-      { id: "rad_assam",   name: "Assamese Beats FM", tag: "Assamese", url: "https://stream.zeno.fm/fyn8eh3h5f8uv", grad: "linear-gradient(135deg,#059669,#064e3b)" },
-      { id: "rad_lofi",    name: "Lofi Chill 24×7", tag: "Study / Night", url: "https://streams.ilovemusic.de/iloveradio17.mp3", grad: "linear-gradient(135deg,#4f46e5,#1e1b4b)" },
-      { id: "rad_indie",   name: "Indian Retro Gold", tag: "Evergreen", url: "https://stream.zeno.fm/0r0xa792kwzuv", grad: "linear-gradient(135deg,#b45309,#451a03)" }
+    // --- 5. GUWAHATI & ASSAM LIVE FM (DUAL-ENGINE: EXOPLAYER + HLS.JS/WEB AUDIO + SELF-HEALING RESOLVER) ---
+    const RADIO_BROWSER_HOSTS = [
+      "https://all.api.radio-browser.info",
+      "https://de1.api.radio-browser.info",
+      "https://fi1.api.radio-browser.info"
     ];
-    let liveRadioStations = [...FALLBACK_RADIO_STATIONS];
+
+    const GUWAHATI_FM_CHANNELS = [
+      {
+        id: "ghy_air_assamese",
+        name: "AIR Guwahati Assamese",
+        freq: "1035 AM · FM",
+        tag: "Guwahati · Assamese",
+        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio133/chunklist.m3u8"],
+        akashvaniMatch: ["guwahati", "assamese"],
+        rbQuery: "guwahati",
+        grad: "linear-gradient(135deg,#059669,#064e3b)"
+      },
+      {
+        id: "ghy_air_pragjyotishpur",
+        name: "AIR Guwahati Pragjyotishpur",
+        freq: "100.8 / AIR",
+        tag: "Guwahati · Akashvani",
+        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio133/chunklist.m3u8"],
+        akashvaniMatch: ["pragjyotishpur", "prayagjyotishpur", "guwahati"],
+        rbUuid: "b551d9d2-6fad-42df-90ec-637d4d3b098d",
+        rbQuery: "pragjyotishpur",
+        grad: "linear-gradient(135deg,#0d9488,#134e4a)"
+      },
+      {
+        id: "ghy_air_mahabahu",
+        name: "AIR Guwahati Mahabahu",
+        freq: "Akashvani FM",
+        tag: "Guwahati · Assamese",
+        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio133/chunklist.m3u8"],
+        akashvaniMatch: ["mahabahu", "guwahati"],
+        rbQuery: "mahabahu",
+        grad: "linear-gradient(135deg,#10b981,#065f46)"
+      },
+      {
+        id: "ghy_air_nes",
+        name: "AIR North East Service",
+        freq: "729 AM · FM",
+        tag: "Guwahati · Northeast",
+        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio140/chunklist.m3u8"],
+        akashvaniMatch: ["north east", "north-east", "nes"],
+        rbQuery: "north eastern",
+        grad: "linear-gradient(135deg,#0284c7,#0c4a6e)"
+      },
+      {
+        id: "ghy_gupshup_943",
+        name: "94.3 Radio Gup-Shup",
+        freq: "94.3 FM",
+        tag: "Guwahati · #1 Local",
+        urls: [],
+        rbUuid: "fd2b06da-4d98-474c-a5eb-478cf402b09e",
+        rbQuery: "gupshup",
+        grad: "linear-gradient(135deg,#fe4428,#991b1b)"
+      },
+      {
+        id: "ghy_redfm_935",
+        name: "93.5 Red FM Guwahati",
+        freq: "93.5 FM",
+        tag: "Guwahati · Bollywood",
+        urls: [],
+        rbUuid: "36592ca8-fed2-4d2d-8d30-4b4ae1290d4f",
+        rbQuery: "red fm",
+        grad: "linear-gradient(135deg,#dc2626,#7f1d1d)"
+      },
+      {
+        id: "ghy_bigfm_927",
+        name: "92.7 BIG FM Guwahati",
+        freq: "92.7 FM",
+        tag: "Guwahati · Hits",
+        urls: ["https://stream.zeno.fm/r2gn1pgm4qruv"],
+        rbQuery: "big fm",
+        grad: "linear-gradient(135deg,#ea580c,#7c2d12)"
+      },
+      {
+        id: "ghy_mirchi_95",
+        name: "95.0 Radio Mirchi",
+        freq: "95 / 98.3 FM",
+        tag: "Guwahati · Bollywood",
+        urls: [],
+        rbQuery: "mirchi",
+        grad: "linear-gradient(135deg,#e11d48,#881337)"
+      },
+      {
+        id: "ghy_city_911",
+        name: "91.1 Radio City",
+        freq: "91.1 FM",
+        tag: "Guwahati · Hindi Hits",
+        urls: [],
+        rbQuery: "radio city",
+        grad: "linear-gradient(135deg,#2563eb,#1e3a8a)"
+      },
+      {
+        id: "ghy_vividh_1008",
+        name: "100.8 Vividh Bharati",
+        freq: "100.8 FM",
+        tag: "Guwahati · Evergreen",
+        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/chunklist.m3u8"],
+        akashvaniMatch: ["vividh bharati"],
+        rbQuery: "vividh bharati",
+        grad: "linear-gradient(135deg,#d97706,#78350f)"
+      },
+      {
+        id: "ghy_luit_908",
+        name: "90.8 Radio Luit",
+        freq: "90.8 FM",
+        tag: "Guwahati · Community",
+        urls: [],
+        rbQuery: "luit",
+        grad: "linear-gradient(135deg,#7c3aed,#4c1d95)"
+      },
+      {
+        id: "ghy_air_rainbow",
+        name: "AIR FM Rainbow",
+        freq: "101.6 FM",
+        tag: "Akashvani · 24×7",
+        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio004/chunklist.m3u8"],
+        akashvaniMatch: ["fm rainbow"],
+        rbQuery: "fm rainbow",
+        grad: "linear-gradient(135deg,#db2777,#701a75)"
+      },
+      {
+        id: "ghy_air_gold",
+        name: "AIR FM Gold",
+        freq: "102.6 FM",
+        tag: "Akashvani · News/Hits",
+        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio005/chunklist.m3u8"],
+        akashvaniMatch: ["fm gold"],
+        rbQuery: "fm gold",
+        grad: "linear-gradient(135deg,#b45309,#451a03)"
+      },
+      {
+        id: "rad_lofi_247",
+        name: "Lofi Chill 24×7",
+        freq: "Online FM",
+        tag: "Study / Night Drive",
+        urls: ["https://streams.ilovemusic.de/iloveradio17.mp3"],
+        rbQuery: "lofi",
+        grad: "linear-gradient(135deg,#4f46e5,#1e1b4b)"
+      }
+    ];
+
+    let liveRadioStations = GUWAHATI_FM_CHANNELS.map((s) => ({ ...s, urls: [...s.urls] }));
     let customRadioStations = loadJSON("synctube_custom_radio", []);
+    let akashvaniCache = null;
+    let hlsLibPromise = null;
+
+    function isHlsStreamUrl(url) {
+      return /\.m3u8(\?|$|#)/i.test(String(url || ""));
+    }
+
+    function ensureHlsJsLoaded() {
+      if (window.Hls) return Promise.resolve(window.Hls);
+      if (hlsLibPromise) return hlsLibPromise;
+      hlsLibPromise = new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js";
+        s.async = true;
+        s.onload = () => resolve(window.Hls || null);
+        s.onerror = () => { hlsLibPromise = null; resolve(null); };
+        document.head.appendChild(s);
+      });
+      return hlsLibPromise;
+    }
+
+    function stopWebRadio() {
+      fmRadioSeq++;
+      clearTimeout(fmWatchdogTimer);
+      fmWatchdogTimer = null;
+      playingWebRadio = false;
+      fmActiveTrack = null;
+      fmActiveUrls = [];
+      fmAttemptIdx = 0;
+      if (fmHlsInstance) {
+        try { fmHlsInstance.destroy(); } catch {}
+        fmHlsInstance = null;
+      }
+      const aud = $("fmWebAudio");
+      if (aud) {
+        try { aud.pause(); aud.removeAttribute("src"); aud.load(); } catch {}
+      }
+    }
+
+    async function fetchAkashvaniDirectory() {
+      if (Array.isArray(akashvaniCache) && akashvaniCache.length) return akashvaniCache;
+      try {
+        const r = await fetch("https://raw.githubusercontent.com/codito/akashvani/main/stations.json");
+        if (!r.ok) return [];
+        const raw = await r.json();
+        const arr = Array.isArray(raw) ? raw : (Array.isArray(raw?.stations) ? raw.stations : Object.values(raw || {}));
+        akashvaniCache = arr.filter((x) => x && (x.stream || x.url || x.streamUrl));
+        return akashvaniCache;
+      } catch {
+        return [];
+      }
+    }
+
+    async function fetchRadioBrowserPath(path) {
+      for (const host of RADIO_BROWSER_HOSTS) {
+        try {
+          const r = await fetch(`${host}${path}`);
+          if (!r.ok) continue;
+          const data = await r.json();
+          if (Array.isArray(data) && data.length) return data;
+        } catch {}
+      }
+      return [];
+    }
+
+    async function resolveStationFreshUrls(st) {
+      const found = [];
+      const pushUrl = (u) => {
+        const clean = String(u || "").trim();
+        if (!/^https:\/\//i.test(clean)) return;
+        if (!found.includes(clean)) found.push(clean);
+      };
+
+      // 1. Official daily-updated Akashvani / All India Radio Guwahati directory
+      if (Array.isArray(st.akashvaniMatch) && st.akashvaniMatch.length) {
+        const dir = await fetchAkashvaniDirectory();
+        for (const kw of st.akashvaniMatch) {
+          const k = kw.toLowerCase();
+          const hit = dir.find((x) => {
+            const hay = `${x.name || x.title || ""} ${x.state || ""} ${x.city || ""}`.toLowerCase();
+            return hay.includes(k);
+          });
+          if (hit) pushUrl(hit.stream || hit.url || hit.streamUrl);
+        }
+      }
+
+      // 2. Radio-Browser exact UUID lookup (fastest & most reliable for 94.3 Gup-Shup, 93.5 Red FM, Pragjyotishpur)
+      if (st.rbUuid) {
+        const byId = await fetchRadioBrowserPath(`/json/stations/byuuid/${encodeURIComponent(st.rbUuid)}`);
+        byId.forEach((x) => pushUrl(x.url_resolved || x.url));
+      }
+
+      // 3. Radio-Browser live search by station name (Indian stations prioritized)
+      if (st.rbQuery) {
+        const byQ = await fetchRadioBrowserPath(`/json/stations/search?name=${encodeURIComponent(st.rbQuery)}&countrycode=IN&limit=8&hidebroken=true&order=clickcount&reverse=true`);
+        byQ.forEach((x) => pushUrl(x.url_resolved || x.url));
+        if (!found.length) {
+          const byGlobal = await fetchRadioBrowserPath(`/json/stations/search?name=${encodeURIComponent(st.rbQuery)}&limit=6&hidebroken=true&order=clickcount&reverse=true`);
+          byGlobal.forEach((x) => pushUrl(x.url_resolved || x.url));
+        }
+      }
+
+      // 4. Append static verified URLs as backup mirrors
+      (st.urls || []).forEach(pushUrl);
+      if (st.url) pushUrl(st.url);
+      return found;
+    }
+
+    async function hydrateGuwahatiStationsBg() {
+      const akDir = await fetchAkashvaniDirectory();
+      const uuids = liveRadioStations.map((s) => s.rbUuid).filter(Boolean);
+      const rbByUuid = uuids.length
+        ? await fetchRadioBrowserPath(`/json/stations/byuuid?uuids=${encodeURIComponent(uuids.join(","))}`)
+        : [];
+      const uuidMap = new Map(rbByUuid.map((x) => [x.stationuuid, x.url_resolved || x.url]));
+
+      liveRadioStations.forEach((st) => {
+        const merged = [];
+        const add = (u) => { const c = String(u || "").trim(); if (/^https:\/\//i.test(c) && !merged.includes(c)) merged.push(c); };
+        if (st.rbUuid && uuidMap.has(st.rbUuid)) add(uuidMap.get(st.rbUuid));
+        if (Array.isArray(st.akashvaniMatch) && akDir.length) {
+          for (const kw of st.akashvaniMatch) {
+            const hit = akDir.find((x) => `${x.name || x.title || ""} ${x.state || ""}`.toLowerCase().includes(kw.toLowerCase()));
+            if (hit) add(hit.stream || hit.url || hit.streamUrl);
+          }
+        }
+        (st.urls || []).forEach(add);
+        if (merged.length) st.urls = merged;
+      });
+    }
+
+    function playStreamInWebAudio(url, mySeq, tr) {
+      playingLocalMode = false;
+      playingNativeRemote = false;
+      playingWebRadio = true;
+      activeStreamLabel = isHlsStreamUrl(url) ? "LIVE · HLS" : "LIVE · FM";
+      try { window.AndroidBridge?.localStop?.(); } catch {}
+      try { window.AndroidBridge?.useWebAudioSession?.(); } catch {}
+
+      const aud = $("fmWebAudio");
+      if (fmHlsInstance) { try { fmHlsInstance.destroy(); } catch {} fmHlsInstance = null; }
+      try { aud.pause(); aud.removeAttribute("src"); aud.load(); } catch {}
+
+      fadeMul = 1.0; crossfadeMul = 1.0; sleepFadeMul = 1.0; lastVol = -1;
+      applyVolume();
+      updateQualityUI();
+      setPlayIcons(true);
+
+      let settled = false;
+      const failOver = () => {
+        if (settled || mySeq !== fmRadioSeq) return;
+        settled = true;
+        clearTimeout(fmWatchdogTimer);
+        tryNextFmCandidate(mySeq, tr);
+      };
+      const markLive = () => {
+        if (mySeq !== fmRadioSeq) return;
+        settled = true;
+        clearTimeout(fmWatchdogTimer);
+        setPlayIcons(true);
+        updateQualityUI();
+        updateLiveLyricsCard(`Live Broadcast · ${tr.title}`, tr.channel || "Guwahati & Assam 24×7 FM", "LIVE · ON AIR");
+      };
+
+      aud.onplaying = markLive;
+      aud.onerror = failOver;
+
+      clearTimeout(fmWatchdogTimer);
+      fmWatchdogTimer = setTimeout(failOver, 9000);
+
+      if (isHlsStreamUrl(url)) {
+        if (aud.canPlayType && aud.canPlayType("application/vnd.apple.mpegurl")) {
+          aud.src = url;
+          aud.play().catch(failOver);
+        } else {
+          ensureHlsJsLoaded().then((HlsLib) => {
+            if (mySeq !== fmRadioSeq) return;
+            if (HlsLib && HlsLib.isSupported()) {
+              const hls = new HlsLib({ enableWorker: true, lowLatencyMode: false, maxBufferLength: 24 });
+              fmHlsInstance = hls;
+              hls.loadSource(url);
+              hls.attachMedia(aud);
+              hls.on(HlsLib.Events.MANIFEST_PARSED, () => {
+                if (mySeq !== fmRadioSeq) return;
+                aud.play().catch(failOver);
+              });
+              hls.on(HlsLib.Events.ERROR, (_, data) => {
+                if (data?.fatal) failOver();
+              });
+            } else {
+              aud.src = url;
+              aud.play().catch(failOver);
+            }
+          });
+        }
+      } else {
+        aud.src = url;
+        aud.play().catch(failOver);
+      }
+    }
+
+    function tryNextFmCandidate(mySeq, tr) {
+      if (mySeq !== fmRadioSeq) return;
+      clearTimeout(fmWatchdogTimer);
+
+      if (fmAttemptIdx >= fmActiveUrls.length) {
+        stopWebRadio();
+        playingLocalMode = false;
+        setPlayIcons(false);
+        updateLiveLyricsCard(`Station offline right now`, `Try another Guwahati FM channel or tap All FM`, "Offline");
+        toast(`${tr.title} is currently offline — try another Guwahati FM`);
+        return;
+      }
+
+      const url = fmActiveUrls[fmAttemptIdx++];
+      tr.localUri = url;
+
+      // HLS (.m3u8) streams go directly to hls.js + Web Audio (ExoPlayer v18.5 doesn't bundle exoplayer-hls!)
+      if (isHlsStreamUrl(url) || !window.AndroidBridge?.localPlayUri) {
+        playStreamInWebAudio(url, mySeq, tr);
+        return;
+      }
+
+      // Direct HTTPS MP3/AAC streams try ExoPlayer first (64-bit PCM EQ), with automatic failover to HTML5 <audio>!
+      playingWebRadio = false;
+      playingLocalMode = true;
+      playingNativeRemote = false;
+      activeStreamLabel = "LIVE · FM";
+      localPosSec = 0; localDurSec = 0;
+      fadeMul = 1.0; crossfadeMul = 1.0; sleepFadeMul = 1.0; lastVol = -1;
+      window.AndroidBridge.localSetVolume(isDucked ? 25 : 100);
+      window.AndroidBridge.localPlayUri(tr.videoId, url, 0);
+      setPlayIcons(true);
+      updateQualityUI();
+
+      fmWatchdogTimer = setTimeout(() => {
+        if (mySeq !== fmRadioSeq || !playingLocalMode) return;
+        // ExoPlayer didn't become ready in 6.5s -> instantly fail over to HTML5 <audio> on the SAME URL!
+        try { window.AndroidBridge?.localStop?.(); } catch {}
+        playStreamInWebAudio(url, mySeq, tr);
+      }, 6500);
+    }
+
+    function onExoRadioError(tr) {
+      const mySeq = fmRadioSeq;
+      clearTimeout(fmWatchdogTimer);
+      try { window.AndroidBridge?.localStop?.(); } catch {}
+      const lastUrl = fmActiveUrls[Math.max(0, fmAttemptIdx - 1)] || tr.localUri || "";
+      if (lastUrl && /^https:\/\//i.test(lastUrl)) {
+        // Retry same URL in HTML5 <audio> (handles cross-protocol redirects & Shoutcast headers natively!)
+        playStreamInWebAudio(lastUrl, mySeq, tr);
+      } else {
+        tryNextFmCandidate(mySeq, tr);
+      }
+    }
+
+    async function startLiveRadioTrack(tr) {
+      const mySeq = ++fmRadioSeq;
+      fmActiveTrack = tr;
+      fmAttemptIdx = 0;
+      const meta = tr.radioMeta || liveRadioStations.find((s) => s.id === tr.videoId) || customRadioStations.find((s) => s.id === tr.videoId) || { urls: tr.localUri ? [tr.localUri] : [] };
+      const initial = [];
+      const addU = (u) => { const c = String(u || "").trim(); if (/^https:\/\//i.test(c) && !initial.includes(c)) initial.push(c); };
+      if (tr.localUri) addU(tr.localUri);
+      (tr.radioUrls || []).forEach(addU);
+      (meta.urls || []).forEach(addU);
+
+      if (initial.length) {
+        fmActiveUrls = initial;
+        tryNextFmCandidate(mySeq, tr);
+        // Background-append fresh mirror URLs in case primary fails
+        resolveStationFreshUrls(meta).then((fresh) => {
+          if (mySeq !== fmRadioSeq) return;
+          fresh.forEach((u) => { if (!fmActiveUrls.includes(u)) fmActiveUrls.push(u); });
+        });
+      } else {
+        activeStreamLabel = "Tuning...";
+        updateQualityUI();
+        updateLiveLyricsCard(`Tuning ${tr.title}...`, "Finding live Guwahati FM stream", "Connecting...");
+        const fresh = await resolveStationFreshUrls(meta);
+        if (mySeq !== fmRadioSeq) return;
+        fmActiveUrls = fresh;
+        tryNextFmCandidate(mySeq, tr);
+      }
+    }
 
     function playLiveRadioStation(st) {
-      if (!st?.url) return;
+      if (!st) return;
       haptic("medium");
+      const firstUrl = (Array.isArray(st.urls) && st.urls[0]) || st.url || "";
       const tr = {
         videoId: st.id || ("rad_" + Date.now().toString(36)),
-        title: st.name || "Live FM Radio",
-        channel: `${st.tag || "24×7 Live FM"} · ExoPlayer 64-bit EQ`,
+        title: st.name || "Guwahati Live FM",
+        channel: `${st.freq ? st.freq + " · " : ""}${st.tag || "Guwahati Live FM"}`,
         duration: "LIVE",
         isLocal: true,
         isRadio: true,
-        localUri: st.url
+        localUri: firstUrl,
+        radioUrls: Array.isArray(st.urls) ? [...st.urls] : (firstUrl ? [firstUrl] : []),
+        radioMeta: {
+          id: st.id || "",
+          urls: Array.isArray(st.urls) ? [...st.urls] : (firstUrl ? [firstUrl] : []),
+          akashvaniMatch: st.akashvaniMatch || null,
+          rbUuid: st.rbUuid || "",
+          rbQuery: st.rbQuery || ""
+        }
       };
       addTrack(tr, true);
-      toast(`Tuning Live FM: ${st.name}`);
+      toast(`Tuning ${st.name}...`);
     }
 
     function renderLiveRadioHome() {
@@ -9114,22 +9598,23 @@
       if (!box) return;
       box.innerHTML = "";
       const all = [...customRadioStations, ...liveRadioStations];
-      all.slice(0, 10).forEach((st, idx) => {
+      all.forEach((st, idx) => {
         const grads = [
-          "linear-gradient(135deg,#fe4428,#991b1b)",
           "linear-gradient(135deg,#059669,#064e3b)",
-          "linear-gradient(135deg,#4f46e5,#1e1b4b)",
+          "linear-gradient(135deg,#fe4428,#991b1b)",
+          "linear-gradient(135deg,#dc2626,#7f1d1d)",
+          "linear-gradient(135deg,#2563eb,#1e3a8a)",
           "linear-gradient(135deg,#d97706,#78350f)",
-          "linear-gradient(135deg,#db2777,#701a75)"
+          "linear-gradient(135deg,#7c3aed,#4c1d95)"
         ];
         const c = document.createElement("div");
         c.className = "radio-card";
         c.style.background = st.grad || grads[idx % grads.length];
         c.innerHTML = `
-          <span class="radio-pill"><span class="radio-dot"></span>LIVE FM</span>
+          <span class="radio-pill"><span class="radio-dot"></span>${esc(st.freq || "LIVE FM")}</span>
           <div>
-            <div style="font-size:0.86rem;font-weight:800;line-height:1.25;">${esc(st.name)}</div>
-            <div style="font-size:0.68rem;opacity:0.84;margin-top:2px;">${esc(st.tag || "India 24×7")}</div>
+            <div style="font-size:0.84rem;font-weight:800;line-height:1.24;">${esc(st.name)}</div>
+            <div style="font-size:0.67rem;opacity:0.85;margin-top:2px;">${esc(st.tag || "Guwahati FM")}</div>
           </div>`;
         c.addEventListener("click", () => playLiveRadioStation(st));
         box.appendChild(c);
@@ -9138,49 +9623,63 @@
 
     async function fetchLiveDirectoryRadio(keyword = "") {
       const q = keyword.trim();
-      const base = "https://de1.api.radio-browser.info/json/stations/search";
-      const url = q
-        ? `${base}?name=${encodeURIComponent(q)}&limit=18&hidebroken=true&order=clickcount&reverse=true`
-        : `${base}?countrycode=IN&limit=18&hidebroken=true&order=clickcount&reverse=true`;
-      try {
-        const r = await fetch(url);
-        if (!r.ok) return [];
-        const arr = await r.json();
-        return (Array.isArray(arr) ? arr : [])
-          .filter((x) => x && x.url_resolved && /^https:\/\//i.test(x.url_resolved) && !/\.m3u8(\?|$)/i.test(x.url_resolved))
-          .slice(0, 14)
-          .map((x, i) => ({
-            id: "rad_rb_" + (x.stationuuid || i).slice(0, 10),
-            name: String(x.name || "India FM").trim().slice(0, 34),
-            tag: String(x.tags || x.language || "India FM").split(",")[0].trim().slice(0, 18) || "India FM",
-            url: x.url_resolved
-          }));
-      } catch {
-        return [];
-      }
+      const out = [];
+      const seenUrl = new Set();
+      const pushSt = (id, name, tag, url, freq = "LIVE FM") => {
+        const clean = String(url || "").trim();
+        if (!/^https:\/\//i.test(clean) || seenUrl.has(clean)) return;
+        seenUrl.add(clean);
+        out.push({ id, name: String(name || "India FM").trim().slice(0, 36), tag: String(tag || "Live FM").trim().slice(0, 22), freq, urls: [clean], url: clean });
+      };
+
+      // Include matching Akashvani / AIR Guwahati & Assam stations first!
+      const akDir = await fetchAkashvaniDirectory();
+      const ql = q.toLowerCase();
+      akDir.forEach((x, idx) => {
+        const nm = String(x.name || x.title || "");
+        const st = String(x.state || "");
+        const hay = `${nm} ${st} ${x.language || ""}`.toLowerCase();
+        const match = !ql
+          ? (hay.includes("guwahati") || hay.includes("assam") || hay.includes("north east") || hay.includes("vividh"))
+          : hay.includes(ql);
+        if (match) pushSt("rad_ak_" + idx, nm, st || "Akashvani", x.stream || x.url || x.streamUrl, "AIR HLS");
+      });
+
+      // Then fetch from Radio-Browser across 3 failover hosts (NOW ALLOWING BOTH MP3/AAC & .m3u8 HLS!)
+      const rbPath = q
+        ? `/json/stations/search?name=${encodeURIComponent(q)}&limit=20&hidebroken=true&order=clickcount&reverse=true`
+        : `/json/stations/search?countrycode=IN&limit=20&hidebroken=true&order=clickcount&reverse=true`;
+      const arr = await fetchRadioBrowserPath(rbPath);
+      arr.forEach((x, i) => {
+        const u = x.url_resolved || x.url || "";
+        const tg = String(x.tags || x.language || "India FM").split(",")[0].trim() || "India FM";
+        pushSt("rad_rb_" + String(x.stationuuid || i).slice(0, 10), x.name, tg, u, isHlsStreamUrl(u) ? "HLS FM" : "LIVE FM");
+      });
+      return out.slice(0, 24);
     }
 
     function openRadioDirectoryModal() {
       haptic("light");
-      openModal("Live 24×7 Indian & Assamese Radio", (box) => {
+      openModal("Guwahati & All India Live FM", (box) => {
         box.innerHTML = `
           <div style="display:flex;gap:6px;">
-            <input id="radSearchInp" class="field" type="text" placeholder="Search station (e.g. Assamese, Hindi, Lofi)" />
+            <input id="radSearchInp" class="field" type="text" placeholder="Search Guwahati, Assamese, Mirchi, AIR..." />
             <button type="button" id="radSearchGo" class="btn-primary btn-sm">Find</button>
           </div>
           <div class="chips" id="radQuickChips">
-            <button type="button" class="chip" data-rq="">Top India</button>
-            <button type="button" class="chip" data-rq="assam">Assamese</button>
+            <button type="button" class="chip" data-rq="__ghy__">Guwahati FM</button>
+            <button type="button" class="chip" data-rq="assam">Assam AIR</button>
+            <button type="button" class="chip" data-rq="gupshup">Gup-Shup</button>
             <button type="button" class="chip" data-rq="bollywood">Bollywood</button>
             <button type="button" class="chip" data-rq="90s">90s Retro</button>
             <button type="button" class="chip" data-rq="lofi">Lo-Fi</button>
           </div>
           <div id="radDirList" class="list-col"></div>
           <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:7px;">
-            <div style="font-size:0.8rem;font-weight:750;">Add Custom FM / Stream URL</div>
+            <div style="font-size:0.8rem;font-weight:750;">Add Custom FM / Stream URL (MP3, AAC, or .m3u8)</div>
             <input id="custRadName" class="field" type="text" placeholder="Station name" />
             <div style="display:flex;gap:6px;">
-              <input id="custRadUrl" class="field" type="url" placeholder="https://... (MP3 / AAC stream)" />
+              <input id="custRadUrl" class="field" type="url" placeholder="https://... (.mp3 / .aac / .m3u8)" />
               <button type="button" id="saveCustRadBtn" class="btn-ghost btn-sm">Add</button>
             </div>
           </div>`;
@@ -9192,7 +9691,7 @@
           stations.forEach((st) => {
             const row = document.createElement("div"); row.className = "track-row";
             row.innerHTML = `
-              <div class="thumb sq"><div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#fe4428,#059669);color:#fff;font-weight:800;font-size:0.72rem;">FM</div></div>
+              <div class="thumb sq"><div style="width:100%;height:100%;display:grid;place-items:center;background:${st.grad || "linear-gradient(135deg,#fe4428,#059669)"};color:#fff;font-weight:800;font-size:0.66rem;text-align:center;padding:3px;">${esc((st.freq || "FM").slice(0, 7))}</div></div>
               <div class="t-info"><div class="t-title">${esc(st.name)}</div><div class="t-meta">${esc(st.tag || "24×7 Live FM")}</div></div>
               <button type="button" class="btn-primary btn-sm">Tune</button>`;
             row.addEventListener("click", () => { closeModal(); playLiveRadioStation(st); });
@@ -9201,24 +9700,26 @@
         };
 
         const runRadQuery = async (kw) => {
+          if (kw === "__ghy__") { paintList([...customRadioStations, ...liveRadioStations]); return; }
           listBox.innerHTML = '<div class="empty"><div class="spin"></div>Loading live 24×7 FM stations...</div>';
           const live = await fetchLiveDirectoryRadio(kw);
-          paintList(live.length ? live : FALLBACK_RADIO_STATIONS);
+          paintList(live.length ? live : liveRadioStations);
         };
         paintList([...customRadioStations, ...liveRadioStations]);
 
         box.querySelector("#radSearchGo").addEventListener("click", () => runRadQuery(box.querySelector("#radSearchInp").value));
         box.querySelectorAll("#radQuickChips .chip").forEach((c) => c.addEventListener("click", () => {
           haptic("light");
-          box.querySelector("#radSearchInp").value = c.dataset.rq || "";
-          runRadQuery(c.dataset.rq || "");
+          const rq = c.dataset.rq || "";
+          box.querySelector("#radSearchInp").value = rq === "__ghy__" ? "" : rq;
+          runRadQuery(rq);
         }));
         box.querySelector("#saveCustRadBtn").addEventListener("click", () => {
           const nm = box.querySelector("#custRadName").value.trim().slice(0, 32);
           const u = box.querySelector("#custRadUrl").value.trim();
-          if (!nm || !/^https?:\/\//i.test(u)) return toast("Enter station name and valid http/https stream URL");
+          if (!nm || !/^https:\/\//i.test(u)) return toast("Enter station name and valid https:// stream URL");
           haptic("medium");
-          const rec = { id: "rad_c_" + Date.now().toString(36), name: nm, tag: "Custom FM", url: u };
+          const rec = { id: "rad_c_" + Date.now().toString(36), name: nm, freq: "Custom FM", tag: "Custom Stream", urls: [u], url: u };
           customRadioStations.unshift(rec);
           localStorage.setItem("synctube_custom_radio", JSON.stringify(customRadioStations.slice(0, 12)));
           renderLiveRadioHome();
@@ -9230,13 +9731,7 @@
 
     $("browseRadioBtn").addEventListener("click", openRadioDirectoryModal);
     renderLiveRadioHome();
-    setTimeout(async () => {
-      const live = await fetchLiveDirectoryRadio("");
-      if (live.length >= 3) {
-        liveRadioStations = [...FALLBACK_RADIO_STATIONS.slice(0, 3), ...live.slice(0, 5)];
-        renderLiveRadioHome();
-      }
-    }, 1800);
+    setTimeout(hydrateGuwahatiStationsBg, 1500);
 
     // --- 6. EXPANDED 4-TAB LIVE 320K HOME CHARTS (TRENDING, ASSAMESE, PUNJABI, ENGLISH) ---
     let liveChartsData = { trending: [], assamese: [], punjabi: [], english: [] };
