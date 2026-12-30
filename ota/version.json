@@ -1,6 +1,6 @@
 {
-  "version": "21.0",
-  "build": 66,
-  "notes": "v21.0 Ultimate OTA: 1) Official JioSaavn direct lyrics lookup by exact js_ track ID (fixes Hindi/Assamese regional lyrics via OTA); 2) Staggered 3-track stream prefetch (Next #1, Prev, Next #2) for 0ms swipes; 3) Multiple named Queue Snapshots inside Up Next -> Tools; 4) Optional Family Listen Together live sync toggle (Own Music remains default); 5) Upgraded Sleep Timer with Stop After 2/3/5 Songs countdown; 6) Listening Rhythm & Daily Streak insights inside Music Recap.",
+  "version": "21.1",
+  "build": 67,
+  "notes": "v21.1 Own Music Pro: Removed Listen Together sync option completely so every family device always plays independently without disturbing others, and auto-cleans any old party sync node from Firebase. Keeps all v21.0 OTA upgrades (JioSaavn direct lyrics, 3-track stream prefetch, Queue Snapshots, Sleep Timer song countdown, and Listening Rhythm).",
   "url": "index.html"
 }

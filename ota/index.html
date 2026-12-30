@@ -2553,7 +2553,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v21.0 Ultimate OTA</span>
+          <span class="sec-sub">v21.1 Own Music Pro</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -2719,7 +2719,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v21.0</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v21.1</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -2737,7 +2737,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v21.0</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v21.1</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -2754,14 +2754,6 @@
           <button id="shareRoomBtn" class="btn-ghost btn-sm">Share</button>
           <button id="copyRoomBtn" class="btn-ghost btn-sm">Copy ID</button>
           <button id="qrRoomBtn" class="btn-ghost btn-sm">QR Join</button>
-        </div>
-
-        <div class="toggle-row" style="border-top:1px solid var(--border);padding-top:11px;">
-          <div>
-            <div style="font-size:0.84rem;font-weight:750;">Listen Together (Live Sync)</div>
-            <div id="partySubLbl" class="sec-sub">OFF = Own Music · ON = Sync same song &amp; time with opted-in family</div>
-          </div>
-          <label class="switch"><input type="checkbox" id="partyModeSw" /><span class="slider"></span></label>
         </div>
 
         <div style="border-top:1px solid var(--border);padding-top:11px;display:flex;flex-direction:column;gap:8px;">
@@ -2841,7 +2833,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v21.0 (Build 66) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v21.1 (Build 67) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3368,7 +3360,6 @@
     let myNickname = localStorage.getItem("synctube_nickname") || ("User-" + clientId.slice(-3).toUpperCase());
 
     let sleepEnd = 0, sleepEndTrack = false, sleepSongsLeft = 0;
-    let partyModeOn = false, partyRef = null, lastPartyPushAt = 0;
     let queueSnapshots = loadJSON("synctube_queue_snapshots", []);
     let audioFx = { hdSound: true, pureBypass: false, adaptiveUltraHd: true, soundLevel: "bal_bass", loudnessBoost: false, bassTrim: 0, vocalTrim: 0, trebleTrim: 0, stereoBalance: 0, perDeviceAutoProfile: true, songProfile: "bal_bass", songProfileLabel: "Treble+ Bal Bass", volumeLeveling: true, engine: "64-bit Bass+ & Treble (Direct)", outputDevice: "Speaker", outputDeviceName: "Phone Speaker", outputDeviceKey: "speaker" };
     const pureBypassSet = new Set(loadJSON("synctube_pure_songs", []));
@@ -3381,8 +3372,8 @@
     let reqCounter = 1;
     const cbSearch = new Map(), cbRadio = new Map(), cbAlbum = new Map(), cbArtist = new Map(), cbLyrics = new Map(), cbPlImport = new Map(), cbOtaCheck = new Map(), cbOtaApply = new Map(), cbCharts = new Map(), cbCounterpart = new Map(), cbFallback = new Map(), cbValidate = new Map(), cbSuggest = new Map(), cbDirectAudio = new Map(), cbYtFallback = new Map();
     let counterpartSeq = 0;
-    const OTA_UI_VER = "21.0", OTA_UI_BUILD = 66;
-    let localVer = { versionCode: 66, versionName: "21.0" };
+    const OTA_UI_VER = "21.1", OTA_UI_BUILD = 67;
+    let localVer = { versionCode: 67, versionName: "21.1" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     const LOCAL_ART_FALLBACK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FE4428"/><stop offset="100%" stop-color="#FF8777"/></linearGradient></defs><rect width="200" height="200" rx="28" fill="url(#g)"/><path fill="#fff" d="M97 46l46-10c5-1 10 3 10 8v26c0 4-3 8-7 9l-35 8v55c0 18-15 32-34 32-18 0-30-12-30-27 0-17 14-30 33-30 5 0 10 1 13 2V53c0-4 2-6 4-7z"/></svg>');
@@ -4385,110 +4376,9 @@
       } catch {}
     }
 
-    function pushPartyState(playingOverride = null, posOverride = null) {
-      if (!partyModeOn || !fbReady || !roomAuth || !roomSecret || !partyRef || isApplyingRemote) return;
-      const tr = queue[currentIndex];
-      if (!tr || tr.isLocal) return;
-      const now = Date.now();
-      if (now - lastPartyPushAt < 320) return;
-      lastPartyPushAt = now;
-      const pd = getActivePosDur();
-      const pos = typeof posOverride === "number" ? posOverride : (pd.pos || 0);
-      const playing = playingOverride !== null ? Boolean(playingOverride) : Boolean(isPlayingNow);
-      set(partyRef, {
-        videoId: tr.videoId,
-        title: String(tr.title || "").slice(0, 120),
-        channel: String(tr.channel || "JioSaavn").slice(0, 80),
-        duration: tr.duration || "",
-        artUrl: tr.artUrl || artUrlMap[tr.videoId] || "",
-        exactYt: Boolean(tr.exactYt),
-        isPlaying: playing,
-        position: Math.max(0, Math.round(pos * 10) / 10),
-        updatedAt: serverNow(),
-        updatedBy: clientId,
-        hostName: myNickname || "Family"
-      }).catch(() => {});
-    }
-
-    function setPartyMode(enabled, silent = false) {
-      const want = Boolean(enabled);
-      if (want && !roomAuth) {
-        partyModeOn = false;
-        if ($("partyModeSw")) $("partyModeSw").checked = false;
-        if (!silent) toast("Connect your Private Room ID first");
-        return;
-      }
-      if (fbReady && partyRef) { off(partyRef); partyRef = null; }
-      partyModeOn = want;
-      if ($("partyModeSw")) $("partyModeSw").checked = partyModeOn;
-      applyFamilyRoomUI();
-      if (!partyModeOn) {
-        if (!silent) toast("Switched back to Own Music (Independent)");
-        return;
-      }
-      if (!fbReady || !roomSecret) return;
-      partyRef = ref(db, `rooms/${roomSecret}/party`);
-      onValue(partyRef, (snap) => {
-        if (!partyModeOn) return;
-        const d = snap.val();
-        if (!d || !d.videoId || d.updatedBy === clientId) return;
-        const elapsed = d.isPlaying ? Math.max(0, (serverNow() - (d.updatedAt || serverNow())) / 1000) : 0;
-        const targetPos = Math.max(0, (Number(d.position) || 0) + elapsed);
-        const curTr = queue[currentIndex];
-        holdGuard(1600);
-        if (!curTr || curTr.videoId !== d.videoId) {
-          const existingIdx = queue.findIndex((x) => x.videoId === d.videoId);
-          if (existingIdx >= 0) {
-            playIndex(existingIdx, false, targetPos);
-          } else {
-            const item = {
-              id: Date.now().toString(36) + "_p",
-              videoId: d.videoId,
-              title: d.title || `Track (${d.videoId})`,
-              channel: d.channel || "JioSaavn",
-              duration: d.duration || "",
-              artUrl: d.artUrl || "",
-              exactYt: Boolean(d.exactYt)
-            };
-            const at = queue.length ? Math.max(0, currentIndex + 1) : 0;
-            queue.splice(at, 0, item);
-            playIndex(at, false, targetPos);
-          }
-          if (!d.isPlaying) {
-            setTimeout(() => {
-              if (playingLocalMode) window.AndroidBridge?.localPause?.();
-              else if (playerReady) try { player.pauseVideo?.(); } catch {}
-              setPlayIcons(false);
-            }, 650);
-          }
-          toast(`Synced with ${d.hostName || "Family"}: ${(d.title || "").slice(0, 24)}`);
-          return;
-        }
-        const curPos = getActivePosDur().pos || 0;
-        if (Math.abs(curPos - targetPos) > 2.4) {
-          if (playingLocalMode) { localPosSec = targetPos; window.AndroidBridge?.localSeek?.(targetPos); }
-          else if (playerReady) try { player.seekTo(targetPos, true); } catch {}
-        }
-        if (Boolean(d.isPlaying) !== Boolean(isPlayingNow)) {
-          if (d.isPlaying) {
-            if (playingLocalMode) window.AndroidBridge?.localResume?.();
-            else if (playerReady) try { player.playVideo?.(); } catch {}
-            setPlayIcons(true);
-          } else {
-            if (playingLocalMode) window.AndroidBridge?.localPause?.();
-            else if (playerReady) try { player.pauseVideo?.(); } catch {}
-            setPlayIcons(false);
-          }
-        }
-      });
-      if (queue[currentIndex] && isPlayingNow) pushPartyState(true, getActivePosDur().pos);
-      if (!silent) { haptic("medium"); toast("Listen Together ON — Live Family Sync!"); }
-    }
-
-    function pushRoomState(playingOverride = null, posOverride = null) {
+    function pushRoomState() {
       saveSoloQueue();
       writePresence();
-      if (partyModeOn) pushPartyState(playingOverride, posOverride);
     }
 
     // =====================================================
@@ -4496,24 +4386,16 @@
     // =====================================================
     function applyFamilyRoomUI() {
       if (roomAuth) {
-        $("sheetModeLbl").textContent = partyModeOn ? "Listen Together · Live" : "Own Music · Family";
-        $("roomTag").textContent = `${partyModeOn ? "Listen Together" : "Authorized"} · Online: ${onlineCount}`;
-        lastSyncStr = `${partyModeOn ? "Listen Together" : "Own Music"} · ${onlineCount} online`;
+        $("sheetModeLbl").textContent = "Own Music · Family";
+        $("roomTag").textContent = `Authorized · Online: ${onlineCount}`;
+        lastSyncStr = `Own Music · ${onlineCount} family online`;
       } else {
         $("sheetModeLbl").textContent = "Own Music";
-      }
-      if ($("partySubLbl")) {
-        $("partySubLbl").textContent = partyModeOn
-          ? "LIVE SYNC ON — Playing in sync with opted-in family phones"
-          : "OFF = Own Music · ON = Sync same song & time with opted-in family";
       }
       syncNativeMedia();
     }
 
     function disconnectRoom(notify = true) {
-      if (fbReady && partyRef) { off(partyRef); partyRef = null; }
-      partyModeOn = false;
-      if ($("partyModeSw")) $("partyModeSw").checked = false;
       if (fbReady && presRef) off(presRef);
       if (fbReady && myPresRef) remove(myPresRef);
       presRef = myPresRef = null;
@@ -4564,6 +4446,7 @@
       presRef = ref(db, `rooms/${roomSecret}/presence`);
       myPresRef = ref(db, `rooms/${roomSecret}/presence/${clientId}`);
       onDisconnect(myPresRef).remove();
+      remove(ref(db, `rooms/${roomSecret}/party`)).catch(() => {});
       applyFamilyRoomUI();
       writePresence();
 
@@ -4941,11 +4824,9 @@
         if (isPlayingNow) {
           window.AndroidBridge?.localPause?.();
           setPlayIcons(false);
-          if (partyModeOn) pushPartyState(false, localPosSec);
         } else {
           window.AndroidBridge?.localResume?.();
           setPlayIcons(true);
-          if (partyModeOn) pushPartyState(true, localPosSec);
         }
         return;
       }
@@ -5386,7 +5267,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v21.0`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v21.1`;
     }
 
     function renderHome() {
@@ -5972,7 +5853,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "21.0", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "21.1", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -7095,7 +6976,7 @@
       const payload = {
         name: myNickname || "Listener",
         online: true,
-        mode: partyModeOn ? "party" : "solo",
+        mode: "solo",
         nowVid: tr ? tr.videoId : "",
         nowTitle: tr ? String(tr.title || "").slice(0, 72) : "",
         nowArtist: tr ? String(tr.channel || "YouTube Music").slice(0, 48) : "",
@@ -7133,7 +7014,7 @@
           <div class="l-body">
             <div class="l-top">
               <span class="l-name">${esc(nm)}${me ? " (You)" : ""}</span>
-              <span class="l-mode">${obj.mode === "party" ? "Listen Together" : "Own Music"}</span>
+              <span class="l-mode">Own Music</span>
             </div>
             <div class="l-now">${statusLine}</div>
           </div>
@@ -7942,7 +7823,6 @@
         localPosSec = sec;
         window.AndroidBridge?.localSeek?.(sec);
         syncLockscreenPosition(true);
-        if (partyModeOn) pushPartyState(isPlayingNow, sec);
         return;
       }
       if (!playerReady || isLockedForMe()) return;
@@ -8018,7 +7898,6 @@
     $("cloudSyncBtn").addEventListener("click", () => { haptic("light"); if (!cloudAuth || !cloudSecret) return toast("Link your private Sync ID first"); pushCloudLibrary("all"); toast("Synced to Cloud!"); });
     $("joinBtn").addEventListener("click", () => joinRoom($("roomInput").value, false));
     $("lockOutBtn").addEventListener("click", () => { haptic("medium"); disconnectRoom(true); });
-    $("partyModeSw").addEventListener("change", (ev) => { setPartyMode(ev.target.checked, false); });
 
     const shareRoom = () => {
       haptic("light");
@@ -9223,7 +9102,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v21.0 Ultimate OTA");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v21.1 Own Music Pro");
         });
       });
     }
