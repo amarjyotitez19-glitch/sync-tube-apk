@@ -1,6 +1,6 @@
 {
-  "version": "20.8",
-  "build": 63,
-  "notes": "v20.8 Audio & Lyrics Pro: Fixed startup volume spike (disabled RMS AGC pumping + fixed crossfade start slam), fixed song jumping on play (lazy YouTube IFrame loading, 11.5s guarded ExoPlayer timeout, stale-event filter, narrowed double-tap edges), and upgraded Lyrics to strict title + artist + duration + script/language validation so foreign-language/wrong-song lyrics are blocked.",
+  "version": "20.9",
+  "build": 64,
+  "notes": "v20.9 Precision Lyrics Pro: Fixed remaining wrong-lyrics bugs by parsing track duration immediately from metadata (fixes dur=0 startup check), enforcing strict full-artist matching (blocks surname collisions like Arijit Singh vs Honey Singh), enforcing symmetric title precision (blocks Tum Se Hi vs Tum Hi Ho), bypassing poisoned v18.5 cached lyrics & lyrics.ovh, adding regional/SE-Asian language filters, and upgrading Pick/Fix with clickable previewed matches saved per song.",
   "url": "index.html"
 }
