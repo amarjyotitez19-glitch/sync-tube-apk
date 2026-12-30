@@ -1,6 +1,6 @@
 {
-  "version": "20.6",
-  "build": 61,
-  "notes": "v20.6 Guwahati FM Fix: Dual-Engine Live FM Player (ExoPlayer + HLS.js/Web Audio with automatic failover), all 13 Guwahati & Assam FM channels (AIR Guwahati Assamese, Pragjyotishpur, Mahabahu, AIR North East, 94.3 Radio Gup-Shup, 93.5 Red FM, 92.7 BIG FM, 95 Radio Mirchi, 91.1 Radio City, 100.8 Vividh Bharati, 90.8 Radio Luit, AIR FM Rainbow & FM Gold) with daily self-healing stream links.",
+  "version": "20.7",
+  "build": 62,
+  "notes": "v20.7 Smooth Studio: Fixed Lyrics Manual/Quote modal z-index layering, multi-source resilient lyrics engine (Native LRCLIB + Web LRCLIB exact/fuzzy + Lyrics.ovh + 8.5s timeout + Retry), multi-timestamp LRC parser fix, smooth auto-scroll with manual-scroll pause, styled Live 320k Charts & Pinned Playlist cards, and Back-button / Batch-mode stability fixes.",
   "url": "index.html"
 }
