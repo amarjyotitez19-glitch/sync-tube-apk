@@ -1,6 +1,6 @@
 {
-  "version": "20.10",
-  "build": 65,
-  "notes": "v20.10 Lean Cloud Sync: Removed duplicate top-level playlists and likedSongs fields from Firebase RTDB sync, switched pushCloudLibrary to scoped atomic update() patches (personal, shared, inbox, all) so personal edits only sync members/<profileKey> without re-uploading other family members' libraries, and automatically prunes legacy top-level duplicates on next sync.",
+  "version": "21.0",
+  "build": 66,
+  "notes": "v21.0 Ultimate OTA: 1) Official JioSaavn direct lyrics lookup by exact js_ track ID (fixes Hindi/Assamese regional lyrics via OTA); 2) Staggered 3-track stream prefetch (Next #1, Prev, Next #2) for 0ms swipes; 3) Multiple named Queue Snapshots inside Up Next -> Tools; 4) Optional Family Listen Together live sync toggle (Own Music remains default); 5) Upgraded Sleep Timer with Stop After 2/3/5 Songs countdown; 6) Listening Rhythm & Daily Streak insights inside Music Recap.",
   "url": "index.html"
 }
