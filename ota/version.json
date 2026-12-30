@@ -1,6 +1,6 @@
 {
-  "version": "20.7",
-  "build": 62,
-  "notes": "v20.7 Smooth Studio: Fixed Lyrics Manual/Quote modal z-index layering, multi-source resilient lyrics engine (Native LRCLIB + Web LRCLIB exact/fuzzy + Lyrics.ovh + 8.5s timeout + Retry), multi-timestamp LRC parser fix, smooth auto-scroll with manual-scroll pause, styled Live 320k Charts & Pinned Playlist cards, and Back-button / Batch-mode stability fixes.",
+  "version": "20.8",
+  "build": 63,
+  "notes": "v20.8 Audio & Lyrics Pro: Fixed startup volume spike (disabled RMS AGC pumping + fixed crossfade start slam), fixed song jumping on play (lazy YouTube IFrame loading, 11.5s guarded ExoPlayer timeout, stale-event filter, narrowed double-tap edges), and upgraded Lyrics to strict title + artist + duration + script/language validation so foreign-language/wrong-song lyrics are blocked.",
   "url": "index.html"
 }
