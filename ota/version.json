@@ -1,6 +1,6 @@
 {
-  "version": "22.4",
-  "build": 72,
-  "notes": "v22.4 Hyper Woofer Pro: Added 4th Sound Level 'Hyper Bass + Hyper Treble' built for woofers & subwoofers (+8.5 dB 65Hz sub-bass, +4.2 dB kick, -3.4 dB anti-mud scoop, +4.8 dB upper treble, +9.5 dB silky air with distortion-free 64-bit PCM headroom & tanh soft-limiter), plus 1-tap 'Woofer Hyper' preset. Note: Install app-v22.4.zip APK to activate native 64-bit Hyper DSP.",
+  "version": "22.5",
+  "build": 73,
+  "notes": "v22.5 Clean Hyper Pro: 1) Zero-distortion Subtractive Mastering \u2014 cuts vocal/midrange (-6.2 dB in Hyper Woofer) + 28Hz subsonic filter + true envelope-following peak limiter (replaces tanh fuzz clipper) so even Hyper Bass + Loudness Boost never distorts ('fate hue sound' fixed); 2) Vocal Trim slider widened to -6..+4 dB; 3) Smooth 120Hz UI (lighter GPU blur, off-screen layer culling, DocumentFragment batching, debounced search, zero TDZ variables, FM swipe fixes). Install app-v22.5.zip APK for native 64-bit DSP.",
   "url": "index.html"
 }

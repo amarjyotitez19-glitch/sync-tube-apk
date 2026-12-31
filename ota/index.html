@@ -38,7 +38,7 @@
       --modal-bg: #151218;
       --toast-bg: #18141b;
       --toast-fg: #ffffff;
-      --ambient-filter: blur(42px) saturate(210%) brightness(0.42);
+      --ambient-filter: blur(28px) saturate(190%) brightness(0.42);
       --ambient-opacity: 0.88;
       --vignette: linear-gradient(180deg, rgba(8,10,16,0.34) 0%, rgba(8,10,16,0.74) 48%, rgba(6,7,11,0.97) 100%);
       --scrubber-fill: #ffffff;
@@ -80,7 +80,7 @@
       --modal-bg: #fffdfc;
       --toast-bg: #ffffff;
       --toast-fg: #161113;
-      --ambient-filter: blur(46px) saturate(180%) brightness(1.18);
+      --ambient-filter: blur(30px) saturate(165%) brightness(1.16);
       --ambient-opacity: 0.32;
       --vignette: linear-gradient(180deg, rgba(252,247,246,0.48) 0%, rgba(252,247,246,0.86) 46%, rgba(253,249,248,0.98) 100%);
       --scrubber-fill: #f03e24;
@@ -111,6 +111,10 @@
     }
 
     input, textarea { user-select: text; }
+    button { touch-action: manipulation; }
+    .topbar, .mini, .dock { contain: layout style; transform: translate3d(0, 0, 0); }
+    .player-sheet:not(.open), .karaoke:not(.open), .drive-overlay:not(.open), .desk-overlay:not(.open), .modal:not(.open) { visibility: hidden; }
+    .player-sheet, .karaoke, .drive-overlay, .desk-overlay, .modal { transition: transform 0.34s var(--spring), opacity 0.22s ease, visibility 0.34s; }
 
     /* Spatial Aura */
     .aura {
@@ -144,8 +148,8 @@
       z-index: 35;
       padding: calc(10px + var(--safe-top)) 16px 10px;
       background: var(--chrome-bg);
-      backdrop-filter: blur(18px) saturate(165%);
-      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -611,8 +615,8 @@
       margin: 0 auto;
       height: var(--mini-h);
       background: var(--surface-strong);
-      backdrop-filter: blur(20px) saturate(170%);
-      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
       border: 1px solid var(--border);
       border-top-color: var(--specular);
       border-radius: 20px;
@@ -665,8 +669,8 @@
       margin: 0 auto;
       height: var(--nav-h);
       background: var(--chrome-bg);
-      backdrop-filter: blur(20px) saturate(170%);
-      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
       border: 1px solid var(--border);
       border-top-color: var(--specular);
       border-radius: 26px;
@@ -1223,7 +1227,7 @@
       gap: 10px;
       border-bottom: 1px solid var(--border);
       background: var(--chrome-bg);
-      backdrop-filter: blur(18px);
+      backdrop-filter: blur(12px);
     }
     .k-stage {
       position: relative;
@@ -1256,7 +1260,7 @@
       z-index: 2;
       padding: 12px 22px calc(18px + var(--safe-bottom));
       background: var(--chrome-bg);
-      backdrop-filter: blur(18px);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -2832,7 +2836,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v22.4 Hyper Woofer Pro</span>
+          <span class="sec-sub">v22.5 Clean Hyper Pro</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -3008,7 +3012,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.4</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.5</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -3026,7 +3030,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.4</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.5</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -3136,7 +3140,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.4 (Build 72) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.5 (Build 73) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3392,7 +3396,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
           <span id="eqLbl">Bal Bass</span>
         </button>
-        <button id="loudBtn" class="act-pill" title="Boost overall sound volume (+3.0 dB)">
+        <button id="loudBtn" class="act-pill" title="Clean distortion-free volume boost (+2.2 dB)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           <span id="loudLbl">Loud</span>
         </button>
@@ -3738,6 +3742,8 @@
 
     let sleepEnd = 0, sleepEndTrack = false, sleepSongsLeft = 0;
     let queueSnapshots = loadJSON("synctube_queue_snapshots", []);
+    let customEqPresets = loadJSON("synctube_custom_eq_presets", []);
+    let activeCustomPresetId = "";
     let audioFx = { hdSound: true, pureBypass: false, adaptiveUltraHd: true, soundLevel: "bal_bass", loudnessBoost: false, bassTrim: 0, vocalTrim: 0, trebleTrim: 0, stereoBalance: 0, perDeviceAutoProfile: true, songProfile: "bal_bass", songProfileLabel: "Treble+ Bal Bass", volumeLeveling: true, engine: "64-bit Bass+ & Treble (Direct)", outputDevice: "Speaker", outputDeviceName: "Phone Speaker", outputDeviceKey: "speaker" };
     const pureBypassSet = new Set(loadJSON("synctube_pure_songs", []));
     let karOpen = false, lyrVid = "", lrcLines = [], activeLrc = -1;
@@ -3751,8 +3757,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "22.4", OTA_UI_BUILD = 72;
-    let localVer = { versionCode: 72, versionName: "22.4" };
+    const OTA_UI_VER = "22.5", OTA_UI_BUILD = 73;
+    let localVer = { versionCode: 73, versionName: "22.5" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -3856,6 +3862,20 @@
     }
 
     function getNeighborTracks() {
+      const curTr = queue[currentIndex];
+      if (curTr?.isRadio && typeof getAllFmStationsList === "function") {
+        const list = getAllFmStationsList();
+        if (list.length > 1) {
+          const pos = list.findIndex((s) => s.id === curTr.videoId);
+          const idx = pos < 0 ? 0 : pos;
+          const pSt = list[(idx - 1 + list.length) % list.length];
+          const nSt = list[(idx + 1) % list.length];
+          return {
+            prevTr: { videoId: pSt.id, title: pSt.name, channel: `${pSt.freq || "LIVE FM"} · ${pSt.tag || "Guwahati FM"}`, isRadio: true },
+            nextTr: { videoId: nSt.id, title: nSt.name, channel: `${nSt.freq || "LIVE FM"} · ${nSt.tag || "Guwahati FM"}`, isRadio: true }
+          };
+        }
+      }
       const prevTr = (currentIndex > 0)
         ? queue[currentIndex - 1]
         : (repeatMode === "all" && queue.length > 1 ? queue[queue.length - 1] : null);
@@ -5225,7 +5245,10 @@
           try { aud.pause(); } catch {}
           setPlayIcons(false);
         } else {
-          try { aud.play().catch(() => {}); } catch {}
+          try {
+            const p = aud.play();
+            if (p && p.catch) p.catch(() => { if (curTr?.isRadio) startLiveRadioTrack(curTr); });
+          } catch { if (curTr?.isRadio) startLiveRadioTrack(curTr); }
           setPlayIcons(true);
         }
         return;
@@ -5560,7 +5583,7 @@
       lastQSig = currentIndex + "|" + queue.map((q) => q.id + ":" + ((q.votes || []).length)).join(",");
       const box = $("qList");
       if (!queue.length) { box.innerHTML = '<div class="empty">Up Next is empty. Tap any song to start listening.</div>'; return; }
-      box.innerHTML = "";
+      const frag = document.createDocumentFragment();
       queue.forEach((item, idx) => {
         const d = document.createElement("div");
         const qKey = item.id || String(idx);
@@ -5588,8 +5611,10 @@
           d.querySelector(".vote-btn")?.addEventListener("click", (e) => { e.stopPropagation(); voteQueue(idx); });
           d.querySelector(".rm-q").addEventListener("click", () => removeQueueIdx(idx));
         }
-        box.appendChild(d);
+        frag.appendChild(d);
       });
+      box.innerHTML = "";
+      box.appendChild(frag);
     }
 
     function updateQueueCacheBadges() {
@@ -5708,7 +5733,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.4`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.5`;
     }
 
     function renderHome() {
@@ -6296,7 +6321,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "22.4", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "22.5", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -6364,7 +6389,7 @@
         audioFx.loudnessBoost = next;
         refreshFx();
       }
-      toast(next ? "Loudness Boost ON (+3.0 dB)" : "Loudness Boost OFF");
+      toast(next ? "Loudness Boost ON (+2.2 dB Clean)" : "Loudness Boost OFF");
     }
 
     $("loudBtn").addEventListener("click", toggleLoudnessBoost);
@@ -6400,7 +6425,7 @@
             </div>
             <div class="eq-trim-row">
               <span>Vocal</span>
-              <input type="range" id="trimVocalSl" class="eq-slider" min="-4" max="4" step="0.5" value="${Number(audioFx.vocalTrim || 0)}" />
+              <input type="range" id="trimVocalSl" class="eq-slider" min="-6" max="4" step="0.5" value="${Number(audioFx.vocalTrim || 0)}" />
               <span id="trimVocalVal" class="eq-trim-val">${Number(audioFx.vocalTrim || 0) > 0 ? "+" : ""}${Number(audioFx.vocalTrim || 0).toFixed(1)} dB</span>
             </div>
             <div class="eq-trim-row">
@@ -6412,7 +6437,7 @@
 
           <div class="toggle-row" style="border-top:1px solid var(--border);padding-top:11px;">
             <div>
-              <div style="font-size:0.88rem;font-weight:750;">Loudness Boost (+3.0 dB)</div>
+              <div style="font-size:0.88rem;font-weight:750;">Loudness Boost (+2.2 dB Clean)</div>
               <div class="sec-sub" style="margin-top:2px;">Increases overall sound volume cleanly for earphones &amp; headphones with zero distortion</div>
             </div>
             <label class="switch"><input type="checkbox" id="loudSw" ${curLoud ? "checked" : ""} /><span class="slider"></span></label>
@@ -6490,7 +6515,7 @@
           { id: "low_bass",   short: "High Treble + Low Bass",      label: "1. High Treble + Low Bass · Best for Earphones" },
           { id: "bal_bass",   short: "High Treble + Balanced Bass", label: "2. High Treble + Balanced Bass · Best for Headphones" },
           { id: "high_bass",  short: "High Treble + High Bass",     label: "3. High Treble + High Bass · Max Punch" },
-          { id: "hyper_bass", short: "Hyper Bass + Hyper Treble",   label: "4. Hyper Bass + Hyper Treble · Highest Level for Woofers" }
+          { id: "hyper_bass", short: "Hyper Bass + Hyper Treble",   label: "4. Hyper Bass + Hyper Treble · Vocal-Controlled Woofer Pro" }
         ].forEach((opt) => {
           const b = document.createElement("button");
           b.type = "button";
@@ -6535,7 +6560,7 @@
           const on = ev.target.checked;
           if (window.AndroidBridge?.setLoudnessBoost) refreshFx(window.AndroidBridge.setLoudnessBoost(on));
           else { audioFx.loudnessBoost = on; refreshFx(); }
-          toast(on ? "Loudness Boost ON (+3.0 dB)" : "Loudness Boost OFF");
+          toast(on ? "Loudness Boost ON (+2.2 dB Clean)" : "Loudness Boost OFF");
         });
 
         box.querySelector("#pureSongSw").addEventListener("change", () => {
@@ -7779,6 +7804,12 @@
           const wantNext = fdx < 0;
           const canCommit = ok && (Math.abs(fdx) >= cardW * 0.24 || (Math.abs(fdx) >= 26 && vel > 0.33));
 
+          if (canCommit && queue[currentIndex]?.isRadio) {
+            clearCarouselStyles();
+            haptic("medium");
+            if (wantNext) playNext(); else playPrev();
+            return;
+          }
           if (canCommit && wantNext && (nb.nextTr || autoplayRadio)) {
             if (nb.nextTr) {
               carouselAnimating = true;
@@ -7893,7 +7924,8 @@
       if (playingWebRadio) {
         cur = 0; dur = 0;
       } else if (playingLocalMode) {
-        try {
+        const needBgPoll = !document.hidden || crossfadeSec > 0 || (abStart !== null && abEnd !== null) || (Date.now() - lastPosSyncAt > 7500);
+        if (needBgPoll) try {
           const snap = JSON.parse(window.AndroidBridge?.localGetSnapshot?.() || "{}");
           if (typeof snap.position === "number") localPosSec = snap.position;
           if (typeof snap.duration === "number" && snap.duration > 0) localDurSec = snap.duration;
@@ -9551,7 +9583,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.4 Hyper Woofer Pro");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.5 Clean Hyper Pro");
         });
       });
     }
@@ -9633,10 +9665,12 @@
 
     // In-Library Search & Sort listeners
     const syncLibClearX = () => $("clearLibSearchBtn").classList.toggle("show", Boolean($("libSearchInp").value.trim()));
+    let libFilterTimer = null;
     $("libSearchInp").addEventListener("input", () => {
       libQuery = $("libSearchInp").value;
       syncLibClearX();
-      renderLibrary();
+      clearTimeout(libFilterTimer);
+      libFilterTimer = setTimeout(renderLibrary, 110);
     });
     $("clearLibSearchBtn").addEventListener("click", () => {
       haptic("light");
@@ -10105,12 +10139,7 @@
 
     // Stage 2 (~110ms after first paint): Sync audio/theme metadata (YT IFrame loads lazily ONLY on web fallback -> 0 startup jump!)
     setTimeout(() => {
-      try {
-        if (!localStorage.getItem("synctube_v208_audiofix")) {
-          localStorage.setItem("synctube_v208_audiofix", "1");
-          window.AndroidBridge?.setVolumeLeveling?.(false);
-        }
-      } catch {}
+
       try {
         if (window.AndroidBridge?.getAppVersionInfo) {
           const apkV = JSON.parse(window.AndroidBridge.getAppVersionInfo());
@@ -10355,12 +10384,10 @@
     // --- 3. NAMED CUSTOM AUDIO PROFILES ---
     const BUILTIN_EQ_PRESETS = [
       { id: "bi_iem",  name: "Wired IEM", builtIn: true, soundLevel: "low_bass", loudnessBoost: false, bassTrim: -0.5, vocalTrim: 0.5, trebleTrim: 0.5, stereoBalance: 0, speed: 1.0 },
-      { id: "bi_hp",   name: "Headphones", builtIn: true, soundLevel: "bal_bass", loudnessBoost: true, bassTrim: 0.0, vocalTrim: 0.0, trebleTrim: 1.0, stereoBalance: 0, speed: 1.0 },
-      { id: "bi_woof", name: "Woofer Hyper", builtIn: true, soundLevel: "hyper_bass", loudnessBoost: true, bassTrim: 1.5, vocalTrim: 0.0, trebleTrim: 1.5, stereoBalance: 0, speed: 1.0 },
-      { id: "bi_slw",  name: "Late Night Chill", builtIn: true, soundLevel: "low_bass", loudnessBoost: false, bassTrim: 0.5, vocalTrim: -0.5, trebleTrim: 0.0, stereoBalance: 0, speed: 0.9 }
+      { id: "bi_hp",   name: "Headphones", builtIn: true, soundLevel: "bal_bass", loudnessBoost: false, bassTrim: 0.0, vocalTrim: -0.5, trebleTrim: 0.5, stereoBalance: 0, speed: 1.0 },
+      { id: "bi_woof", name: "Woofer Hyper", builtIn: true, soundLevel: "hyper_bass", loudnessBoost: false, bassTrim: 0.5, vocalTrim: -1.5, trebleTrim: 0.5, stereoBalance: 0, speed: 1.0 },
+      { id: "bi_slw",  name: "Late Night Chill", builtIn: true, soundLevel: "low_bass", loudnessBoost: false, bassTrim: 0.5, vocalTrim: -1.0, trebleTrim: 0.0, stereoBalance: 0, speed: 0.9 }
     ];
-    let customEqPresets = loadJSON("synctube_custom_eq_presets", []);
-    let activeCustomPresetId = "";
 
     function getCustomEqPresets() {
       return [...customEqPresets, ...BUILTIN_EQ_PRESETS];
