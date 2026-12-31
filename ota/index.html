@@ -2436,6 +2436,20 @@
       text-align: center;
     }
     .q-theme-btn.active { border-color: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
+    .ico-btn.dl-done { color: var(--green); border-color: rgba(48, 209, 88, 0.44); background: rgba(48, 209, 88, 0.14); }
+    .ico-btn.dl-busy { color: var(--accent-2); border-color: rgba(255, 83, 59, 0.45); background: var(--accent-soft); font-size: 0.62rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sd-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .sd-path { font-size: 0.74rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sd-sub { font-size: 0.66rem; color: var(--muted); margin-top: 1px; }
   </style>
 </head>
 <body>
@@ -2553,7 +2567,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v21.1 Own Music Pro</span>
+          <span class="sec-sub">v22.0 Offline SD Pro</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -2698,6 +2712,16 @@
           <button id="addLocalAudioBtn" class="btn-primary btn-sm">+ Add</button>
         </div>
       </div>
+      <div class="sd-strip">
+        <div style="min-width:0;flex:1;">
+          <div id="libSdPath" class="sd-path">Save Folder: Default (Music/MusicApp)</div>
+          <div class="sd-sub">320k M4A downloads · Tap Share icon on any file to send offline</div>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button type="button" id="libPickSdBtn" class="btn-ghost btn-sm" style="padding:5px 9px;font-size:0.7rem;">SD Folder</button>
+          <button type="button" id="libScanSdBtn" class="btn-ghost btn-sm" style="padding:5px 9px;font-size:0.7rem;">Scan SD</button>
+        </div>
+      </div>
       <div class="seg-bar" id="localViewBar">
         <button type="button" class="seg-btn active" data-lv="songs">Songs</button>
         <button type="button" class="seg-btn" data-lv="albums">Albums</button>
@@ -2719,7 +2743,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v21.1</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.0</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -2737,7 +2761,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v21.1</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.0</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -2828,12 +2852,26 @@
         <div class="sec-sub" style="line-height:1.4;">Tip: Swipe down Android's Quick Settings panel → <b>Edit</b> → add the <b>Music</b> tile for 1-tap Play/Pause anywhere.</div>
       </div>
 
+      <!-- Offline Downloads & SD Card Storage -->
+      <div class="glass-card">
+        <div class="sec-head">
+          <h3>Offline Downloads &amp; SD Card</h3>
+          <span id="sdStoragePill" class="q-pill">Default</span>
+        </div>
+        <div id="sdFolderLabel" class="sec-sub" style="line-height:1.4;">Saving 320 kbps M4A songs to <b>Default (Music/MusicApp)</b>. Choose your SD card folder once to save downloads straight to SD card.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" id="pickSdFolderBtn" class="btn-primary btn-sm">Choose SD Folder</button>
+          <button type="button" id="scanSdFolderBtn" class="btn-ghost btn-sm">Scan SD Folder</button>
+        </div>
+        <button type="button" id="resetSdFolderBtn" class="btn-ghost btn-sm" style="display:none;width:100%;">Reset to Default Music Folder</button>
+      </div>
+
       <!-- Instant OTA Updates (Neocities / GitHub Raw) -->
       <div class="glass-card">
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v21.1 (Build 67) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.0 (Build 68) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -2983,6 +3021,9 @@
             <div id="npTitle" class="np-title">No track loaded</div>
             <div id="npSub" class="np-sub">Swipe left / right here to switch tracks</div>
           </div>
+          <button id="npDlBtn" class="ico-btn" title="Download 320k M4A Offline (or Share if downloaded)" aria-label="Download offline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
           <button id="npSendBtn" class="ico-btn" title="Send song to Family Inbox" aria-label="Send to family">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           </button>
@@ -3371,9 +3412,11 @@
 
     let reqCounter = 1;
     const cbSearch = new Map(), cbRadio = new Map(), cbAlbum = new Map(), cbArtist = new Map(), cbLyrics = new Map(), cbPlImport = new Map(), cbOtaCheck = new Map(), cbOtaApply = new Map(), cbCharts = new Map(), cbCounterpart = new Map(), cbFallback = new Map(), cbValidate = new Map(), cbSuggest = new Map(), cbDirectAudio = new Map(), cbYtFallback = new Map();
+    const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
+    let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "21.1", OTA_UI_BUILD = 67;
-    let localVer = { versionCode: 67, versionName: "21.1" };
+    const OTA_UI_VER = "22.0", OTA_UI_BUILD = 68;
+    let localVer = { versionCode: 68, versionName: "22.0" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     const LOCAL_ART_FALLBACK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FE4428"/><stop offset="100%" stop-color="#FF8777"/></linearGradient></defs><rect width="200" height="200" rx="28" fill="url(#g)"/><path fill="#fff" d="M97 46l46-10c5-1 10 3 10 8v26c0 4-3 8-7 9l-35 8v55c0 18-15 32-34 32-18 0-30-12-30-27 0-17 14-30 33-30 5 0 10 1 13 2V53c0-4 2-6 4-7z"/></svg>');
@@ -5039,6 +5082,7 @@
         $("npTitle").textContent = tr.title;
         $("npSub").textContent = tr.channel || "YouTube Music";
         $("npLike").classList.toggle("liked", liked);
+        updateNowPlayingDownloadBtn();
         $("ambientBg").style.backgroundImage = u ? `url("${u}")` : "none";
         $("karBg").style.backgroundImage = u ? `url("${u}")` : "none";
         $("karTitle").textContent = tr.title;
@@ -5095,6 +5139,13 @@
           ${opts.showRadio ? '<button class="ico-btn rad-b" title="Start Radio Mix"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg></button>' : ""}
           <button class="ico-btn pn-b" title="Play Next"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 15l4 3-4 3v-6z" fill="currentColor" stroke="none"/></svg></button>
           <button class="ico-btn q-b" title="Add to Queue">+</button>
+          ${(!tr.isLocal && !tr.isRadio) ? (() => {
+            const dlMatch = findDownloadedTrack(tr.videoId);
+            const prog = activeDownloads.get(tr.videoId);
+            if (typeof prog === "number") return `<button class="ico-btn dl-b dl-busy" data-dlvid="${esc(tr.videoId)}" title="Downloading...">${prog}%</button>`;
+            if (dlMatch) return `<button class="ico-btn dl-b dl-done" data-dlvid="${esc(tr.videoId)}" title="Downloaded Offline — Tap to Share or Play">✓</button>`;
+            return `<button class="ico-btn dl-b" data-dlvid="${esc(tr.videoId)}" title="Download 320k M4A Offline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>`;
+          })() : (tr.isLocal && tr.localUri ? '<button class="ico-btn sh-loc-b" title="Share Offline Audio File"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>' : "")}
           <button class="ico-btn pl-b" title="Save"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
           ${opts.removable ? '<button class="ico-btn danger rm-b" title="Remove">×</button>' : ""}
         </div>`;
@@ -5108,6 +5159,8 @@
       });
       d.querySelector(".pn-b").addEventListener("click", () => playNextInQueue(tr));
       d.querySelector(".q-b").addEventListener("click", () => addTrack(tr, false));
+      d.querySelector(".dl-b")?.addEventListener("click", (e) => { e.stopPropagation(); handleDownloadAction(tr); });
+      d.querySelector(".sh-loc-b")?.addEventListener("click", (e) => { e.stopPropagation(); shareOfflineTrackFile(tr); });
       d.querySelector(".pl-b").addEventListener("click", () => { haptic("light"); openAddToPlModal(tr); });
       if (opts.removable && opts.onRemove) d.querySelector(".rm-b").addEventListener("click", opts.onRemove);
       return d;
@@ -5267,7 +5320,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v21.1`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.0`;
     }
 
     function renderHome() {
@@ -5530,13 +5583,15 @@
             : '<div style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#fe4428,#3b82f6);color:#fff;font-weight:800;">♫</div>';
           row.innerHTML = `
             <div class="thumb sq">${locCov}${lt.duration ? `<span class="dur">${esc(lt.duration)}</span>` : ""}</div>
-            <div class="t-info"><div class="t-title">${esc(lt.title)}${isHiResTrack(lt) ? '<span class="hires-tag">Hi-Res</span>' : '<span class="local-tag">Offline</span>'}</div><div class="t-meta">${esc(lt.channel || lt.artist || "Offline Device Audio")}</div></div>
-            <div class="t-acts"><button class="ico-btn danger rm-loc">×</button></div>`;
+            <div class="t-info"><div class="t-title">${esc(lt.title)}${isHiResTrack(lt) ? '<span class="hires-tag">Hi-Res</span>' : (lt.isDownloaded ? `<span class="src-tag js">${esc(lt.bitrateKbps ? lt.bitrateKbps + "k" : "M4A")}</span>` : '<span class="local-tag">Offline</span>')}</div><div class="t-meta">${esc(lt.channel || lt.artist || "Offline Device Audio")}${lt.fileSizeBytes ? " · " + (lt.fileSizeBytes / 1048576).toFixed(1) + " MB" : ""}</div></div>
+            <div class="t-acts">
+              <button class="ico-btn sh-loc" title="Share offline song file"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+              <button class="ico-btn danger rm-loc" title="Remove or Delete">×</button>
+            </div>`;
           row.querySelector(".thumb").addEventListener("click", () => addTrack(lt, true));
           row.querySelector(".t-info").addEventListener("click", () => addTrack(lt, true));
-          row.querySelector(".rm-loc").addEventListener("click", () => {
-            haptic("light"); localTracks.splice(origIdx, 1); localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks)); renderLibrary();
-          });
+          row.querySelector(".sh-loc").addEventListener("click", () => shareOfflineTrackFile(lt));
+          row.querySelector(".rm-loc").addEventListener("click", () => openRemoveLocalTrackModal(lt, origIdx));
           locBox.appendChild(row);
         });
       } else {
@@ -5853,7 +5908,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "21.1", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "22.0", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -9102,7 +9157,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v21.1 Own Music Pro");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.0 Offline SD Pro");
         });
       });
     }
@@ -10743,6 +10798,292 @@
 
     setTimeout(loadLiveChartsLazy, 650);
     setTimeout(() => checkOta(true), 4200);
+
+    // =====================================================
+    // v22.0 NATIVE 320K M4A SD CARD DOWNLOADS & 1-TAP OFFLINE FILE SHARING
+    // =====================================================
+    const ICON_DL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+    const ICON_SHARE_FILE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+
+    function findDownloadedTrack(videoId) {
+      if (!videoId) return null;
+      return localTracks.find((x) => x && (x.videoId === videoId || x.sourceVideoId === videoId)) || null;
+    }
+
+    function applyDownloadSettingsUI(raw = null) {
+      try {
+        const s = raw || window.AndroidBridge?.getDownloadSettings?.();
+        if (s) dlSettings = JSON.parse(s);
+      } catch {}
+      const lbl = dlSettings.label || "Default (Music/MusicApp)";
+      const isSd = Boolean(dlSettings.configured && dlSettings.isSdCard);
+      if ($("libSdPath")) $("libSdPath").textContent = `Save Folder: ${lbl}`;
+      if ($("sdStoragePill")) {
+        $("sdStoragePill").textContent = dlSettings.configured ? (isSd ? "SD Card" : "Custom Folder") : "Default";
+        $("sdStoragePill").classList.toggle("hd", Boolean(dlSettings.configured));
+      }
+      if ($("sdFolderLabel")) {
+        $("sdFolderLabel").innerHTML = dlSettings.configured
+          ? `Saving 320 kbps M4A songs directly to <b>${esc(lbl)}</b>. Every downloaded song can be played offline or shared to anyone.`
+          : `Saving 320 kbps M4A songs to <b>${esc(lbl)}</b>. Tap <b>Choose SD Folder</b> to save downloads onto your SD card.`;
+      }
+      if ($("resetSdFolderBtn")) {
+        $("resetSdFolderBtn").style.display = dlSettings.configured ? "block" : "none";
+      }
+    }
+
+    function updateNowPlayingDownloadBtn() {
+      const btn = $("npDlBtn");
+      if (!btn) return;
+      const tr = queue[currentIndex];
+      btn.classList.remove("dl-done", "dl-busy");
+      if (!tr || tr.isRadio) {
+        btn.style.display = "none";
+        return;
+      }
+      btn.style.display = "grid";
+      if (tr.isLocal && tr.localUri) {
+        btn.innerHTML = ICON_SHARE_FILE;
+        btn.title = "Share offline song file";
+        btn.classList.add("dl-done");
+        return;
+      }
+      const prog = activeDownloads.get(tr.videoId);
+      if (typeof prog === "number") {
+        btn.textContent = `${prog}%`;
+        btn.classList.add("dl-busy");
+        btn.title = "Downloading 320k M4A...";
+        return;
+      }
+      const dlMatch = findDownloadedTrack(tr.videoId);
+      if (dlMatch) {
+        btn.textContent = "✓";
+        btn.classList.add("dl-done");
+        btn.title = "Downloaded Offline — Tap to Share or Play Offline";
+      } else {
+        btn.innerHTML = ICON_DL;
+        btn.title = "Download 320k M4A Offline";
+      }
+    }
+
+    function updateRowDownloadButtons(videoId) {
+      if (!videoId) return;
+      const prog = activeDownloads.get(videoId);
+      const dlMatch = findDownloadedTrack(videoId);
+      document.querySelectorAll(`.dl-b[data-dlvid]`).forEach((b) => {
+        if (b.dataset.dlvid !== videoId) return;
+        b.classList.remove("dl-done", "dl-busy");
+        if (typeof prog === "number") {
+          b.textContent = `${prog}%`;
+          b.classList.add("dl-busy");
+        } else if (dlMatch) {
+          b.textContent = "✓";
+          b.classList.add("dl-done");
+        } else {
+          b.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+        }
+      });
+      if (queue[currentIndex]?.videoId === videoId) updateNowPlayingDownloadBtn();
+    }
+
+    function shareOfflineTrackFile(tr) {
+      if (!tr?.localUri) return toast("Offline file link missing");
+      haptic("medium");
+      if (window.AndroidBridge?.shareLocalAudioFile) {
+        toast(`Preparing "${(tr.title || "song").slice(0, 24)}" to share...`);
+        window.AndroidBridge.shareLocalAudioFile(tr.localUri, tr.title || "Music Track", tr.artist || tr.channel || "");
+      } else {
+        toast("Offline file sharing works inside the Music v22.0 Android APK");
+      }
+    }
+
+    function openDownloadedOptionsModal(origTr, localTr) {
+      haptic("light");
+      openModal("Downloaded Offline (320k M4A)", (box) => {
+        const sizeStr = localTr.fileSizeBytes ? ` · ${(localTr.fileSizeBytes / 1048576).toFixed(1)} MB` : "";
+        box.innerHTML = `
+          <div class="sec-sub"><b>${esc(localTr.title)}</b> is saved offline in <b>${esc(localTr.folder || dlSettings.label || "Storage")}</b>${sizeStr}.</div>
+          <button type="button" id="dlOptPlay" class="btn-primary">Play Offline File Now</button>
+          <button type="button" id="dlOptShare" class="btn-ghost">Share Audio File (WhatsApp / Quick Share)</button>
+          <button type="button" id="dlOptReDl" class="btn-ghost btn-sm">Re-Download Fresh Copy</button>`;
+        box.querySelector("#dlOptPlay").addEventListener("click", () => {
+          closeModal();
+          addTrack(localTr, true);
+        });
+        box.querySelector("#dlOptShare").addEventListener("click", () => {
+          closeModal();
+          shareOfflineTrackFile(localTr);
+        });
+        box.querySelector("#dlOptReDl").addEventListener("click", () => {
+          closeModal();
+          startOfflineDownload(origTr);
+        });
+      });
+    }
+
+    function openRemoveLocalTrackModal(lt, origIdx) {
+      haptic("light");
+      openModal("Remove Offline Track", (box) => {
+        box.innerHTML = `
+          <div class="sec-sub"><b>${esc(lt.title)}</b></div>
+          <button type="button" id="rmListOnlyBtn" class="btn-ghost">Remove from App List Only (Keep File)</button>
+          <button type="button" id="rmDeleteFileBtn" class="btn-danger-soft">Delete Audio File from Storage / SD Card</button>`;
+        box.querySelector("#rmListOnlyBtn").addEventListener("click", () => {
+          haptic("light");
+          const curIdx = localTracks.findIndex((x) => x.localUri === lt.localUri);
+          if (curIdx >= 0) localTracks.splice(curIdx, 1);
+          else if (origIdx >= 0 && origIdx < localTracks.length) localTracks.splice(origIdx, 1);
+          localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+          renderLibrary();
+          updateNowPlayingDownloadBtn();
+          closeModal();
+          toast("Removed from list (file kept on device)");
+        });
+        box.querySelector("#rmDeleteFileBtn").addEventListener("click", () => {
+          haptic("heavy");
+          if (window.AndroidBridge?.deleteLocalAudioFile && lt.localUri) {
+            const id = reqCounter++;
+            cbDeleteLocal.set(id, (res) => {
+              const curIdx = localTracks.findIndex((x) => x.localUri === lt.localUri);
+              if (curIdx >= 0) localTracks.splice(curIdx, 1);
+              localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+              renderLibrary();
+              updateNowPlayingDownloadBtn();
+              toast(res?.deleted ? "Deleted file from storage!" : "Removed from list");
+            });
+            window.AndroidBridge.deleteLocalAudioFile(lt.localUri, id);
+          } else {
+            const curIdx = localTracks.findIndex((x) => x.localUri === lt.localUri);
+            if (curIdx >= 0) localTracks.splice(curIdx, 1);
+            localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+            renderLibrary();
+          }
+          closeModal();
+        });
+      });
+    }
+
+    function startOfflineDownload(tr) {
+      if (!tr?.videoId || tr.isLocal || tr.isRadio) return;
+      if (!window.AndroidBridge?.downloadTrackOffline) {
+        toast("Install Music v22.0 APK to download 320k M4A to SD card");
+        return;
+      }
+      if (activeDownloads.has(tr.videoId)) {
+        toast("Already downloading this song...");
+        return;
+      }
+      haptic("medium");
+      activeDownloads.set(tr.videoId, 1);
+      updateRowDownloadButtons(tr.videoId);
+      toast(`Downloading "${(tr.title || "Track").slice(0, 24)}" (320k M4A)...`);
+      const id = reqCounter++;
+      cbDownload.set(id, (res) => {
+        activeDownloads.delete(tr.videoId);
+        if (!res?.ok || !res.item) {
+          updateRowDownloadButtons(tr.videoId);
+          toast(res?.error || "Download failed — check network or SD folder");
+          return;
+        }
+        const it = res.item;
+        if (it.hasLocalArt && it.videoId) cachedArtSet.add(it.videoId);
+        localTracks = localTracks.filter((x) => x.localUri !== it.localUri && x.sourceVideoId !== tr.videoId);
+        localTracks.unshift(it);
+        localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+        updateRowDownloadButtons(tr.videoId);
+        if ($("tabLibrary").classList.contains("active")) renderLibrary(); else libraryDirty = true;
+        const sizeMb = res.fileSizeBytes ? ` (${(res.fileSizeBytes / 1048576).toFixed(1)} MB)` : "";
+        toast(`Saved ${res.bitrateKbps || 320}k ${res.format || "M4A"} to ${res.folderLabel || "Storage"}${sizeMb}!`);
+      });
+      window.AndroidBridge.downloadTrackOffline(
+        tr.videoId,
+        tr.title || "",
+        tr.channel || "",
+        tr.duration || "",
+        tr.artUrl || artUrlMap[tr.videoId] || "",
+        id
+      );
+    }
+
+    function handleDownloadAction(tr) {
+      if (!tr) return;
+      if (tr.isLocal && tr.localUri) {
+        shareOfflineTrackFile(tr);
+        return;
+      }
+      if (tr.isRadio) return toast("Live FM streams cannot be downloaded");
+      const existing = findDownloadedTrack(tr.videoId);
+      if (existing) {
+        openDownloadedOptionsModal(tr, existing);
+      } else {
+        startOfflineDownload(tr);
+      }
+    }
+
+    $("npDlBtn").addEventListener("click", () => {
+      const tr = queue[currentIndex];
+      if (!tr) return toast("Play a song first");
+      handleDownloadAction(tr);
+    });
+
+    const triggerPickSdFolder = () => {
+      haptic("medium");
+      if (window.AndroidBridge?.pickDownloadFolder) {
+        toast("Select a folder on your SD Card or Internal Storage");
+        window.AndroidBridge.pickDownloadFolder();
+      } else {
+        toast("Install Music v22.0 APK to pick an SD Card folder");
+      }
+    };
+    const triggerScanSdFolder = () => {
+      haptic("medium");
+      if (window.AndroidBridge?.scanDownloadFolder) {
+        toast("Scanning saved SD folder...");
+        window.AndroidBridge.scanDownloadFolder();
+      } else {
+        toast("Install Music v22.0 APK to scan SD folder");
+      }
+    };
+
+    $("libPickSdBtn").addEventListener("click", triggerPickSdFolder);
+    $("pickSdFolderBtn").addEventListener("click", triggerPickSdFolder);
+    $("libScanSdBtn").addEventListener("click", triggerScanSdFolder);
+    $("scanSdFolderBtn").addEventListener("click", triggerScanSdFolder);
+    $("resetSdFolderBtn").addEventListener("click", () => {
+      haptic("light");
+      if (window.AndroidBridge?.resetDownloadFolder) {
+        applyDownloadSettingsUI(window.AndroidBridge.resetDownloadFolder());
+        toast("Reset downloads to Default Music/MusicApp");
+      }
+    });
+
+    window.__onDownloadFolderPicked = (raw) => {
+      try {
+        const res = JSON.parse(raw);
+        if (res.error) return toast(res.error);
+        applyDownloadSettingsUI(raw);
+        toast(`Download folder set: ${dlSettings.label}`);
+      } catch {}
+    };
+    window.__onDownloadProgress = (raw) => {
+      try {
+        const p = JSON.parse(raw);
+        if (!p.videoId) return;
+        activeDownloads.set(p.videoId, Math.max(1, Math.min(99, Number(p.percent) || 1)));
+        updateRowDownloadButtons(p.videoId);
+      } catch {}
+    };
+    window.__onDownloadComplete = (id, raw) => {
+      const cb = cbDownload.get(id); cbDownload.delete(id);
+      if (cb) try { cb(JSON.parse(raw)); } catch { cb({ ok: false }); }
+    };
+    window.__onDownloadDeleted = (id, raw) => {
+      const cb = cbDeleteLocal.get(id); cbDeleteLocal.delete(id);
+      if (cb) try { cb(JSON.parse(raw)); } catch { cb({ ok: false }); }
+    };
+
+    applyDownloadSettingsUI();
+    updateNowPlayingDownloadBtn();
   </script>
 </body>
 </html>

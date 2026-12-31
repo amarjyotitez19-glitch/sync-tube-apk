@@ -1,6 +1,6 @@
 {
-  "version": "21.1",
-  "build": 67,
-  "notes": "v21.1 Own Music Pro: Removed Listen Together sync option completely so every family device always plays independently without disturbing others, and auto-cleans any old party sync node from Firebase. Keeps all v21.0 OTA upgrades (JioSaavn direct lyrics, 3-track stream prefetch, Queue Snapshots, Sleep Timer song countdown, and Listening Rhythm).",
+  "version": "22.0",
+  "build": 68,
+  "notes": "v22.0 Offline SD Pro (Native APK + UI): 1) 1-tap 320 kbps M4A offline song downloads; 2) Choose any SD Card or Internal Storage folder with persisted Android SAF write permissions; 3) 1-tap offline song file sharing to WhatsApp, Telegram, Quick Share & Bluetooth via FileProvider; 4) SD folder scanner + safe Delete File vs Remove from List option.",
   "url": "index.html"
 }
