@@ -1,6 +1,6 @@
 {
-  "version": "22.1",
-  "build": 69,
-  "notes": "v22.1 Critical Boot Fix: Fixed startup freeze/stuck bug caused by ICON_DL/ICON_SHARE_FILE Temporal Dead Zone crash during saved-queue restore on launch. Also hoisted batch selection state and hardened Frame 1 boot.",
+  "version": "22.2",
+  "build": 70,
+  "notes": "v22.2 Original Guwahati FM Fix: Removed fake non-Guwahati private FM streams (BIG FM, Red FM, Mirchi, Radio City) and offline Radio Luit. Replaced with 100% genuine Guwahati & Assam live broadcasts: 94.3 Radio Gup-Shup (official Dispur Guwahati stream), AIR Guwahati Assamese, Pragjyotishpur, Mahabahu, North Eastern Service, plus Dibrugarh, Tezpur, Silchar, Jorhat, Kokrajhar, Nagaon, Diphu & Haflong with strict per-station matching.",
   "url": "index.html"
 }

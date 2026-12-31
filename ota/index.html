@@ -2526,7 +2526,7 @@
 
       <div id="liveRadioSection" style="display:flex;flex-direction:column;gap:10px;">
         <div class="sec-head">
-          <h3>Guwahati &amp; Live FM</h3>
+          <h3>Guwahati &amp; Assam Live FM</h3>
           <button type="button" id="browseRadioBtn" class="btn-ghost btn-sm">All FM</button>
         </div>
         <div id="liveRadioCarousel" class="h-scroll"></div>
@@ -2567,7 +2567,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v22.1 Offline SD Pro</span>
+          <span class="sec-sub">v22.2 Original Guwahati FM</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -2743,7 +2743,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.1</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.2</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -2761,7 +2761,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.1</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.2</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -2871,7 +2871,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.1 (Build 69) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.2 (Build 70) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3415,8 +3415,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "22.1", OTA_UI_BUILD = 69;
-    let localVer = { versionCode: 69, versionName: "22.1" };
+    const OTA_UI_VER = "22.2", OTA_UI_BUILD = 70;
+    let localVer = { versionCode: 70, versionName: "22.2" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -5322,7 +5322,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.1`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.2`;
     }
 
     function renderHome() {
@@ -5910,7 +5910,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "22.1", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "22.2", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -9159,7 +9159,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.1 Offline SD Pro");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.2 Original Guwahati FM");
         });
       });
     }
@@ -10127,22 +10127,35 @@
 
     const GUWAHATI_FM_CHANNELS = [
       {
+        id: "ghy_gupshup_943",
+        name: "94.3 Radio Gup-Shup",
+        freq: "94.3 FM",
+        tag: "Guwahati · Official Local FM",
+        urls: [
+          "https://internetradio.gupshupradio.com:8080/?type=mp3",
+          "https://internetradio.gupshupradio.com:8080/"
+        ],
+        rbUuid: "fd2b06da-4d98-474c-a5eb-478cf402b09e",
+        rbQuery: "gupshup",
+        grad: "linear-gradient(135deg,#fe4428,#991b1b)"
+      },
+      {
         id: "ghy_air_assamese",
         name: "AIR Guwahati Assamese",
-        freq: "1035 AM · FM",
-        tag: "Guwahati · Assamese",
+        freq: "1035 AM",
+        tag: "Guwahati · Akashvani",
         urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio133/chunklist.m3u8"],
-        akashvaniMatch: ["guwahati", "assamese"],
-        rbQuery: "guwahati",
+        akashvaniExact: ["guwahati", "assamese"],
+        akashvaniExclude: ["mahabahu", "pragjyotishpur", "prayagjyotishpur"],
         grad: "linear-gradient(135deg,#059669,#064e3b)"
       },
       {
         id: "ghy_air_pragjyotishpur",
         name: "AIR Guwahati Pragjyotishpur",
-        freq: "100.8 / AIR",
-        tag: "Guwahati · Akashvani",
-        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio133/chunklist.m3u8"],
-        akashvaniMatch: ["pragjyotishpur", "prayagjyotishpur", "guwahati"],
+        freq: "Akashvani",
+        tag: "Guwahati · Original AIR",
+        urls: [],
+        akashvaniAny: ["pragjyotishpur", "prayagjyotishpur"],
         rbUuid: "b551d9d2-6fad-42df-90ec-637d4d3b098d",
         rbQuery: "pragjyotishpur",
         grad: "linear-gradient(135deg,#0d9488,#134e4a)"
@@ -10152,105 +10165,126 @@
         name: "AIR Guwahati Mahabahu",
         freq: "Akashvani FM",
         tag: "Guwahati · Assamese",
-        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio133/chunklist.m3u8"],
-        akashvaniMatch: ["mahabahu", "guwahati"],
+        urls: [],
+        akashvaniAny: ["mahabahu"],
         rbQuery: "mahabahu",
         grad: "linear-gradient(135deg,#10b981,#065f46)"
       },
       {
         id: "ghy_air_nes",
-        name: "AIR North East Service",
-        freq: "729 AM · FM",
-        tag: "Guwahati · Northeast",
+        name: "AIR North Eastern Service",
+        freq: "729 AM · 101.6",
+        tag: "Northeast · Official AIR",
         urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio140/chunklist.m3u8"],
-        akashvaniMatch: ["north east", "north-east", "nes"],
+        akashvaniAny: ["north east", "north-east", "north eastern", "nes"],
         rbQuery: "north eastern",
         grad: "linear-gradient(135deg,#0284c7,#0c4a6e)"
       },
       {
-        id: "ghy_gupshup_943",
-        name: "94.3 Radio Gup-Shup",
-        freq: "94.3 FM",
-        tag: "Guwahati · #1 Local",
+        id: "asm_air_dibrugarh",
+        name: "Akashvani Dibrugarh",
+        freq: "101.3 FM",
+        tag: "Assam · Original AIR",
         urls: [],
-        rbUuid: "fd2b06da-4d98-474c-a5eb-478cf402b09e",
-        rbQuery: "gupshup",
-        grad: "linear-gradient(135deg,#fe4428,#991b1b)"
+        akashvaniAny: ["dibrugarh"],
+        rbQuery: "dibrugarh",
+        grad: "linear-gradient(135deg,#16a34a,#14532d)"
       },
       {
-        id: "ghy_redfm_935",
-        name: "93.5 Red FM Guwahati",
-        freq: "93.5 FM",
-        tag: "Guwahati · Bollywood",
+        id: "asm_air_tezpur",
+        name: "Akashvani Tezpur",
+        freq: "102.4 FM",
+        tag: "Assam · Original AIR",
         urls: [],
-        rbUuid: "36592ca8-fed2-4d2d-8d30-4b4ae1290d4f",
-        rbQuery: "red fm",
-        grad: "linear-gradient(135deg,#dc2626,#7f1d1d)"
+        akashvaniAny: ["tezpur"],
+        rbQuery: "tezpur",
+        grad: "linear-gradient(135deg,#0891b2,#164e63)"
       },
       {
-        id: "ghy_bigfm_927",
-        name: "92.7 BIG FM Guwahati",
-        freq: "92.7 FM",
-        tag: "Guwahati · Hits",
-        urls: ["https://stream.zeno.fm/r2gn1pgm4qruv"],
-        rbQuery: "big fm",
-        grad: "linear-gradient(135deg,#ea580c,#7c2d12)"
-      },
-      {
-        id: "ghy_mirchi_95",
-        name: "95.0 Radio Mirchi",
-        freq: "95 / 98.3 FM",
-        tag: "Guwahati · Bollywood",
+        id: "asm_air_silchar",
+        name: "Akashvani Silchar",
+        freq: "102.3 FM",
+        tag: "Assam · Original AIR",
         urls: [],
-        rbQuery: "mirchi",
-        grad: "linear-gradient(135deg,#e11d48,#881337)"
-      },
-      {
-        id: "ghy_city_911",
-        name: "91.1 Radio City",
-        freq: "91.1 FM",
-        tag: "Guwahati · Hindi Hits",
-        urls: [],
-        rbQuery: "radio city",
+        akashvaniAny: ["silchar"],
+        rbQuery: "silchar",
         grad: "linear-gradient(135deg,#2563eb,#1e3a8a)"
       },
       {
-        id: "ghy_vividh_1008",
-        name: "100.8 Vividh Bharati",
-        freq: "100.8 FM",
-        tag: "Guwahati · Evergreen",
-        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/chunklist.m3u8"],
-        akashvaniMatch: ["vividh bharati"],
-        rbQuery: "vividh bharati",
-        grad: "linear-gradient(135deg,#d97706,#78350f)"
-      },
-      {
-        id: "ghy_luit_908",
-        name: "90.8 Radio Luit",
-        freq: "90.8 FM",
-        tag: "Guwahati · Community",
+        id: "asm_air_jorhat",
+        name: "Akashvani Jorhat",
+        freq: "103.4 FM",
+        tag: "Assam · Original AIR",
         urls: [],
-        rbQuery: "luit",
+        akashvaniAny: ["jorhat"],
+        rbQuery: "jorhat",
         grad: "linear-gradient(135deg,#7c3aed,#4c1d95)"
       },
       {
-        id: "ghy_air_rainbow",
-        name: "AIR FM Rainbow",
-        freq: "101.6 FM",
-        tag: "Akashvani · 24×7",
+        id: "asm_air_kokrajhar",
+        name: "Akashvani Kokrajhar",
+        freq: "102.0 FM",
+        tag: "Assam · Original AIR",
+        urls: [],
+        akashvaniAny: ["kokrajhar"],
+        rbQuery: "kokrajhar",
+        grad: "linear-gradient(135deg,#9333ea,#581c87)"
+      },
+      {
+        id: "asm_air_nagaon",
+        name: "Akashvani Nagaon",
+        freq: "102.7 FM",
+        tag: "Assam · Original AIR",
+        urls: [],
+        akashvaniAny: ["nagaon"],
+        rbQuery: "nagaon",
+        grad: "linear-gradient(135deg,#0f766e,#134e4a)"
+      },
+      {
+        id: "asm_air_diphu",
+        name: "Akashvani Diphu",
+        freq: "100.9 FM",
+        tag: "Assam · Original AIR",
+        urls: [],
+        akashvaniAny: ["diphu"],
+        rbQuery: "diphu",
+        grad: "linear-gradient(135deg,#15803d,#14532d)"
+      },
+      {
+        id: "asm_air_haflong",
+        name: "Akashvani Haflong",
+        freq: "100.2 FM",
+        tag: "Assam · Original AIR",
+        urls: [],
+        akashvaniAny: ["haflong"],
+        rbQuery: "haflong",
+        grad: "linear-gradient(135deg,#0369a1,#0c4a6e)"
+      },
+      {
+        id: "nat_vividh_bharati",
+        name: "Vividh Bharati (National)",
+        freq: "National AIR",
+        tag: "All India · Evergreen",
+        urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/chunklist.m3u8"],
+        akashvaniAny: ["vividh bharati"],
+        grad: "linear-gradient(135deg,#d97706,#78350f)"
+      },
+      {
+        id: "nat_air_rainbow",
+        name: "AIR FM Rainbow (National)",
+        freq: "National AIR",
+        tag: "All India · 24×7",
         urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio004/chunklist.m3u8"],
-        akashvaniMatch: ["fm rainbow"],
-        rbQuery: "fm rainbow",
+        akashvaniAny: ["fm rainbow"],
         grad: "linear-gradient(135deg,#db2777,#701a75)"
       },
       {
-        id: "ghy_air_gold",
-        name: "AIR FM Gold",
-        freq: "102.6 FM",
-        tag: "Akashvani · News/Hits",
+        id: "nat_air_gold",
+        name: "AIR FM Gold (National)",
+        freq: "National AIR",
+        tag: "All India · News/Hits",
         urls: ["https://air.pc.cdn.bitgravity.com/air/live/pbaudio005/chunklist.m3u8"],
-        akashvaniMatch: ["fm gold"],
-        rbQuery: "fm gold",
+        akashvaniAny: ["fm gold"],
         grad: "linear-gradient(135deg,#b45309,#451a03)"
       },
       {
@@ -10331,6 +10365,37 @@
       return [];
     }
 
+    function matchAkashvaniUrls(dir, st) {
+      if (!Array.isArray(dir) || !dir.length) return [];
+      const out = [];
+      const excl = Array.isArray(st.akashvaniExclude) ? st.akashvaniExclude.map((e) => e.toLowerCase()) : [];
+      const passesExcl = (hay) => !excl.some((ex) => hay.includes(ex));
+
+      if (Array.isArray(st.akashvaniExact) && st.akashvaniExact.length) {
+        const req = st.akashvaniExact.map((k) => k.toLowerCase());
+        dir.forEach((x) => {
+          const hay = `${x.name || x.title || ""} ${x.state || ""} ${x.city || ""} ${x.language || ""}`.toLowerCase();
+          if (req.every((k) => hay.includes(k)) && passesExcl(hay)) {
+            const u = x.stream || x.url || x.streamUrl;
+            if (u && !out.includes(u)) out.push(u);
+          }
+        });
+      }
+      if (Array.isArray(st.akashvaniAny) && st.akashvaniAny.length) {
+        for (const kw of st.akashvaniAny) {
+          const k = kw.toLowerCase();
+          dir.forEach((x) => {
+            const hay = `${x.name || x.title || ""} ${x.state || ""} ${x.city || ""}`.toLowerCase();
+            if (hay.includes(k) && passesExcl(hay)) {
+              const u = x.stream || x.url || x.streamUrl;
+              if (u && !out.includes(u)) out.push(u);
+            }
+          });
+        }
+      }
+      return out;
+    }
+
     async function resolveStationFreshUrls(st) {
       const found = [];
       const pushUrl = (u) => {
@@ -10339,20 +10404,13 @@
         if (!found.includes(clean)) found.push(clean);
       };
 
-      // 1. Official daily-updated Akashvani / All India Radio Guwahati directory
-      if (Array.isArray(st.akashvaniMatch) && st.akashvaniMatch.length) {
+      // 1. Official daily-updated Akashvani / All India Radio Guwahati & Assam directory (strict channel matching)
+      if ((Array.isArray(st.akashvaniExact) && st.akashvaniExact.length) || (Array.isArray(st.akashvaniAny) && st.akashvaniAny.length)) {
         const dir = await fetchAkashvaniDirectory();
-        for (const kw of st.akashvaniMatch) {
-          const k = kw.toLowerCase();
-          const hit = dir.find((x) => {
-            const hay = `${x.name || x.title || ""} ${x.state || ""} ${x.city || ""}`.toLowerCase();
-            return hay.includes(k);
-          });
-          if (hit) pushUrl(hit.stream || hit.url || hit.streamUrl);
-        }
+        matchAkashvaniUrls(dir, st).forEach(pushUrl);
       }
 
-      // 2. Radio-Browser exact UUID lookup (fastest & most reliable for 94.3 Gup-Shup, 93.5 Red FM, Pragjyotishpur)
+      // 2. Radio-Browser exact UUID lookup (fastest & verified for 94.3 Radio Gup-Shup & AIR Pragjyotishpur)
       if (st.rbUuid) {
         const byId = await fetchRadioBrowserPath(`/json/stations/byuuid/${encodeURIComponent(st.rbUuid)}`);
         byId.forEach((x) => pushUrl(x.url_resolved || x.url));
@@ -10386,12 +10444,7 @@
         const merged = [];
         const add = (u) => { const c = String(u || "").trim(); if (/^https:\/\//i.test(c) && !merged.includes(c)) merged.push(c); };
         if (st.rbUuid && uuidMap.has(st.rbUuid)) add(uuidMap.get(st.rbUuid));
-        if (Array.isArray(st.akashvaniMatch) && akDir.length) {
-          for (const kw of st.akashvaniMatch) {
-            const hit = akDir.find((x) => `${x.name || x.title || ""} ${x.state || ""}`.toLowerCase().includes(kw.toLowerCase()));
-            if (hit) add(hit.stream || hit.url || hit.streamUrl);
-          }
-        }
+        if (akDir.length) matchAkashvaniUrls(akDir, st).forEach(add);
         (st.urls || []).forEach(add);
         if (merged.length) st.urls = merged;
       });
@@ -10568,7 +10621,9 @@
         radioMeta: {
           id: st.id || "",
           urls: Array.isArray(st.urls) ? [...st.urls] : (firstUrl ? [firstUrl] : []),
-          akashvaniMatch: st.akashvaniMatch || null,
+          akashvaniExact: st.akashvaniExact || null,
+          akashvaniAny: st.akashvaniAny || null,
+          akashvaniExclude: st.akashvaniExclude || null,
           rbUuid: st.rbUuid || "",
           rbQuery: st.rbQuery || ""
         }
@@ -10650,11 +10705,14 @@
             <input id="radSearchInp" class="field" type="text" placeholder="Search Guwahati, Assamese, Mirchi, AIR..." />
             <button type="button" id="radSearchGo" class="btn-primary btn-sm">Find</button>
           </div>
+          <div class="sec-sub" style="line-height:1.4;padding:8px 10px;border-radius:12px;background:var(--input-bg);border:1px solid var(--border);">
+            <b>Original Guwahati &amp; Assam Only:</b> 94.3 Radio Gup-Shup + Official Akashvani Guwahati &amp; Assam studios. National private chains (92.7 BIG FM, 93.5 Red FM, Mirchi, Radio City) do not broadcast separate Guwahati internet feeds — use search below for their national streams.
+          </div>
           <div class="chips" id="radQuickChips">
-            <button type="button" class="chip" data-rq="__ghy__">Guwahati FM</button>
-            <button type="button" class="chip" data-rq="assam">Assam AIR</button>
-            <button type="button" class="chip" data-rq="gupshup">Gup-Shup</button>
-            <button type="button" class="chip" data-rq="bollywood">Bollywood</button>
+            <button type="button" class="chip" data-rq="__ghy__">Original Guwahati</button>
+            <button type="button" class="chip" data-rq="assam">All Assam AIR</button>
+            <button type="button" class="chip" data-rq="gupshup">94.3 Gup-Shup</button>
+            <button type="button" class="chip" data-rq="bollywood">National Hindi</button>
             <button type="button" class="chip" data-rq="90s">90s Retro</button>
             <button type="button" class="chip" data-rq="lofi">Lo-Fi</button>
           </div>
