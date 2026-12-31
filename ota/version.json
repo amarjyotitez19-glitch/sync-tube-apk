@@ -1,6 +1,6 @@
 {
-  "version": "22.2",
-  "build": 70,
-  "notes": "v22.2 Original Guwahati FM Fix: Removed fake non-Guwahati private FM streams (BIG FM, Red FM, Mirchi, Radio City) and offline Radio Luit. Replaced with 100% genuine Guwahati & Assam live broadcasts: 94.3 Radio Gup-Shup (official Dispur Guwahati stream), AIR Guwahati Assamese, Pragjyotishpur, Mahabahu, North Eastern Service, plus Dibrugarh, Tezpur, Silchar, Jorhat, Kokrajhar, Nagaon, Diphu & Haflong with strict per-station matching.",
+  "version": "22.3",
+  "build": 71,
+  "notes": "v22.3 FM Radio Play Card Pro: 1) Brand-new Liquid Glass FM Tuner Play Card with huge frequency display, gliding analog/digital FM dial needle (88-108 MHz), pulsing ON AIR badge, station-matched ambient gradient & 15-bar live stereo visualizer; 2) Clean FM layout hiding music-only scrubber/A-B loop/lyrics and adding live On-Air timer + 1-tap Reconnect; 3) Swipe card or tap Prev/Next to surf Guwahati & Assam FM stations + built-in preset strip; 4) Crisp custom FM cover icons (no more broken YouTube thumbnails).",
   "url": "index.html"
 }

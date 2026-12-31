@@ -2450,6 +2450,271 @@
     }
     .sd-path { font-size: 0.74rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sd-sub { font-size: 0.66rem; color: var(--muted); margin-top: 1px; }
+
+    /* v22.3 Dedicated Liquid Glass FM Radio Play Card */
+    .fm-tuner-card {
+      display: none;
+      position: relative;
+      width: 100%;
+      border-radius: 28px;
+      padding: 18px 18px 16px;
+      color: #ffffff;
+      background: linear-gradient(145deg, #fe4428, #991b1b);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      overflow: hidden;
+      flex-direction: column;
+      gap: 14px;
+      touch-action: pan-y;
+      flex-shrink: 0;
+    }
+    .fm-tuner-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.24), transparent 48%),
+        radial-gradient(circle at 86% 88%, rgba(0, 0, 0, 0.36), transparent 56%);
+      pointer-events: none;
+    }
+    .fm-tuner-top, .fm-tuner-hero, .fm-dial-box, .fm-viz-bar { position: relative; z-index: 2; }
+    .fm-tuner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fm-air-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.67rem;
+      font-weight: 850;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .fm-air-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
+      animation: fmPulse 1.4s ease-in-out infinite;
+    }
+    .fm-air-pill.tuning .fm-air-dot { background: #ffd60a; box-shadow: 0 0 10px #ffd60a; }
+    .fm-air-pill.paused .fm-air-dot { background: rgba(255, 255, 255, 0.45); box-shadow: none; animation: none; }
+    .fm-air-pill.offline .fm-air-dot { background: #f87171; box-shadow: 0 0 8px #f87171; animation: none; }
+    @keyframes fmPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.42; transform: scale(0.82); } }
+    body.app-bg .fm-air-dot, body.app-bg .fm-viz-bar.on span { animation-play-state: paused !important; }
+
+    .fm-sig-pill {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.34);
+      color: #dcfce7;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+    }
+    .fm-sig-pill:active { transform: scale(0.93); }
+
+    .fm-tuner-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 6px 4px 2px;
+      gap: 4px;
+    }
+    .fm-freq-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 7px;
+      line-height: 1;
+    }
+    .fm-freq-num {
+      font-size: 3.45rem;
+      font-weight: 850;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 6px 22px rgba(0, 0, 0, 0.32);
+    }
+    .fm-freq-unit {
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.86;
+    }
+    .fm-station-tag {
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .fm-dial-box {
+      position: relative;
+      padding: 12px 10px 8px;
+      border-radius: 18px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .fm-dial-track {
+      position: relative;
+      height: 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+    .fm-dial-track span {
+      width: 1.5px;
+      height: 8px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.34);
+    }
+    .fm-dial-track span.maj {
+      height: 16px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .fm-dial-needle {
+      position: absolute;
+      bottom: 0;
+      left: 32%;
+      width: 3px;
+      height: 28px;
+      border-radius: 99px;
+      background: #ffffff;
+      box-shadow: 0 0 12px #ffffff, 0 0 20px rgba(255, 83, 59, 0.95);
+      transform: translateX(-50%);
+      transition: left 0.52s var(--spring);
+    }
+    .fm-dial-needle::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff533b;
+      border: 2px solid #ffffff;
+    }
+    .fm-dial-nums {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+      padding: 0 2px;
+      font-size: 0.62rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.74;
+    }
+
+    .fm-viz-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 22px;
+      padding-top: 2px;
+    }
+    .fm-viz-bar span {
+      width: 4px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.88);
+      opacity: 0.36;
+    }
+    .fm-viz-bar.on span {
+      opacity: 0.94;
+      animation: vizD var(--d, 0.56s) ease-in-out var(--dl, 0s) infinite alternate;
+    }
+
+    .fm-live-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .fm-live-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .fm-live-txt { font-size: 0.78rem; font-weight: 750; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fm-live-sub { font-size: 0.69rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .fm-presets-card {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      padding: 13px 14px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .fm-preset-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .fm-preset-strip::-webkit-scrollbar { display: none; }
+    .fm-preset-btn {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 112px;
+      transition: transform 0.14s var(--bounce), background 0.16s, border-color 0.16s;
+    }
+    .fm-preset-btn:active { transform: scale(0.94); }
+    .fm-preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .fm-preset-f { font-size: 0.63rem; font-weight: 800; color: var(--accent-2); letter-spacing: 0.03em; }
+    html[data-theme="light"] .fm-preset-f { color: var(--accent); }
+    .fm-preset-n { font-size: 0.77rem; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 132px; }
+
+    #fmAllBtn { display: none; }
+
+    /* Transform #playerSheet seamlessly when an FM Radio station is active */
+    .player-sheet.fm-mode #playerWrap { display: none; }
+    .player-sheet.fm-mode #fmTunerCard { display: flex; }
+    .player-sheet.fm-mode .scrubber-box { display: none; }
+    .player-sheet.fm-mode #fmLiveBar { display: flex; }
+    .player-sheet.fm-mode #shufBtn,
+    .player-sheet.fm-mode #repBtn { visibility: hidden; pointer-events: none; }
+    .player-sheet.fm-mode #lyrBtn,
+    .player-sheet.fm-mode #saveQBtn,
+    .player-sheet.fm-mode #liveLyrCard { display: none; }
+    .player-sheet.fm-mode #fmAllBtn { display: flex; }
+    .player-sheet.fm-mode .act-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .player-sheet.fm-mode #fmPresetsCard { display: flex; }
   </style>
 </head>
 <body>
@@ -2567,7 +2832,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v22.2 Original Guwahati FM</span>
+          <span class="sec-sub">v22.3 FM Radio Pro</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -2743,7 +3008,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.2</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.3</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -2761,7 +3026,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.2</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.3</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -2871,7 +3136,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.2 (Build 70) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.3 (Build 71) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -2968,6 +3233,49 @@
     </div>
 
     <div class="sheet-scroll">
+      <div id="fmTunerCard" class="fm-tuner-card">
+        <div class="fm-tuner-top">
+          <span id="fmAirPill" class="fm-air-pill"><span class="fm-air-dot"></span><span id="fmAirTxt">ON AIR</span></span>
+          <button type="button" id="fmSigPill" class="fm-sig-pill" title="Tap to cycle sound levels">STEREO · LIVE FM</button>
+        </div>
+        <div class="fm-tuner-hero">
+          <div class="fm-freq-line">
+            <span id="fmFreqNum" class="fm-freq-num">94.3</span>
+            <span id="fmFreqUnit" class="fm-freq-unit">MHz FM</span>
+          </div>
+          <div id="fmStationTag" class="fm-station-tag">GUWAHATI · OFFICIAL LOCAL FM</div>
+        </div>
+        <div class="fm-dial-box">
+          <div class="fm-dial-track">
+            <span class="maj"></span><span></span><span></span><span></span><span></span>
+            <span class="maj"></span><span></span><span></span><span></span><span></span>
+            <span class="maj"></span><span></span><span></span><span></span><span></span>
+            <span class="maj"></span><span></span><span></span><span></span><span></span>
+            <span class="maj"></span><span></span><span></span><span></span><span></span>
+            <span class="maj"></span>
+            <div id="fmDialNeedle" class="fm-dial-needle"></div>
+          </div>
+          <div class="fm-dial-nums"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+        </div>
+        <div id="fmVizBar" class="fm-viz-bar">
+          <span style="--h:12px;--d:0.50s;--dl:0.02s;"></span>
+          <span style="--h:20px;--d:0.62s;--dl:0.09s;"></span>
+          <span style="--h:15px;--d:0.46s;--dl:0.16s;"></span>
+          <span style="--h:22px;--d:0.58s;--dl:0.04s;"></span>
+          <span style="--h:17px;--d:0.66s;--dl:0.14s;"></span>
+          <span style="--h:22px;--d:0.52s;--dl:0.07s;"></span>
+          <span style="--h:14px;--d:0.60s;--dl:0.20s;"></span>
+          <span style="--h:21px;--d:0.48s;--dl:0.11s;"></span>
+          <span style="--h:18px;--d:0.64s;--dl:0.05s;"></span>
+          <span style="--h:22px;--d:0.54s;--dl:0.17s;"></span>
+          <span style="--h:15px;--d:0.49s;--dl:0.08s;"></span>
+          <span style="--h:20px;--d:0.61s;--dl:0.13s;"></span>
+          <span style="--h:13px;--d:0.53s;--dl:0.22s;"></span>
+          <span style="--h:19px;--d:0.57s;--dl:0.06s;"></span>
+          <span style="--h:14px;--d:0.65s;--dl:0.15s;"></span>
+        </div>
+      </div>
+
       <div id="playerWrap" class="player-wrap art-mode">
         <div id="artStage" class="art-stage">
           <div id="artTrack" class="sp-track">
@@ -3033,6 +3341,17 @@
         </div>
       </div>
 
+      <div id="fmLiveBar" class="fm-live-bar">
+        <div class="fm-live-info">
+          <span class="radio-dot"></span>
+          <div style="min-width:0;">
+            <div id="fmLiveHeadline" class="fm-live-txt">24×7 Live FM Broadcast</div>
+            <div id="fmElapsed" class="fm-live-sub">On Air · 0:00 · Swipe card to change station</div>
+          </div>
+        </div>
+        <button type="button" id="fmReconnectBtn" class="btn-ghost btn-sm" style="padding:6px 10px;font-size:0.72rem;">Reconnect</button>
+      </div>
+
       <div class="scrubber-box">
         <input id="seekBar" class="scrubber" type="range" min="0" max="100" value="0" step="0.5" />
         <div class="time-row"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
@@ -3085,6 +3404,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           <span>Save</span>
         </button>
+        <button id="fmAllBtn" class="act-pill hi">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+          <span>All FM</span>
+        </button>
       </div>
 
       <div class="react-bar" id="reactBar">
@@ -3102,6 +3425,14 @@
         </div>
         <div id="liveLyrCur" class="live-lyr-cur">Play a song to preview live synced lyrics</div>
         <div id="liveLyrNxt" class="live-lyr-nxt"></div>
+      </div>
+
+      <div id="fmPresetsCard" class="fm-presets-card">
+        <div class="sec-head">
+          <span style="font-size:0.78rem;font-weight:800;letter-spacing:0.03em;">Guwahati &amp; Assam Tuner Presets</span>
+          <button type="button" id="fmPresetsAllBtn" class="btn-ghost btn-sm" style="padding:4px 9px;font-size:0.68rem;">All FM</button>
+        </div>
+        <div id="fmPresetStrip" class="fm-preset-strip"></div>
       </div>
 
       <div class="sec-head" style="margin-top:2px;">
@@ -3368,6 +3699,11 @@
     let fmActiveUrls = [];
     let fmAttemptIdx = 0;
     let fmActiveTrack = null;
+    let fmOnAirStartedAt = 0;
+    let fmLiveState = "idle"; // "idle" | "tuning" | "live" | "paused" | "offline"
+    const fmCoverCache = new Map();
+    let liveRadioStations = [];
+    let customRadioStations = loadJSON("synctube_custom_radio", []);
     let activeStreamLabel = "";
     let directAudioSeq = 0, directAudioTimeout = null;
     let isAutoTransition = false;
@@ -3415,8 +3751,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "22.2", OTA_UI_BUILD = 70;
-    let localVer = { versionCode: 70, versionName: "22.2" };
+    const OTA_UI_VER = "22.3", OTA_UI_BUILD = 71;
+    let localVer = { versionCode: 71, versionName: "22.3" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -3457,8 +3793,31 @@
         } catch {}
       }, 600);
     }
+    function isRadioVideoId(vid) {
+      return /^(ghy_|asm_|nat_|rad_|fm_)/i.test(String(vid || ""));
+    }
+    function parseRadioGradColors(gradStr) {
+      const cols = String(gradStr || "").match(/#[0-9a-fA-F]{6}/g);
+      return (cols && cols.length >= 2) ? [cols[0], cols[1]] : ["#fe4428", "#991b1b"];
+    }
+    function makeRadioCoverUrl(vid, title = "", freq = "", grad = "") {
+      const key = `${vid}|${freq}|${grad}`;
+      if (fmCoverCache.has(key)) return fmCoverCache.get(key);
+      const [c1, c2] = parseRadioGradColors(grad);
+      const numMatch = String(freq || title || "").match(/\d{2,4}(?:\.\d)?/);
+      const badge = numMatch ? numMatch[0] : "FM";
+      const sub = /am/i.test(freq) ? "AM" : (/mhz|fm|\d+\.\d/i.test(freq) ? "FM" : "LIVE");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="240" height="240" rx="34" fill="url(#g)"/><circle cx="120" cy="108" r="64" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="4"/><circle cx="120" cy="108" r="44" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3"/><text x="120" y="122" text-anchor="middle" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="${badge.length > 4 ? 42 : 52}" font-weight="800">${badge}</text><rect x="78" y="156" width="84" height="30" rx="15" fill="rgba(0,0,0,0.34)"/><text x="120" y="176" text-anchor="middle" fill="#86efac" font-family="-apple-system,sans-serif" font-size="15" font-weight="800" letter-spacing="1.5">${sub}</text></svg>`;
+      const dataUrl = "data:image/svg+xml," + encodeURIComponent(svg);
+      fmCoverCache.set(key, dataUrl);
+      return dataUrl;
+    }
     function thumb(vid, explicitArtUrl = "") {
       if (!vid) return "";
+      if (isRadioVideoId(vid)) {
+        const st = (typeof getRadioStationInfo === "function") ? getRadioStationInfo({ videoId: vid }) : null;
+        return makeRadioCoverUrl(vid, st?.name || "", st?.freq || "", st?.grad || "");
+      }
       if (explicitArtUrl && String(explicitArtUrl).startsWith("http")) {
         rememberArt({ videoId: vid, artUrl: explicitArtUrl });
       }
@@ -3846,7 +4205,9 @@
         : (playingLocalMode
           ? (playingNativeRemote ? (activeStreamLabel || "JioSaavn 320k") : (curTr?.isRadio ? (activeStreamLabel || "LIVE · FM") : (isHiResTrack(curTr) ? "Hi-Res Lossless" : "Offline")))
           : "YTM Web");
-      $("artTag").textContent = pure ? `Pure · ${srcTag}` : `${profLbl} · ${srcTag}`;
+      const tagTxt = pure ? `Pure · ${srcTag}` : `${profLbl} · ${srcTag}`;
+      $("artTag").textContent = tagTxt;
+      if ($("fmSigPill")) $("fmSigPill").textContent = tagTxt;
     }
     function enforceQuality(userTriggered = false) {
       if (!playerReady || !player) return;
@@ -4914,6 +5275,10 @@
     function playPrev() {
       haptic("light");
       if (isLockedForMe()) { toast("Room is locked by Host"); return; }
+      if (queue[currentIndex]?.isRadio && typeof tuneAdjacentFmStation === "function") {
+        tuneAdjacentFmStation(-1);
+        return;
+      }
       const cur = playingLocalMode ? localPosSec : ((playerReady && player?.getCurrentTime) ? (player.getCurrentTime() || 0) : 0);
       if (cur > 3.5 && currentIndex >= 0) {
         seekActivePlayer(0);
@@ -4927,6 +5292,10 @@
     function playNext() {
       haptic("light");
       if (isLockedForMe()) { toast("Room is locked by Host"); return; }
+      if (queue[currentIndex]?.isRadio && typeof tuneAdjacentFmStation === "function") {
+        tuneAdjacentFmStation(1);
+        return;
+      }
       if (currentIndex >= 0 && currentIndex + 1 < queue.length) playIndex(currentIndex + 1, true);
       else if (repeatMode === "all" && queue.length > 1) playIndex(0, true);
       else if (currentIndex >= 0 && queue[currentIndex]) fetchRadio(queue[currentIndex], true);
@@ -4996,7 +5365,12 @@
       $("dPlaySvg").innerHTML = svg;
       $("dkPlaySvg").innerHTML = svg;
       $("vizBars").classList.toggle("on", playing);
+      $("fmVizBar")?.classList.toggle("on", playing);
       $("playerWrap").classList.toggle("paused", !playing && currentIndex >= 0);
+      if (queue[currentIndex]?.isRadio && typeof updateFmAirStatusUI === "function") {
+        if (!playing && fmLiveState === "live") updateFmAirStatusUI("paused");
+        else if (playing && fmLiveState === "paused") updateFmAirStatusUI("live");
+      }
       syncNativeMedia(Boolean(playing));
       writePresence();
     }
@@ -5063,6 +5437,7 @@
     function updateNowPlaying() {
       const tr = queue[currentIndex];
       if (!tr) {
+        $("playerSheet").classList.remove("fm-mode");
         $("miniPlayer").classList.add("hidden");
         $("npTitle").textContent = "No track loaded";
         $("npSub").textContent = "Swipe left / right here to switch tracks";
@@ -5104,9 +5479,10 @@
         ai.dataset.fb = safeImg;
         if (!carouselAnimating) {
           ai.classList.add("art-fading");
-          if (tr.isLocal) {
+          if (tr.isLocal || tr.isRadio || isRadioVideoId(tr.videoId)) {
             ai.src = safeImg;
-            if (!u) { ai.classList.remove("art-fading"); resetDynamicAccent(); }
+            ai.classList.remove("art-fading");
+            if (!u || tr.isRadio || isRadioVideoId(tr.videoId)) resetDynamicAccent();
           } else if (cachedArtSet.has(tr.videoId) || String(tr.videoId).startsWith("js_")) {
             ai.src = safeImg;
           } else {
@@ -5114,10 +5490,15 @@
           }
         }
         refreshSpotifyCarousel();
-        if (tr.isRadio) {
+        const isFm = Boolean(tr.isRadio || isRadioVideoId(tr.videoId));
+        $("playerSheet").classList.toggle("fm-mode", isFm);
+        if (isFm) {
+          if (typeof updateFmPlayCardUI === "function") updateFmPlayCardUI(tr);
           updateLiveLyricsCard(`Live Broadcast · ${tr.title}`, tr.channel || "Guwahati & Assam 24×7 FM", "LIVE · FM");
-        } else if (tr.isLocal) {
-          updateLiveLyricsCard("Offline Audio Track", "Tap to search lyrics manually", "Offline ↗");
+        } else {
+          $("ambientBg").style.background = "";
+          applyFamilyRoomUI();
+          if (tr.isLocal) updateLiveLyricsCard("Offline Audio Track", "Tap to search lyrics manually", "Offline ↗");
         }
       }
       syncNativeMedia();
@@ -5322,7 +5703,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.2`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.3`;
     }
 
     function renderHome() {
@@ -5910,7 +6291,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "22.2", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "22.3", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -7572,6 +7953,10 @@
           $("tCur").textContent = "LIVE"; $("tDur").textContent = "24×7 FM";
           updateScrubberFill(100, 100);
         }
+        if ($("fmElapsed") && fmOnAirStartedAt > 0 && isPlayingNow) {
+          const elSec = Math.max(0, Math.floor((Date.now() - fmOnAirStartedAt) / 1000));
+          $("fmElapsed").textContent = `On Air · ${fmt(elSec)} · Swipe tuner to switch FM`;
+        }
       } else if (dur > 0 && !isSeeking) {
         const si = Math.floor(cur), di = Math.floor(dur);
         if (di !== lastDur) { lastDur = di; $("seekBar").max = dur; $("tDur").textContent = fmt(dur); }
@@ -8399,7 +8784,7 @@
         if (typeof ev.position === "number") localPosSec = ev.position;
         if (typeof ev.duration === "number" && ev.duration > 0) localDurSec = ev.duration;
         if (ev.type === "playing" || ev.type === "ready") {
-          if (queue[currentIndex]?.isRadio) { clearTimeout(fmWatchdogTimer); activeStreamLabel = "LIVE · Exo"; updateQualityUI(); }
+          if (queue[currentIndex]?.isRadio) { clearTimeout(fmWatchdogTimer); activeStreamLabel = "LIVE · Exo"; fmOnAirStartedAt = fmOnAirStartedAt || Date.now(); updateFmAirStatusUI("live"); updateQualityUI(); }
           setPlayIcons(Boolean(ev.isPlaying));
           syncLockscreenPosition(true);
           if (playingNativeRemote && ev.isPlaying) {
@@ -9159,7 +9544,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.2 Original Guwahati FM");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.3 FM Radio Pro");
         });
       });
     }
@@ -10298,8 +10683,7 @@
       }
     ];
 
-    let liveRadioStations = GUWAHATI_FM_CHANNELS.map((s) => ({ ...s, urls: [...s.urls] }));
-    let customRadioStations = loadJSON("synctube_custom_radio", []);
+    liveRadioStations = GUWAHATI_FM_CHANNELS.map((s) => ({ ...s, urls: [...s.urls] }));
     let akashvaniCache = null;
     let hlsLibPromise = null;
 
@@ -10478,6 +10862,8 @@
         if (mySeq !== fmRadioSeq) return;
         settled = true;
         clearTimeout(fmWatchdogTimer);
+        fmOnAirStartedAt = fmOnAirStartedAt || Date.now();
+        updateFmAirStatusUI("live");
         setPlayIcons(true);
         updateQualityUI();
         updateLiveLyricsCard(`Live Broadcast · ${tr.title}`, tr.channel || "Guwahati & Assam 24×7 FM", "LIVE · ON AIR");
@@ -10528,6 +10914,7 @@
         stopWebRadio();
         playingLocalMode = false;
         setPlayIcons(false);
+        updateFmAirStatusUI("offline");
         updateLiveLyricsCard(`Station offline right now`, `Try another Guwahati FM channel or tap All FM`, "Offline");
         toast(`${tr.title} is currently offline — try another Guwahati FM`);
         return;
@@ -10579,6 +10966,9 @@
       const mySeq = ++fmRadioSeq;
       fmActiveTrack = tr;
       fmAttemptIdx = 0;
+      fmOnAirStartedAt = 0;
+      updateFmAirStatusUI("tuning");
+      updateFmPlayCardUI(tr);
       const meta = tr.radioMeta || liveRadioStations.find((s) => s.id === tr.videoId) || customRadioStations.find((s) => s.id === tr.videoId) || { urls: tr.localUri ? [tr.localUri] : [] };
       const initial = [];
       const addU = (u) => { const c = String(u || "").trim(); if (/^https:\/\//i.test(c) && !initial.includes(c)) initial.push(c); };
@@ -10620,6 +11010,9 @@
         radioUrls: Array.isArray(st.urls) ? [...st.urls] : (firstUrl ? [firstUrl] : []),
         radioMeta: {
           id: st.id || "",
+          freq: st.freq || "LIVE FM",
+          tag: st.tag || "Guwahati Live FM",
+          grad: st.grad || "linear-gradient(135deg,#fe4428,#991b1b)",
           urls: Array.isArray(st.urls) ? [...st.urls] : (firstUrl ? [firstUrl] : []),
           akashvaniExact: st.akashvaniExact || null,
           akashvaniAny: st.akashvaniAny || null,
@@ -10628,7 +11021,14 @@
           rbQuery: st.rbQuery || ""
         }
       };
-      addTrack(tr, true);
+      if (queue[currentIndex]?.isRadio) {
+        const cur = queue[currentIndex];
+        queue[currentIndex] = { ...tr, id: cur.id };
+        playIndex(currentIndex, true);
+        openSheet();
+      } else {
+        addTrack(tr, true);
+      }
       toast(`Tuning ${st.name}...`);
     }
 
@@ -11142,6 +11542,194 @@
 
     applyDownloadSettingsUI();
     updateNowPlayingDownloadBtn();
+
+    // =====================================================
+    // v22.3 DEDICATED LIQUID GLASS FM RADIO PLAY CARD ENGINE
+    // =====================================================
+    function getAllFmStationsList() {
+      try {
+        const custom = Array.isArray(customRadioStations) ? customRadioStations : [];
+        const built = Array.isArray(liveRadioStations) ? liveRadioStations : [];
+        return [...custom, ...built];
+      } catch {
+        return [];
+      }
+    }
+
+    function getRadioStationInfo(tr) {
+      if (!tr) return null;
+      const all = getAllFmStationsList();
+      const byId = all.find((s) => s.id === tr.videoId || (tr.radioMeta?.id && s.id === tr.radioMeta.id));
+      if (byId) return byId;
+      if (tr.radioMeta && (tr.radioMeta.freq || tr.radioMeta.grad)) {
+        return {
+          id: tr.videoId,
+          name: tr.title || "Live FM",
+          freq: tr.radioMeta.freq || "LIVE FM",
+          tag: tr.radioMeta.tag || tr.channel || "Live Broadcast",
+          grad: tr.radioMeta.grad || "linear-gradient(135deg,#fe4428,#991b1b)"
+        };
+      }
+      return {
+        id: tr.videoId,
+        name: tr.title || "Live FM",
+        freq: "LIVE FM",
+        tag: tr.channel || "Guwahati & Assam Live FM",
+        grad: "linear-gradient(135deg,#fe4428,#991b1b)"
+      };
+    }
+
+    function parseFmDialDisplay(freqStr, titleStr = "") {
+      const raw = String(freqStr || "");
+      const mhz = raw.match(/(\d{2,3}\.\d)/) || String(titleStr || "").match(/(\d{2,3}\.\d)/);
+      if (mhz) {
+        const val = parseFloat(mhz[1]);
+        const pct = Math.max(4, Math.min(96, ((val - 88) / 20) * 100));
+        return { num: mhz[1], unit: "MHz FM", pct };
+      }
+      const khz = raw.match(/(\d{3,4})\s*AM/i);
+      if (khz) {
+        const val = parseInt(khz[1], 10);
+        const pct = Math.max(8, Math.min(92, ((val - 530) / 1100) * 100));
+        return { num: khz[1], unit: "kHz AM", pct };
+      }
+      if (/national/i.test(raw)) return { num: "AIR", unit: "National", pct: 62 };
+      if (/akashvani/i.test(raw)) return { num: "AIR", unit: "Akashvani", pct: 54 };
+      return { num: "LIVE", unit: "FM Radio", pct: 50 };
+    }
+
+    function updateFmAirStatusUI(state) {
+      fmLiveState = state;
+      const pill = $("fmAirPill"), txt = $("fmAirTxt"), head = $("fmLiveHeadline"), elap = $("fmElapsed");
+      if (!pill || !txt) return;
+      pill.classList.remove("tuning", "paused", "offline");
+      if (state === "tuning") {
+        pill.classList.add("tuning");
+        txt.textContent = "TUNING...";
+        if (head) head.textContent = "Connecting to live FM stream...";
+        if (elap) elap.textContent = "Resolving Guwahati / Assam broadcast";
+      } else if (state === "live") {
+        txt.textContent = "ON AIR · LIVE";
+        if (head) head.textContent = "24×7 Live Stereo Broadcast";
+        if (elap && !fmOnAirStartedAt) fmOnAirStartedAt = Date.now();
+      } else if (state === "paused") {
+        pill.classList.add("paused");
+        txt.textContent = "PAUSED";
+        if (head) head.textContent = "FM Broadcast Paused";
+        if (elap) elap.textContent = "Tap Play to resume live radio";
+      } else if (state === "offline") {
+        pill.classList.add("offline");
+        txt.textContent = "OFFLINE";
+        if (head) head.textContent = "Station temporarily unreachable";
+        if (elap) elap.textContent = "Tap Reconnect or pick another FM preset";
+      }
+    }
+
+    function renderFmPresetsStrip(activeId = "") {
+      const strip = $("fmPresetStrip");
+      if (!strip) return;
+      const list = getAllFmStationsList();
+      strip.innerHTML = "";
+      list.forEach((st) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        const isAct = st.id === activeId;
+        b.className = "fm-preset-btn" + (isAct ? " active" : "");
+        b.innerHTML = `<span class="fm-preset-f">${esc(st.freq || "LIVE FM")}</span><span class="fm-preset-n">${esc(st.name)}</span>`;
+        b.addEventListener("click", () => {
+          if (st.id === queue[currentIndex]?.videoId && isPlayingNow) return;
+          playLiveRadioStation(st);
+        });
+        strip.appendChild(b);
+      });
+      const actEl = strip.querySelector(".fm-preset-btn.active");
+      if (actEl) {
+        try { actEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch {}
+      }
+    }
+
+    function updateFmPlayCardUI(tr) {
+      if (!tr) return;
+      const st = getRadioStationInfo(tr);
+      const grad = st?.grad || "linear-gradient(135deg,#fe4428,#991b1b)";
+      const dial = parseFmDialDisplay(st?.freq || "", st?.name || tr.title || "");
+
+      if ($("fmTunerCard")) $("fmTunerCard").style.background = grad;
+      if ($("fmFreqNum")) $("fmFreqNum").textContent = dial.num;
+      if ($("fmFreqUnit")) $("fmFreqUnit").textContent = dial.unit;
+      if ($("fmStationTag")) $("fmStationTag").textContent = (st?.tag || tr.channel || "Guwahati Live FM").toUpperCase();
+      if ($("fmDialNeedle")) $("fmDialNeedle").style.left = `${dial.pct.toFixed(1)}%`;
+      if ($("sheetModeLbl")) $("sheetModeLbl").textContent = "FM Radio · Live";
+      if ($("ambientBg")) {
+        $("ambientBg").style.backgroundImage = "none";
+        $("ambientBg").style.background = grad;
+      }
+      renderFmPresetsStrip(st?.id || tr.videoId);
+      updateQualityUI();
+    }
+
+    function tuneAdjacentFmStation(step = 1) {
+      const list = getAllFmStationsList();
+      if (!list.length) return;
+      const curId = queue[currentIndex]?.videoId || "";
+      const curPos = list.findIndex((s) => s.id === curId);
+      const nextPos = curPos < 0 ? 0 : (curPos + step + list.length) % list.length;
+      playLiveRadioStation(list[nextPos]);
+    }
+
+    $("fmSigPill")?.addEventListener("click", (e) => { e.stopPropagation(); cycleSoundLevel(); });
+    $("fmAllBtn")?.addEventListener("click", () => { closeSheet(); openRadioDirectoryModal(); });
+    $("fmPresetsAllBtn")?.addEventListener("click", () => { openRadioDirectoryModal(); });
+    $("fmReconnectBtn")?.addEventListener("click", () => {
+      const tr = queue[currentIndex];
+      if (!tr?.isRadio) return;
+      haptic("medium");
+      toast(`Reconnecting ${tr.title}...`);
+      startLiveRadioTrack(tr);
+    });
+
+    // Swipe left / right directly on the FM Tuner Card to surf Guwahati & Assam FM stations!
+    (() => {
+      const card = $("fmTunerCard");
+      if (!card) return;
+      let sx = 0, sy = 0, dx = 0, act = false, axis = null;
+      card.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1 || e.target.closest("button")) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; axis = null; act = true;
+      }, { passive: true });
+      card.addEventListener("touchmove", (e) => {
+        if (!act || e.touches.length !== 1) return;
+        const rx = e.touches[0].clientX - sx, ry = e.touches[0].clientY - sy;
+        if (!axis) {
+          if (Math.abs(rx) < 10 && Math.abs(ry) < 10) return;
+          axis = Math.abs(rx) > Math.abs(ry) * 1.2 ? "x" : "y";
+        }
+        if (axis !== "x") return;
+        if (e.cancelable) e.preventDefault();
+        dx = Math.max(-72, Math.min(72, rx * 0.45));
+        card.style.transition = "none";
+        card.style.transform = `translate3d(${dx}px, 0, 0) scale(${(1 - Math.abs(dx) / 520).toFixed(3)})`;
+      }, { passive: false });
+      const done = (ok) => {
+        if (!act) return;
+        act = false;
+        const fdx = dx, wasX = axis === "x";
+        axis = null; dx = 0;
+        card.style.transition = "transform 0.28s var(--spring)";
+        card.style.transform = "";
+        if (ok && wasX && Math.abs(fdx) >= 34) {
+          tuneAdjacentFmStation(fdx < 0 ? 1 : -1);
+        }
+      };
+      card.addEventListener("touchend", () => done(true));
+      card.addEventListener("touchcancel", () => done(false));
+    })();
+
+    // If boot restored an FM station before liveRadioStations was declared, hydrate the FM Play Card now!
+    if (queue[currentIndex]?.isRadio) {
+      updateFmPlayCardUI(queue[currentIndex]);
+      if ($("miniImg")) $("miniImg").src = thumb(queue[currentIndex].videoId);
+    }
   </script>
 </body>
 </html>
