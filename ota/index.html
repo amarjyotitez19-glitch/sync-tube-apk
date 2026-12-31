@@ -2832,7 +2832,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v22.3 FM Radio Pro</span>
+          <span class="sec-sub">v22.4 Hyper Woofer Pro</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -3008,7 +3008,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.3</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.4</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -3026,7 +3026,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.3</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.4</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -3136,7 +3136,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.3 (Build 71) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.4 (Build 72) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3751,8 +3751,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "22.3", OTA_UI_BUILD = 71;
-    let localVer = { versionCode: 71, versionName: "22.3" };
+    const OTA_UI_VER = "22.4", OTA_UI_BUILD = 72;
+    let localVer = { versionCode: 72, versionName: "22.4" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -4178,8 +4178,13 @@
         if (window.AndroidBridge?.setSoundLevel) refreshFx(window.AndroidBridge.setSoundLevel("high_bass"));
         else { audioFx.soundLevel = "high_bass"; audioFx.songProfileLabel = "Treble+ High Bass"; refreshFx(); }
         toast("3. High Treble + High Bass");
+      } else if (curLvl === "high_bass") {
+        // 3. High Bass -> 4. Hyper Bass + Hyper Treble (For Woofers)
+        if (window.AndroidBridge?.setSoundLevel) refreshFx(window.AndroidBridge.setSoundLevel("hyper_bass"));
+        else { audioFx.soundLevel = "hyper_bass"; audioFx.songProfileLabel = "Hyper Bass+Treble"; refreshFx(); }
+        toast("4. Hyper Bass + Hyper Treble (Woofers)");
       } else if (tr?.videoId) {
-        // 3. High Bass -> 4. Pure Raw (for this song)
+        // 4. Hyper Bass+Treble -> 5. Pure Raw (for this song)
         pureBypassSet.add(tr.videoId);
         savePureBypassList();
         applyTrackAudioContext(tr);
@@ -5703,7 +5708,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.3`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.4`;
     }
 
     function renderHome() {
@@ -6291,7 +6296,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "22.3", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "22.4", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -6319,6 +6324,7 @@
     function shortLevelLabel(lvl) {
       if (lvl === "low_bass") return "Low Bass";
       if (lvl === "high_bass") return "Hi Bass";
+      if (lvl === "hyper_bass") return "Hyper";
       return "Bal Bass";
     }
 
@@ -6415,7 +6421,7 @@
           <div class="toggle-row" style="border-top:1px solid var(--border);padding-top:11px;">
             <div>
               <div style="font-size:0.88rem;font-weight:750;">Pure Bypass for This Song</div>
-              <div class="sec-sub" style="margin-top:2px;">${curTr ? `OFF = 3-Level EQ · ON = Raw audio for "${esc(curTr.title.slice(0, 28))}"` : "Play a song to switch to raw Pure audio (or tap the Play Card badge)"}</div>
+              <div class="sec-sub" style="margin-top:2px;">${curTr ? `OFF = 4-Level EQ · ON = Raw audio for "${esc(curTr.title.slice(0, 28))}"` : "Play a song to switch to raw Pure audio (or tap the Play Card badge)"}</div>
             </div>
             <label class="switch"><input type="checkbox" id="pureSongSw" ${curPure ? "checked" : ""} ${curTr ? "" : "disabled"} /><span class="slider"></span></label>
           </div>
@@ -6481,9 +6487,10 @@
 
         const lvlGrid = box.querySelector("#sndLvlGrid");
         [
-          { id: "low_bass",  short: "High Treble + Low Bass",      label: "1. High Treble + Low Bass · Best for Earphones" },
-          { id: "bal_bass",  short: "High Treble + Balanced Bass", label: "2. High Treble + Balanced Bass · Best for Headphones" },
-          { id: "high_bass", short: "High Treble + High Bass",     label: "3. High Treble + High Bass · Max Punch" }
+          { id: "low_bass",   short: "High Treble + Low Bass",      label: "1. High Treble + Low Bass · Best for Earphones" },
+          { id: "bal_bass",   short: "High Treble + Balanced Bass", label: "2. High Treble + Balanced Bass · Best for Headphones" },
+          { id: "high_bass",  short: "High Treble + High Bass",     label: "3. High Treble + High Bass · Max Punch" },
+          { id: "hyper_bass", short: "Hyper Bass + Hyper Treble",   label: "4. Hyper Bass + Hyper Treble · Highest Level for Woofers" }
         ].forEach((opt) => {
           const b = document.createElement("button");
           b.type = "button";
@@ -6607,7 +6614,7 @@
               balSl.value = String(p.stereoBalance || 0); balVl.textContent = fmtBal(p.stereoBalance || 0);
               box.querySelector("#loudSw").checked = Boolean(p.loudnessBoost);
               lvlGrid.querySelectorAll(".p-chip").forEach((c, i) => {
-                const ids = ["low_bass", "bal_bass", "high_bass"];
+                const ids = ["low_bass", "bal_bass", "high_bass", "hyper_bass"];
                 c.classList.toggle("active", ids[i] === p.soundLevel);
               });
               spdGrid.querySelectorAll(".p-chip").forEach((c, i) => {
@@ -9544,7 +9551,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.3 FM Radio Pro");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.4 Hyper Woofer Pro");
         });
       });
     }
@@ -10347,9 +10354,10 @@
 
     // --- 3. NAMED CUSTOM AUDIO PROFILES ---
     const BUILTIN_EQ_PRESETS = [
-      { id: "bi_iem", name: "Wired IEM", builtIn: true, soundLevel: "low_bass", loudnessBoost: false, bassTrim: -0.5, vocalTrim: 0.5, trebleTrim: 0.5, stereoBalance: 0, speed: 1.0 },
-      { id: "bi_hp",  name: "Headphones", builtIn: true, soundLevel: "bal_bass", loudnessBoost: true, bassTrim: 0.0, vocalTrim: 0.0, trebleTrim: 1.0, stereoBalance: 0, speed: 1.0 },
-      { id: "bi_slw", name: "Late Night Chill", builtIn: true, soundLevel: "low_bass", loudnessBoost: false, bassTrim: 0.5, vocalTrim: -0.5, trebleTrim: 0.0, stereoBalance: 0, speed: 0.9 }
+      { id: "bi_iem",  name: "Wired IEM", builtIn: true, soundLevel: "low_bass", loudnessBoost: false, bassTrim: -0.5, vocalTrim: 0.5, trebleTrim: 0.5, stereoBalance: 0, speed: 1.0 },
+      { id: "bi_hp",   name: "Headphones", builtIn: true, soundLevel: "bal_bass", loudnessBoost: true, bassTrim: 0.0, vocalTrim: 0.0, trebleTrim: 1.0, stereoBalance: 0, speed: 1.0 },
+      { id: "bi_woof", name: "Woofer Hyper", builtIn: true, soundLevel: "hyper_bass", loudnessBoost: true, bassTrim: 1.5, vocalTrim: 0.0, trebleTrim: 1.5, stereoBalance: 0, speed: 1.0 },
+      { id: "bi_slw",  name: "Late Night Chill", builtIn: true, soundLevel: "low_bass", loudnessBoost: false, bassTrim: 0.5, vocalTrim: -0.5, trebleTrim: 0.0, stereoBalance: 0, speed: 0.9 }
     ];
     let customEqPresets = loadJSON("synctube_custom_eq_presets", []);
     let activeCustomPresetId = "";
