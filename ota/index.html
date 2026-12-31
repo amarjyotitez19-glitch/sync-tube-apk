@@ -2567,7 +2567,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v22.0 Offline SD Pro</span>
+          <span class="sec-sub">v22.1 Offline SD Pro</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -2743,7 +2743,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.0</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.1</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -2761,7 +2761,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.0</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.1</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -2871,7 +2871,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.0 (Build 68) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.1 (Build 69) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3415,10 +3415,12 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "22.0", OTA_UI_BUILD = 68;
-    let localVer = { versionCode: 68, versionName: "22.0" };
+    const OTA_UI_VER = "22.1", OTA_UI_BUILD = 69;
+    let localVer = { versionCode: 69, versionName: "22.1" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
+    let batchMode = "";
+    const batchSelected = new Set();
     const LOCAL_ART_FALLBACK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FE4428"/><stop offset="100%" stop-color="#FF8777"/></linearGradient></defs><rect width="200" height="200" rx="28" fill="url(#g)"/><path fill="#fff" d="M97 46l46-10c5-1 10 3 10 8v26c0 4-3 8-7 9l-35 8v55c0 18-15 32-34 32-18 0-30-12-30-27 0-17 14-30 33-30 5 0 10 1 13 2V53c0-4 2-6 4-7z"/></svg>');
     let libraryDirty = true, homeDirty = false, queueDirty = false, searchDirty = true, studioDirty = true;
     const ICON_PAUSE = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
@@ -5320,7 +5322,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.0`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.1`;
     }
 
     function renderHome() {
@@ -5908,7 +5910,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "22.0", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "22.1", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -9157,7 +9159,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.0 Offline SD Pro");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.1 Offline SD Pro");
         });
       });
     }
@@ -9698,11 +9700,11 @@
       queue = normQ(savedSolo.queue);
       currentIndex = (typeof savedSolo.currentIndex === "number" && savedSolo.currentIndex >= 0 && savedSolo.currentIndex < queue.length) ? savedSolo.currentIndex : 0;
       queueDirty = true;
-      updateNowPlaying();
+      try { updateNowPlaying(); } catch {}
     }
 
     // Paint ONLY the visible Home tab on Frame 1 (Library, Queue, Chat & Inbox render lazily on demand!)
-    renderHome();
+    try { renderHome(); } catch {}
 
     // Signal Android to reveal WebView immediately on Frame 1 (0ms waiting on network!)
     requestAnimationFrame(() => {
@@ -9756,8 +9758,6 @@
     // =====================================================
 
     // --- 1. MULTI-SELECT BATCH EDITOR ---
-    let batchMode = ""; // "" | "queue" | "liked"
-    const batchSelected = new Set();
 
     function updateBatchBarUI() {
       const bar = $("batchBar");

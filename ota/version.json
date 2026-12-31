@@ -1,6 +1,6 @@
 {
-  "version": "22.0",
-  "build": 68,
-  "notes": "v22.0 Offline SD Pro (Native APK + UI): 1) 1-tap 320 kbps M4A offline song downloads; 2) Choose any SD Card or Internal Storage folder with persisted Android SAF write permissions; 3) 1-tap offline song file sharing to WhatsApp, Telegram, Quick Share & Bluetooth via FileProvider; 4) SD folder scanner + safe Delete File vs Remove from List option.",
+  "version": "22.1",
+  "build": 69,
+  "notes": "v22.1 Critical Boot Fix: Fixed startup freeze/stuck bug caused by ICON_DL/ICON_SHARE_FILE Temporal Dead Zone crash during saved-queue restore on launch. Also hoisted batch selection state and hardened Frame 1 boot.",
   "url": "index.html"
 }
