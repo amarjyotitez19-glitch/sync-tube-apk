@@ -1025,21 +1025,21 @@
     }
     .play-big:active { transform: scale(0.89); }
 
-    /* 6-Pill Single-Line Action Bar (Lyrics + Karaoke 100% Cut + EQ + Loud + Sleep + Save) */
-    .act-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+    /* 5-Pill Single-Line Action Bar (Karaoke 100% Cut + EQ + Loud + Sleep + Save) */
+    .act-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
     .act-pill {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 8px 2px;
+      gap: 4px;
+      padding: 9px 2px;
       min-width: 0;
-      border-radius: 14px;
+      border-radius: 15px;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 0.58rem;
+      font-size: 0.61rem;
       font-weight: 750;
       white-space: nowrap;
       overflow: hidden;
@@ -2724,7 +2724,6 @@
     .player-sheet.fm-mode #fmLiveBar { display: flex; }
     .player-sheet.fm-mode #shufBtn,
     .player-sheet.fm-mode #repBtn { visibility: hidden; pointer-events: none; }
-    .player-sheet.fm-mode #lyrBtn,
     .player-sheet.fm-mode #karCutBtn,
     .player-sheet.fm-mode #saveQBtn,
     .player-sheet.fm-mode #liveLyrCard { display: none; }
@@ -2808,6 +2807,7 @@
 <body>
   <div class="aura"></div>
   <audio id="fmWebAudio" preload="none" playsinline style="display:none;"></audio>
+  <audio id="karWebAudio" crossorigin="anonymous" preload="auto" playsinline style="display:none;"></audio>
   <div id="ytAudioHost" class="yt-audio-host" aria-hidden="true">
     <div id="ytDeck0" class="yt-deck active"><div id="player0"></div></div>
     <div id="ytDeck1" class="yt-deck"><div id="player1"></div></div>
@@ -2921,7 +2921,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v23.1 Karaoke Pro</span>
+          <span class="sec-sub">v23.2 Karaoke Studio</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -3098,7 +3098,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.1</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.2</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -3116,7 +3116,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.1</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.2</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -3196,8 +3196,8 @@
         </div>
         <div class="toggle-row">
           <div>
-            <div style="font-size:0.84rem;font-weight:700;">Smart Bluetooth Car / Woofer Trigger</div>
-            <div class="sec-sub">Auto-open Drive Mode on Car BT &amp; auto-tune Woofer BT</div>
+            <div style="font-size:0.84rem;font-weight:700;">Smart Car Bluetooth Drive Mode</div>
+            <div class="sec-sub">Auto-open Drive Mode on Car BT (keeps your fixed Sound Level)</div>
           </div>
           <label class="switch"><input type="checkbox" id="smartBtSw" checked /><span class="slider"></span></label>
         </div>
@@ -3233,7 +3233,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.1 (Build 75) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.2 (Build 76) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3481,10 +3481,6 @@
       </div>
 
       <div class="act-strip">
-        <button id="lyrBtn" class="act-pill hi">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
-          <span>Lyrics</span>
-        </button>
         <button id="karCutBtn" class="act-pill" title="Tap: 100% Vocal Cut Karaoke · Long-press: Pick Key / Track">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
           <span id="karCutLbl">Karaoke</span>
@@ -3851,19 +3847,25 @@
     let queueWindowRadius = 40;
     let liveVizTimer = null;
     let mediaCatalogTimer = null;
+    let playingKarWebAudio = false;
+    let karAudioCtx = null;
+    let karMasterGain = null;
+    let karVocalCancelGain = null;
+    let karWebReady = false;
     let karCutActive = false;
-    let karCutMode = ""; // "" | "instrumental" | "dsp_cut"
+    let karCutMode = ""; // "" | "web_midside" | "instrumental"
     let karCutBusy = false;
     let karCutSeq = 0;
     let karCutForVid = "";
     let karCutPickedId = "";
     let karCutCandidates = [];
-    let karCutPrevVocalTrim = null;
     const karCutCache = new Map();
     let customEqPresets = loadJSON("synctube_custom_eq_presets", []);
     let activeCustomPresetId = "";
     let audioFx = { hdSound: true, pureBypass: false, adaptiveUltraHd: true, soundLevel: "bal_bass", loudnessBoost: false, bassTrim: 0, vocalTrim: 0, trebleTrim: 0, stereoBalance: 0, perDeviceAutoProfile: true, songProfile: "bal_bass", songProfileLabel: "Treble+ Bal Bass", volumeLeveling: true, engine: "64-bit Bass+ & Treble (Direct)", outputDevice: "Speaker", outputDeviceName: "Phone Speaker", outputDeviceKey: "speaker" };
-    const pureBypassSet = new Set(loadJSON("synctube_pure_songs", []));
+    let fixedSoundLevel = localStorage.getItem("synctube_fixed_sound_level") || "";
+    let fixedPureBypass = localStorage.getItem("synctube_fixed_pure") === "true";
+    try { localStorage.removeItem("synctube_pure_songs"); } catch {}
     let karOpen = false, lyrVid = "", lrcLines = [], activeLrc = -1;
     let fetchingRadio = false, lastRadioSeed = "";
     let myReact = { e: "", id: "", at: 0 }, myChat = { m: "", id: "", at: 0 };
@@ -3875,8 +3877,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "23.1", OTA_UI_BUILD = 75;
-    let localVer = { versionCode: 75, versionName: "23.1" };
+    const OTA_UI_VER = "23.2", OTA_UI_BUILD = 76;
+    let localVer = { versionCode: 76, versionName: "23.2" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -4220,7 +4222,13 @@
       const vol = Math.max(0, Math.min(100, Math.round(100 * fadeMul * crossfadeMul * sleepFadeMul * (isDucked ? 0.25 : 1))));
       if (vol !== lastVol) {
         lastVol = vol;
-        if (playingWebRadio) {
+        if (playingKarWebAudio) {
+          try {
+            const gVal = Math.max(0, Math.min(1, vol / 100));
+            if (karMasterGain && karAudioCtx) karMasterGain.gain.setTargetAtTime(gVal, karAudioCtx.currentTime, 0.03);
+            else $("karWebAudio").volume = gVal;
+          } catch {}
+        } else if (playingWebRadio) {
           try { $("fmWebAudio").volume = Math.max(0, Math.min(1, vol / 100)); } catch {}
         } else if (playingLocalMode) {
           try { window.AndroidBridge?.localSetVolume?.(vol); } catch {}
@@ -4244,26 +4252,49 @@
         if (s >= steps) { cancelFade(); fadeMul = to; applyVolume(); onDone?.(); }
       }, 45);
     }
-    function savePureBypassList() {
-      try {
-        const arr = Array.from(pureBypassSet).slice(-300);
-        localStorage.setItem("synctube_pure_songs", JSON.stringify(arr));
-      } catch {}
+    function isSongPureBypass() {
+      return Boolean(fixedPureBypass);
     }
 
-    function isSongPureBypass(vid) {
-      return Boolean(vid && pureBypassSet.has(vid));
+    function applyFixedSoundLevel(lvl, silent = false) {
+      const norm = ["low_bass", "bal_bass", "high_bass", "hyper_bass"].includes(lvl) ? lvl : "bal_bass";
+      fixedSoundLevel = norm;
+      fixedPureBypass = false;
+      localStorage.setItem("synctube_fixed_sound_level", norm);
+      localStorage.setItem("synctube_fixed_pure", "false");
+      if (window.AndroidBridge?.setSoundLevel) {
+        try { refreshFx(window.AndroidBridge.setSoundLevel(norm)); } catch {}
+      } else {
+        audioFx.soundLevel = norm;
+        audioFx.pureBypass = false;
+        refreshFx();
+      }
+      const tr = queue[currentIndex];
+      if (tr && window.AndroidBridge?.setTrackAudioContext) {
+        try { refreshFx(window.AndroidBridge.setTrackAudioContext(tr.videoId || "global", tr.title || "", tr.channel || "", false)); } catch {}
+      }
+      if (!silent) {
+        const names = {
+          low_bass: "1. High Treble + Low Bass (Fixed)",
+          bal_bass: "2. High Treble + Balanced Bass (Fixed)",
+          high_bass: "3. High Treble + High Bass (Fixed)",
+          hyper_bass: "4. Hyper Bass + Hyper Treble (Fixed)"
+        };
+        toast(names[norm] || "Sound Level Fixed");
+      }
     }
 
     function applyTrackAudioContext(tr) {
-      if (!tr?.videoId) return;
-      const pure = isSongPureBypass(tr.videoId);
+      const pure = Boolean(fixedPureBypass);
+      if (fixedSoundLevel && audioFx.soundLevel !== fixedSoundLevel && window.AndroidBridge?.setSoundLevel) {
+        try { audioFx = JSON.parse(window.AndroidBridge.setSoundLevel(fixedSoundLevel) || "{}"); } catch {}
+      }
       if (window.AndroidBridge?.setTrackAudioContext) {
         try {
           const raw = window.AndroidBridge.setTrackAudioContext(
-            tr.videoId,
-            tr.title || "",
-            tr.channel || "",
+            tr?.videoId || "global",
+            tr?.title || "",
+            tr?.channel || "",
             pure
           );
           if (raw) audioFx = JSON.parse(raw);
@@ -4271,67 +4302,36 @@
       } else {
         audioFx.pureBypass = pure;
         audioFx.hdSound = !pure;
-        audioFx.songProfile = pure ? "pure" : "studio";
-        audioFx.songProfileLabel = pure ? "Pure" : "Bass+";
+        audioFx.songProfile = pure ? "pure" : (fixedSoundLevel || "bal_bass");
+        audioFx.songProfileLabel = pure ? "Pure" : shortLevelLabel(fixedSoundLevel || "bal_bass");
       }
       refreshFx();
     }
 
     function toggleCurrentSongPureBypass() {
-      const tr = queue[currentIndex];
-      if (!tr?.videoId) { toast("Play a song first"); return; }
       haptic("medium");
-      const nextPure = !isSongPureBypass(tr.videoId);
-      if (nextPure) pureBypassSet.add(tr.videoId);
-      else pureBypassSet.delete(tr.videoId);
-      savePureBypassList();
-      applyTrackAudioContext(tr);
-      const profLbl = audioFx.songProfileLabel || "Bass+";
-      toast(nextPure ? "Pure Raw Audio ON (Tap again for Bass+)" : `${profLbl} & Silky Treble ON`);
+      fixedPureBypass = !fixedPureBypass;
+      localStorage.setItem("synctube_fixed_pure", String(fixedPureBypass));
+      applyTrackAudioContext(queue[currentIndex] || null);
+      const profLbl = audioFx.songProfileLabel || shortLevelLabel(fixedSoundLevel || "bal_bass");
+      toast(fixedPureBypass ? "Pure Raw Audio ON (Fixed for all songs)" : `${profLbl} ON (Fixed for all songs)`);
     }
 
     function cycleSoundLevel() {
-      const tr = queue[currentIndex];
       haptic("medium");
-      const isPureNow = Boolean(audioFx.pureBypass || (tr?.videoId && isSongPureBypass(tr.videoId)));
-      const curLvl = audioFx.soundLevel || "bal_bass";
+      const isPureNow = Boolean(fixedPureBypass || audioFx.pureBypass);
+      const curLvl = fixedSoundLevel || audioFx.soundLevel || "bal_bass";
 
       if (isPureNow) {
-        // Pure -> 1. Low Bass
-        if (tr?.videoId) { pureBypassSet.delete(tr.videoId); savePureBypassList(); }
-        if (window.AndroidBridge?.setSoundLevel) audioFx = JSON.parse(window.AndroidBridge.setSoundLevel("low_bass") || "{}");
-        else audioFx.soundLevel = "low_bass";
-        if (tr) applyTrackAudioContext(tr); else refreshFx();
-        toast("1. High Treble + Low Bass");
-        return;
-      }
-
-      if (curLvl === "low_bass") {
-        // 1. Low Bass -> 2. Balanced Bass
-        if (window.AndroidBridge?.setSoundLevel) refreshFx(window.AndroidBridge.setSoundLevel("bal_bass"));
-        else { audioFx.soundLevel = "bal_bass"; audioFx.songProfileLabel = "Treble+ Bal Bass"; refreshFx(); }
-        toast("2. High Treble + Balanced Bass");
+        applyFixedSoundLevel("low_bass");
+      } else if (curLvl === "low_bass") {
+        applyFixedSoundLevel("bal_bass");
       } else if (curLvl === "bal_bass") {
-        // 2. Balanced Bass -> 3. High Bass
-        if (window.AndroidBridge?.setSoundLevel) refreshFx(window.AndroidBridge.setSoundLevel("high_bass"));
-        else { audioFx.soundLevel = "high_bass"; audioFx.songProfileLabel = "Treble+ High Bass"; refreshFx(); }
-        toast("3. High Treble + High Bass");
+        applyFixedSoundLevel("high_bass");
       } else if (curLvl === "high_bass") {
-        // 3. High Bass -> 4. Hyper Bass + Hyper Treble (For Woofers)
-        if (window.AndroidBridge?.setSoundLevel) refreshFx(window.AndroidBridge.setSoundLevel("hyper_bass"));
-        else { audioFx.soundLevel = "hyper_bass"; audioFx.songProfileLabel = "Hyper Bass+Treble"; refreshFx(); }
-        toast("4. Hyper Bass + Hyper Treble (Woofers)");
-      } else if (tr?.videoId) {
-        // 4. Hyper Bass+Treble -> 5. Pure Raw (for this song)
-        pureBypassSet.add(tr.videoId);
-        savePureBypassList();
-        applyTrackAudioContext(tr);
-        toast("Pure Raw Audio ON");
+        applyFixedSoundLevel("hyper_bass");
       } else {
-        // No song playing -> wrap back to 1. Low Bass
-        if (window.AndroidBridge?.setSoundLevel) refreshFx(window.AndroidBridge.setSoundLevel("low_bass"));
-        else { audioFx.soundLevel = "low_bass"; audioFx.songProfileLabel = "Treble+ Low Bass"; refreshFx(); }
-        toast("1. High Treble + Low Bass");
+        toggleCurrentSongPureBypass();
       }
     }
 
@@ -4343,12 +4343,14 @@
       const curTr = queue[currentIndex];
       const pure = Boolean(audioFx.pureBypass || (curTr?.videoId && isSongPureBypass(curTr.videoId)));
       const profLbl = audioFx.songProfileLabel || "Bass+";
-      const srcTag = playingWebRadio
-        ? (activeStreamLabel || "LIVE · FM")
-        : (playingLocalMode
-          ? (playingNativeRemote ? (activeStreamLabel || "JioSaavn 320k") : (curTr?.isRadio ? (activeStreamLabel || "LIVE · FM") : (isHiResTrack(curTr) ? "Hi-Res Lossless" : "Offline")))
-          : "YTM Web");
-      const karPrefix = karCutActive ? (karCutMode === "instrumental" ? "🎤 0% Vocal · " : "🎤 Vocal Cut · ") : "";
+      const srcTag = playingKarWebAudio
+        ? "Live Mid-Side"
+        : (playingWebRadio
+          ? (activeStreamLabel || "LIVE · FM")
+          : (playingLocalMode
+            ? (playingNativeRemote ? (activeStreamLabel || "JioSaavn 320k") : (curTr?.isRadio ? (activeStreamLabel || "LIVE · FM") : (isHiResTrack(curTr) ? "Hi-Res Lossless" : "Offline")))
+            : "YTM Web"));
+      const karPrefix = karCutActive ? (karCutMode === "web_midside" ? "🎤 100% Vocal Cut · " : "🎤 Studio Karaoke · ") : "";
       const tagTxt = karPrefix + (pure ? `Pure · ${srcTag}` : `${profLbl} · ${srcTag}`);
       $("artTag").textContent = tagTxt;
       if ($("fmSigPill")) $("fmSigPill").textContent = tagTxt;
@@ -5358,6 +5360,19 @@
     function togglePlayPause() {
       if (currentIndex < 0) return;
       const curTr = queue[currentIndex];
+      if (playingKarWebAudio) {
+        haptic("medium");
+        const ka = $("karWebAudio");
+        if (isPlayingNow) {
+          try { ka.pause(); } catch {}
+          setPlayIcons(false);
+        } else {
+          try { if (karAudioCtx?.state === "suspended") karAudioCtx.resume(); } catch {}
+          try { ka.play().catch(() => {}); } catch {}
+          setPlayIcons(true);
+        }
+        return;
+      }
       if (playingWebRadio) {
         haptic("medium");
         const aud = $("fmWebAudio");
@@ -5524,6 +5539,12 @@
     }
 
     function getActivePosDur() {
+      if (playingKarWebAudio) {
+        const ka = $("karWebAudio");
+        const p = (ka && isFinite(ka.currentTime)) ? ka.currentTime : 0;
+        const d = (ka && isFinite(ka.duration) && ka.duration > 0) ? ka.duration : 0;
+        return { pos: p, dur: d };
+      }
       if (playingLocalMode) return { pos: localPosSec || 0, dur: localDurSec || 0 };
       if (!playerReady || !player?.getCurrentTime) return { pos: 0, dur: 0 };
       return { pos: player.getCurrentTime() || 0, dur: player.getDuration() || 0 };
@@ -5920,7 +5941,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.1`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.2`;
     }
 
     function renderHome() {
@@ -6512,7 +6533,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "23.1", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "23.2", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -6563,6 +6584,7 @@
       playbackSpeed = Math.round(safe * 100) / 100;
       localStorage.setItem("synctube_playback_speed", String(playbackSpeed));
       try { window.AndroidBridge?.localSetSpeed?.(playbackSpeed); } catch {}
+      try { if (playingKarWebAudio) $("karWebAudio").playbackRate = playbackSpeed; } catch {}
       try { if (playerReady && player?.setPlaybackRate) player.setPlaybackRate(playbackSpeed); } catch {}
       syncNativeMedia();
       if (!silent) {
@@ -6589,8 +6611,8 @@
       haptic("light");
       refreshFx();
       const curTr = queue[currentIndex];
-      const curPure = Boolean(curTr?.videoId && isSongPureBypass(curTr.videoId));
-      const curLvl = audioFx.soundLevel || "bal_bass";
+      const curPure = Boolean(fixedPureBypass || audioFx.pureBypass);
+      const curLvl = fixedSoundLevel || audioFx.soundLevel || "bal_bass";
       const curLoud = Boolean(audioFx.loudnessBoost);
       openModal("Audio Mix · Pro Sound", (box) => {
         box.innerHTML = `
@@ -6655,10 +6677,10 @@
 
           <div class="toggle-row" style="border-top:1px solid var(--border);padding-top:11px;">
             <div>
-              <div style="font-size:0.88rem;font-weight:750;">Pure Bypass for This Song</div>
-              <div class="sec-sub" style="margin-top:2px;">${curTr ? `OFF = 4-Level EQ · ON = Raw audio for "${esc(curTr.title.slice(0, 28))}"` : "Play a song to switch to raw Pure audio (or tap the Play Card badge)"}</div>
+              <div style="font-size:0.88rem;font-weight:750;">Pure Raw Audio (Fixed Global)</div>
+              <div class="sec-sub" style="margin-top:2px;">OFF = Fixed 4-Level EQ · ON = Raw uncolored audio for all songs until turned off</div>
             </div>
-            <label class="switch"><input type="checkbox" id="pureSongSw" ${curPure ? "checked" : ""} ${curTr ? "" : "disabled"} /><span class="slider"></span></label>
+            <label class="switch"><input type="checkbox" id="pureSongSw" ${curPure ? "checked" : ""} /><span class="slider"></span></label>
           </div>
 
           <div class="toggle-row" style="border-top:1px solid var(--border);padding-top:11px;">
@@ -6685,14 +6707,6 @@
           <div style="border-top:1px solid var(--border);padding-top:11px;">
             <div style="font-size:0.86rem;font-weight:750;margin-bottom:8px;">Playback Speed &amp; Slowed Mode</div>
             <div class="p-grid" id="spdGrid"></div>
-          </div>
-
-          <div class="toggle-row" style="border-top:1px solid var(--border);padding-top:11px;">
-            <div>
-              <div style="font-size:0.88rem;font-weight:750;">Per-Device Auto Sound Profile</div>
-              <div class="sec-sub" style="margin-top:2px;">Auto-remembers Bass, Treble, Loudness &amp; Balance separately for <b>${esc(audioFx.outputDeviceName || audioFx.outputDevice || "Phone Speaker")}</b>, earphones &amp; Bluetooth</div>
-            </div>
-            <label class="switch"><input type="checkbox" id="perDevSw" ${audioFx.perDeviceAutoProfile !== false ? "checked" : ""} /><span class="slider"></span></label>
           </div>
 
           <div style="border-top:1px solid var(--border);padding-top:11px;display:flex;flex-direction:column;gap:8px;">
@@ -6775,15 +6789,11 @@
           b.textContent = opt.label;
           b.addEventListener("click", () => {
             haptic("medium");
-            if (window.AndroidBridge?.setSoundLevel) {
-              refreshFx(window.AndroidBridge.setSoundLevel(opt.id));
-            } else {
-              audioFx.soundLevel = opt.id;
-              refreshFx();
-            }
+            applyFixedSoundLevel(opt.id, true);
+            box.querySelector("#pureSongSw").checked = false;
             lvlGrid.querySelectorAll(".p-chip").forEach((c) => c.classList.toggle("active", c === b));
             syncModalHeader();
-            toast(`Sound Level: ${opt.short}`);
+            toast(`Fixed Sound Level: ${opt.short}`);
           });
           lvlGrid.appendChild(b);
         });
@@ -6815,7 +6825,6 @@
         });
 
         box.querySelector("#pureSongSw").addEventListener("change", () => {
-          if (!curTr?.videoId) return;
           toggleCurrentSongPureBypass();
           syncModalHeader();
         });
@@ -6862,14 +6871,6 @@
             spdGrid.querySelectorAll(".p-chip").forEach((c) => c.classList.toggle("active", c === b));
           });
           spdGrid.appendChild(b);
-        });
-
-        box.querySelector("#perDevSw").addEventListener("change", (ev) => {
-          haptic("medium");
-          const on = ev.target.checked;
-          if (window.AndroidBridge?.setPerDeviceAutoProfile) refreshFx(window.AndroidBridge.setPerDeviceAutoProfile(on));
-          else audioFx.perDeviceAutoProfile = on;
-          toast(on ? `Auto Profile saved for ${audioFx.outputDeviceName || "this device"}` : "Per-Device Auto Profile OFF");
         });
 
         const presetGrid = box.querySelector("#customPresetGrid");
@@ -8149,7 +8150,9 @@
         const remSleepMs = sleepEnd - Date.now();
         if (remSleepMs <= 0) {
           sleepEnd = 0; sleepFadeMul = 1.0; updateSleepUI();
-          if (playingWebRadio && isPlayingNow) {
+          if (playingKarWebAudio && isPlayingNow) {
+            try { $("karWebAudio").pause(); } catch {} setPlayIcons(false);
+          } else if (playingWebRadio && isPlayingNow) {
             try { $("fmWebAudio").pause(); } catch {} setPlayIcons(false);
           } else if (playingLocalMode && isPlayingNow) {
             window.AndroidBridge?.localPause?.(); setPlayIcons(false);
@@ -8169,12 +8172,16 @@
         sleepFadeMul = 1.0;
       }
 
-      if (!playingLocalMode && !playingWebRadio && (!playerReady || !player?.getCurrentTime)) return;
+      if (!playingLocalMode && !playingWebRadio && !playingKarWebAudio && (!playerReady || !player?.getCurrentTime)) return;
       tickN++;
       if (!isPlayingNow && !isSeeking) return;
 
       let dur = 0, cur = 0;
-      if (playingWebRadio) {
+      if (playingKarWebAudio) {
+        const ka = $("karWebAudio");
+        cur = (ka && isFinite(ka.currentTime)) ? ka.currentTime : 0;
+        dur = (ka && isFinite(ka.duration) && ka.duration > 0) ? ka.duration : 0;
+      } else if (playingWebRadio) {
         cur = 0; dur = 0;
       } else if (playingLocalMode) {
         const needBgPoll = !document.hidden || crossfadeSec > 0 || (abStart !== null && abEnd !== null) || (Date.now() - lastPosSyncAt > 7500);
@@ -8424,24 +8431,29 @@
       if (act === "toggle_like") { if (queue[currentIndex]) toggleLike(queue[currentIndex]); return; }
       if (act === "toggle") togglePlayPause();
       else if (act === "play") {
+        if (playingKarWebAudio) { try { if (karAudioCtx?.state === "suspended") karAudioCtx.resume(); $("karWebAudio").play().catch(() => {}); } catch {} setPlayIcons(true); return; }
         if (playingWebRadio) { try { $("fmWebAudio").play().catch(() => {}); } catch {} setPlayIcons(true); return; }
         if (playingLocalMode) { window.AndroidBridge?.localResume?.(); setPlayIcons(true); return; }
         if (!playerReady || isLockedForMe()) return; holdGuard(850); player.playVideo(); setPlayIcons(true); pushRoomState(true, player.getCurrentTime() || 0);
       } else if (act === "pause") {
+        if (playingKarWebAudio) { try { $("karWebAudio").pause(); } catch {} setPlayIcons(false); return; }
         if (playingWebRadio) { try { $("fmWebAudio").pause(); } catch {} setPlayIcons(false); return; }
         if (playingLocalMode) { window.AndroidBridge?.localPause?.(); setPlayIcons(false); return; }
         if (!playerReady || isLockedForMe()) return; holdGuard(850); player.pauseVideo(); setPlayIcons(false); pushRoomState(false, player.getCurrentTime() || 0);
       } else if (act === "next") playNext();
       else if (act === "prev") playPrev();
       else if (act === "noisy_pause") {
+        if (playingKarWebAudio) { try { $("karWebAudio").pause(); } catch {} setPlayIcons(false); toast("Earphones disconnected — Paused"); return; }
         if (playingWebRadio) { try { $("fmWebAudio").pause(); } catch {} setPlayIcons(false); toast("Earphones disconnected — Paused"); return; }
         if (playingLocalMode) { window.AndroidBridge?.localPause?.(); setPlayIcons(false); toast("Earphones disconnected — Paused"); return; }
         if (!playerReady) return; holdGuard(850); player.pauseVideo(); setPlayIcons(false); toast("Earphones disconnected — Paused");
       } else if (act === "focus_pause") {
+        if (playingKarWebAudio) { try { $("karWebAudio").pause(); } catch {} setPlayIcons(false); return; }
         if (playingWebRadio) { try { $("fmWebAudio").pause(); } catch {} setPlayIcons(false); return; }
         if (playingLocalMode) { window.AndroidBridge?.localPause?.(); setPlayIcons(false); return; }
         if (!playerReady) return; holdGuard(850); player.pauseVideo(); setPlayIcons(false);
       } else if (act === "focus_resume") {
+        if (playingKarWebAudio) { try { if (karAudioCtx?.state === "suspended") karAudioCtx.resume(); $("karWebAudio").play().catch(() => {}); } catch {} setPlayIcons(true); return; }
         if (playingWebRadio) { try { $("fmWebAudio").play().catch(() => {}); } catch {} setPlayIcons(true); return; }
         if (playingLocalMode) { window.AndroidBridge?.localResume?.(); setPlayIcons(true); return; }
         if (!playerReady) return; holdGuard(850); player.playVideo(); setPlayIcons(true);
@@ -8559,6 +8571,11 @@
         toast("Live FM stream — seeking disabled");
         return;
       }
+      if (playingKarWebAudio) {
+        try { $("karWebAudio").currentTime = Math.max(0, sec); } catch {}
+        syncLockscreenPosition(true);
+        return;
+      }
       if (playingLocalMode) {
         localPosSec = sec;
         window.AndroidBridge?.localSeek?.(sec);
@@ -8579,7 +8596,6 @@
 
 
 
-    $("lyrBtn").addEventListener("click", openKaraoke);
     $("closeKarBtn").addEventListener("click", () => { haptic("light"); closeKaraoke(); });
 
     (() => {
@@ -8838,10 +8854,12 @@
         const newKey = audioFx.outputDeviceKey || "speaker";
         if (playbackSpeed !== 1.0) applyPlaybackSpeed(playbackSpeed, true);
       $("btProfileBadge").textContent = audioFx.outputDeviceName || audioFx.outputDevice || "Phone Speaker";
+        if (fixedSoundLevel && audioFx.soundLevel !== fixedSoundLevel && window.AndroidBridge?.setSoundLevel) {
+          try { refreshFx(window.AndroidBridge.setSoundLevel(fixedSoundLevel)); } catch {}
+        }
         if (prevKey && prevKey !== newKey) {
           const devName = audioFx.outputDeviceName || audioFx.outputDevice || "Output";
-          const profTag = audioFx.autoSwitchedDevice ? ` · Auto ${shortLevelLabel(audioFx.soundLevel || "bal_bass")}` : "";
-          toast(`${devName}${profTag}`);
+          toast(`${devName} · ${shortLevelLabel(fixedSoundLevel || audioFx.soundLevel || "bal_bass")}`);
           handleSmartBluetoothTrigger(devName, audioFx.outputDevice || "");
         }
       } catch {}
@@ -9846,7 +9864,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v23.1 Karaoke Pro");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v23.2 Karaoke Studio");
         });
       });
     }
@@ -10411,8 +10429,13 @@
       } catch {}
       refreshOtaUI();
       applyAutoTheme(true);
-      if (queue[currentIndex]) applyTrackAudioContext(queue[currentIndex]);
-      else refreshFx();
+      try { if (window.AndroidBridge?.setPerDeviceAutoProfile) window.AndroidBridge.setPerDeviceAutoProfile(false); } catch {}
+      if (!fixedSoundLevel) {
+        refreshFx();
+        fixedSoundLevel = audioFx.soundLevel || "bal_bass";
+        localStorage.setItem("synctube_fixed_sound_level", fixedSoundLevel);
+      }
+      applyTrackAudioContext(queue[currentIndex] || null);
       $("btProfileBadge").textContent = audioFx.outputDeviceName || audioFx.outputDevice || "Phone Speaker";
       refreshCacheStatsUI();
     }, 110);
@@ -12308,11 +12331,6 @@
       if (!smartBtTriggerOn || outType !== "Bluetooth") return;
       const nm = String(devName || "").toLowerCase();
       const isCar = /\b(car|auto|ford|maruti|suzuki|hyundai|tata|kia|honda|toyota|mahindra|mg|skoda|vw|volkswagen|pioneer|kenwood|alpine|jvc|bt[- ]?car|handsfree|sync)\b/i.test(nm);
-      const isWoofer = /\b(woofer|subwoofer|jbl|bose|marshall|harman|soundbar|partybox|boombox|boat\s*stone|sony\s*srs|home\s*theater|speaker|tower)\b/i.test(nm);
-      if (isWoofer && !audioFx.autoSwitchedDevice && audioFx.soundLevel !== "hyper_bass") {
-        if (window.AndroidBridge?.setSoundLevel) refreshFx(window.AndroidBridge.setSoundLevel("hyper_bass"));
-        toast(`${devName} → Hyper Bass + Treble (Woofer)`);
-      }
       if (isCar && !driveOpen) {
         openDriveMode();
         toast(`Car Bluetooth (${devName}) · Drive Mode ON`);
@@ -12395,9 +12413,226 @@
 
   
     // =====================================================
-    // v23.1 OTA KARAOKE (100% VOCAL CUT) ENGINE
-    // 1-Tap Instant 100% Vocal-Free Studio Instrumental Match + Picker + Vocal-Cut DSP Fallback
+    // v23.2 OTA KARAOKE STUDIO (REAL 100% VOCAL CUT ENGINE)
+    // Engine 1: Real-Time Web Audio API Mid-Side (L - R) 100% Center Vocal Eliminator + Sub-155Hz Bass Keeper
+    // Engine 2: Multi-Source 100% Vocal-Free Studio Karaoke Backing Track Finder (YT + JioSaavn + Piped)
     // =====================================================
+    function stopKarWebAudio() {
+      playingKarWebAudio = false;
+      const ka = $("karWebAudio");
+      if (!ka) return;
+      try {
+        ka.onended = null;
+        ka.onerror = null;
+        ka.oncanplay = null;
+        ka.pause();
+        ka.removeAttribute("src");
+        ka.load();
+      } catch {}
+    }
+
+    function ensureKarWebAudioGraph() {
+      const ka = $("karWebAudio");
+      if (!ka) return false;
+      if (karWebReady && karAudioCtx) {
+        try { if (karAudioCtx.state === "suspended") karAudioCtx.resume(); } catch {}
+        return true;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try {
+        const ctx = new AC();
+        const src = ctx.createMediaElementSource(ka);
+        const splitter = ctx.createChannelSplitter(2);
+        const merger = ctx.createChannelMerger(2);
+
+        // 1. Sub-Bass Keeper (<155 Hz, 24dB/oct): retains 100% deep kick & woofer bass in full mono!
+        const bassSum = ctx.createGain();
+        bassSum.gain.value = 0.62;
+        const bassLp1 = ctx.createBiquadFilter();
+        bassLp1.type = "lowpass"; bassLp1.frequency.value = 155; bassLp1.Q.value = 0.707;
+        const bassLp2 = ctx.createBiquadFilter();
+        bassLp2.type = "lowpass"; bassLp2.frequency.value = 155; bassLp2.Q.value = 0.707;
+        const bassBoost = ctx.createGain();
+        bassBoost.gain.value = 1.25;
+
+        src.connect(splitter);
+        splitter.connect(bassSum, 0);
+        splitter.connect(bassSum, 1);
+        bassSum.connect(bassLp1);
+        bassLp1.connect(bassLp2);
+        bassLp2.connect(bassBoost);
+
+        // 2. 100% Center Vocal Eliminator (>155 Hz, L - R Phase Cancellation!)
+        const lHp1 = ctx.createBiquadFilter();
+        lHp1.type = "highpass"; lHp1.frequency.value = 155; lHp1.Q.value = 0.707;
+        const lHp2 = ctx.createBiquadFilter();
+        lHp2.type = "highpass"; lHp2.frequency.value = 155; lHp2.Q.value = 0.707;
+        const lGain = ctx.createGain(); lGain.gain.value = 1.0;
+
+        const rHp1 = ctx.createBiquadFilter();
+        rHp1.type = "highpass"; rHp1.frequency.value = 155; rHp1.Q.value = 0.707;
+        const rHp2 = ctx.createBiquadFilter();
+        rHp2.type = "highpass"; rHp2.frequency.value = 155; rHp2.Q.value = 0.707;
+        const rInv = ctx.createGain(); rInv.gain.value = -1.0; // -1.0 = 100% center vocal phase cancel!
+
+        const diffBus = ctx.createGain();
+        diffBus.gain.value = 1.38; // Makeup gain for stereo side instruments
+        const vNotch = ctx.createBiquadFilter();
+        vNotch.type = "peaking"; vNotch.frequency.value = 1450; vNotch.Q.value = 1.0; vNotch.gain.value = -3.2;
+        const airShelf = ctx.createBiquadFilter();
+        airShelf.type = "highshelf"; airShelf.frequency.value = 7200; airShelf.gain.value = 2.8;
+
+        splitter.connect(lHp1, 0); lHp1.connect(lHp2); lHp2.connect(lGain); lGain.connect(diffBus);
+        splitter.connect(rHp1, 1); rHp1.connect(rHp2); rHp2.connect(rInv); rInv.connect(diffBus);
+        diffBus.connect(vNotch);
+        vNotch.connect(airShelf);
+
+        // 3. Stereo Haas Recovery + Anti-Clipping Limiter
+        const rDelay = ctx.createDelay(0.05);
+        rDelay.delayTime.value = 0.0065;
+        const rFlip = ctx.createGain();
+        rFlip.gain.value = -0.92;
+
+        bassBoost.connect(merger, 0, 0);
+        bassBoost.connect(merger, 0, 1);
+        airShelf.connect(merger, 0, 0);
+        airShelf.connect(rDelay);
+        rDelay.connect(rFlip);
+        rFlip.connect(merger, 0, 1);
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -6;
+        comp.knee.value = 10;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.12;
+
+        const master = ctx.createGain();
+        master.gain.value = 1.0;
+
+        merger.connect(comp);
+        comp.connect(master);
+        master.connect(ctx.destination);
+
+        karAudioCtx = ctx;
+        karMasterGain = master;
+        karVocalCancelGain = rInv;
+        karWebReady = true;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function pickBestSaavnUrl(songObj) {
+      const urls = songObj?.downloadUrl || songObj?.download_url || [];
+      if (!Array.isArray(urls) || !urls.length) return "";
+      const sorted = [...urls].sort((a, b) => (parseInt(b.quality, 10) || 0) - (parseInt(a.quality, 10) || 0));
+      for (const u of sorted) {
+        const link = String(u?.url || u?.link || "").replace(/^http:\/\//i, "https://").trim();
+        if (/^https:\/\//i.test(link)) return link;
+      }
+      return "";
+    }
+
+    async function resolveCorsStereoStreamForTrack(tr) {
+      if (!tr) return "";
+      const cleanId = String(tr.videoId || "").startsWith("js_") ? String(tr.videoId).slice(3) : "";
+      const endpoints = [];
+      if (cleanId) {
+        endpoints.push(`https://saavn.sumit.co/api/songs/${encodeURIComponent(cleanId)}`);
+        endpoints.push(`https://saavn.dev/api/songs/${encodeURIComponent(cleanId)}`);
+      }
+      const cleaned = cleanLyricsQuery(tr.title || "", tr.channel || "");
+      const q = `${cleaned.bareTitle || cleaned.title} ${cleaned.artist || ""}`.trim();
+      if (q) {
+        endpoints.push(`https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(q)}&limit=5`);
+        endpoints.push(`https://saavn.dev/api/search/songs?query=${encodeURIComponent(q)}&limit=5`);
+      }
+
+      for (const ep of endpoints) {
+        const d = await fetchJsonTimeout(ep, 3200);
+        if (!d) continue;
+        const list = Array.isArray(d.data) ? d.data : (Array.isArray(d.data?.results) ? d.data.results : []);
+        if (!list.length) continue;
+        const url = pickBestSaavnUrl(list[0]);
+        if (!url) continue;
+        // Fast CORS pre-check (1KB range fetch) so we know immediately if Web Audio Mid-Side DSP can process it!
+        try {
+          const ctrl = new AbortController();
+          const tmr = setTimeout(() => ctrl.abort(), 2200);
+          const probe = await fetch(url, { method: "GET", mode: "cors", headers: { Range: "bytes=0-255" }, signal: ctrl.signal });
+          clearTimeout(tmr);
+          if (probe.ok || probe.status === 206) return url;
+        } catch {}
+      }
+      return "";
+    }
+
+    function startMidSideVocalCutPlayback(origTr, streamUrl, startSec = 0) {
+      return new Promise((resolve) => {
+        if (!ensureKarWebAudioGraph()) { resolve(false); return; }
+        const ka = $("karWebAudio");
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(guard);
+          resolve(ok);
+        };
+        const guard = setTimeout(() => done(false), 5500);
+
+        stopWebRadio();
+        cancelDualCrossfade();
+        cancelAllStandbyWarming();
+        if (playerReady && player) { try { player.pauseVideo?.(); } catch {} }
+        try { window.AndroidBridge?.localStop?.(); } catch {}
+        try { window.AndroidBridge?.useWebAudioSession?.(); } catch {}
+        playingLocalMode = false;
+        playingNativeRemote = false;
+        playingWebRadio = false;
+
+        ka.crossOrigin = "anonymous";
+        ka.onerror = () => done(false);
+        ka.oncanplay = () => {
+          ka.oncanplay = null;
+          try { if (karAudioCtx?.state === "suspended") karAudioCtx.resume(); } catch {}
+          if (startSec > 1.0 && isFinite(ka.duration) && startSec < ka.duration - 2) {
+            try { ka.currentTime = startSec; } catch {}
+          }
+          try { ka.playbackRate = playbackSpeed || 1.0; } catch {}
+          if (karVocalCancelGain && karAudioCtx) {
+            try { karVocalCancelGain.gain.setValueAtTime(-1.0, karAudioCtx.currentTime); } catch {}
+          }
+          ka.play().then(() => {
+            playingKarWebAudio = true;
+            karCutActive = true;
+            karCutBusy = false;
+            karCutMode = "web_midside";
+            karCutForVid = origTr.videoId;
+            karCutPickedId = "";
+            fadeMul = 1.0; crossfadeMul = 1.0; sleepFadeMul = 1.0; lastVol = -1;
+            applyVolume();
+            setPlayIcons(true);
+            updateKaraokeCutUI();
+            ka.onended = () => {
+              if (!playingKarWebAudio) return;
+              if (consumeSleepTrackStop()) return;
+              if (repeatMode === "one" && currentIndex >= 0) {
+                ka.currentTime = 0; ka.play().catch(() => {});
+              } else {
+                playNext();
+              }
+            };
+            done(true);
+          }).catch(() => done(false));
+        };
+        ka.src = streamUrl;
+        ka.load();
+      });
+    }
+
     function updateKaraokeCutUI() {
       const btn = $("karCutBtn"), lbl = $("karCutLbl"), sBtn = $("karSheetCutBtn");
       if (btn) {
@@ -12405,30 +12640,16 @@
         btn.classList.toggle("hi", karCutBusy && !karCutActive);
       }
       if (lbl) {
-        lbl.textContent = karCutBusy ? "Finding..." : (karCutActive ? (karCutMode === "instrumental" ? "0% Vocal" : "Cut ON") : "Karaoke");
+        lbl.textContent = karCutBusy ? "Cutting..." : (karCutActive ? "0% Vocal" : "Karaoke");
       }
       if (sBtn) {
         sBtn.classList.toggle("kar-on", karCutActive);
         sBtn.classList.toggle("hi", !karCutActive);
         sBtn.textContent = karCutBusy
-          ? "🎤 Finding..."
-          : (karCutActive ? (karCutMode === "instrumental" ? "🎤 0% Vocal ON" : "🎤 Vocal Cut ON") : "🎤 100% Cut");
+          ? "🎤 Cutting..."
+          : (karCutActive ? "🎤 0% Vocal ON" : "🎤 100% Cut");
       }
       updateQualityUI();
-    }
-
-    function restoreKaraokeVocalTrimIfNeeded() {
-      if (karCutPrevVocalTrim !== null) {
-        const restoreV = karCutPrevVocalTrim;
-        karCutPrevVocalTrim = null;
-        if (window.AndroidBridge?.setEqTrim) {
-          try {
-            refreshFx(window.AndroidBridge.setEqTrim(Number(audioFx.bassTrim || 0), restoreV, Number(audioFx.trebleTrim || 0)));
-          } catch {}
-        } else {
-          audioFx.vocalTrim = restoreV;
-        }
-      }
     }
 
     function resetKaraokeVocalCutState(silent = true) {
@@ -12439,7 +12660,7 @@
       karCutForVid = "";
       karCutPickedId = "";
       karCutCandidates = [];
-      restoreKaraokeVocalTrimIfNeeded();
+      if (playingKarWebAudio) stopKarWebAudio();
       if (!silent) updateKaraokeCutUI();
       else {
         $("karCutBtn")?.classList.remove("kar-on", "hi");
@@ -12459,8 +12680,8 @@
       const cLow = decodeHtmlEntities(cand.channel || "").toLowerCase();
       const hay = `${tLow} ${cLow}`;
 
-      const hasStrongKar = /\b(karaoke|without\s+vocals?|no\s+vocals?|minus\s*one|vocal\s*free|backing\s*track|clean\s*karaoke|original\s*karaoke|sing\s*along|starmaker|smule|track\s*only)\b/i.test(hay);
-      const hasInst = /\b(instrumental|karaoke\s*version|music\s*only|bgm|piano\s*karaoke|guitar\s*karaoke|acoustic\s*karaoke)\b/i.test(hay);
+      const hasStrongKar = /\b(karaoke|without\s+vocals?|no\s+vocals?|minus\s*one|vocal\s*free|backing\s*track|clean\s*karaoke|original\s*karaoke|sing\s*along|starmaker|smule|track\s*only|karaoke\s*track)\b/i.test(hay);
+      const hasInst = /\b(instrumental|music\s*only|bgm|piano\s*cover|guitar\s*karaoke|acoustic\s*karaoke|orchestral)\b/i.test(hay);
       if (!hasStrongKar && !hasInst) return -1;
       if (/\b(reaction|review|tutorial|lesson|shorts|status|whatsapp|ringtone|8d\s*audio)\b/i.test(tLow)) return -1;
 
@@ -12471,26 +12692,24 @@
       const reqFold = reqTokens.map(foldIndicLatin);
       const hits = reqFold.filter((w) => candSet.has(w)).length;
       const cov = hits / reqFold.length;
-      if (cov < 0.65) return -1;
+      if (cov < 0.50) return -1;
 
       let score = cov * 90;
-      if (hasStrongKar) score += 70;
+      if (hasStrongKar) score += 75;
       else if (hasInst) score += 45;
-      if (/\b(without\s+vocals?|no\s+vocals?|clean\s*karaoke|original\s*karaoke|minus\s*one)\b/i.test(hay)) score += 30;
-      if (/\b(cover|lyrical|full\s*video|official\s*video)\b/i.test(tLow) && !hasStrongKar) score -= 25;
+      if (/\b(without\s+vocals?|no\s+vocals?|clean\s*karaoke|original\s*karaoke|minus\s*one|saregama\s*karaoke|sing\s*king)\b/i.test(hay)) score += 35;
 
       const cDur = parseDurationStr(cand.duration);
       if (origDur > 20 && cDur > 20) {
         const diff = Math.abs(cDur - origDur);
-        if (diff <= 10) score += 35;
-        else if (diff <= 25) score += 18;
-        else if (diff > 90) score -= 30;
+        if (diff <= 12) score += 35;
+        else if (diff <= 28) score += 16;
+        else if (diff > 95) score -= 25;
       }
-      if (String(cand.videoId).startsWith("js_")) score += 8;
       return score;
     }
 
-    function searchKaraokeTracksAsync(query) {
+    function searchNativeKaraokeAsync(query, source = "yt") {
       return new Promise((resolve) => {
         if (!window.AndroidBridge?.searchMusicV16 && !window.AndroidBridge?.searchMusic) {
           resolve([]);
@@ -12503,7 +12722,7 @@
           done = true;
           cbSearch.delete(id);
           resolve([]);
-        }, 7000);
+        }, 5000);
         cbSearch.set(id, (res) => {
           if (done) return;
           done = true;
@@ -12512,7 +12731,7 @@
         });
         try {
           if (window.AndroidBridge.searchMusicV16) {
-            window.AndroidBridge.searchMusicV16(query, "music", "all", id);
+            window.AndroidBridge.searchMusicV16(query, "music", source, id);
           } else {
             window.AndroidBridge.searchMusic(query, "music", id);
           }
@@ -12524,9 +12743,76 @@
       });
     }
 
+    async function searchWebYouTubeKaraokeAsync(query) {
+      const out = [];
+      const seen = new Set();
+      const pushIt = (vid, title, ch, durStr) => {
+        if (!vid || vid.length !== 11 || seen.has(vid)) return;
+        seen.add(vid);
+        out.push({ videoId: vid, title: decodeHtmlEntities(title || "Karaoke"), channel: decodeHtmlEntities(ch || "Karaoke"), duration: durStr || "", exactYt: true });
+      };
+
+      const pipedMirrors = [
+        `https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(query)}&filter=videos`,
+        `https://pipedapi.adminforge.de/search?q=${encodeURIComponent(query)}&filter=videos`,
+        `https://api.piped.private.coffee/search?q=${encodeURIComponent(query)}&filter=videos`
+      ];
+      const invMirrors = [
+        `https://inv.nadeko.net/api/v1/search?q=${encodeURIComponent(query)}&type=video`,
+        `https://invidious.nerdvpn.de/api/v1/search?q=${encodeURIComponent(query)}&type=video`
+      ];
+
+      await Promise.allSettled([
+        ...pipedMirrors.map(async (u) => {
+          const d = await fetchJsonTimeout(u, 3200);
+          const arr = Array.isArray(d?.items) ? d.items : [];
+          for (const it of arr.slice(0, 8)) {
+            const m = String(it.url || "").match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+            if (m) pushIt(m[1], it.title, it.uploaderName, it.duration > 0 ? fmt(it.duration) : "");
+          }
+        }),
+        ...invMirrors.map(async (u) => {
+          const d = await fetchJsonTimeout(u, 3200);
+          const arr = Array.isArray(d) ? d : [];
+          for (const it of arr.slice(0, 8)) {
+            if (it.videoId) pushIt(it.videoId, it.title, it.author, it.lengthSeconds > 0 ? fmt(it.lengthSeconds) : "");
+          }
+        }),
+        (async () => {
+          const d = await fetchJsonTimeout(`https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(query)}&limit=8`, 3200);
+          const arr = Array.isArray(d?.data?.results) ? d.data.results : [];
+          for (const it of arr) {
+            if (it.id && !seen.has("js_" + it.id)) {
+              seen.add("js_" + it.id);
+              const art = Array.isArray(it.image) ? (it.image[it.image.length - 1]?.url || "") : "";
+              const artist = it.artists?.primary?.map((a) => a.name).join(", ") || "JioSaavn Karaoke";
+              out.push({ videoId: "js_" + it.id, title: decodeHtmlEntities(it.name || ""), channel: decodeHtmlEntities(artist), duration: it.duration > 0 ? fmt(it.duration) : "", artUrl: art });
+            }
+          }
+        })()
+      ]);
+      return out;
+    }
+
+    async function searchAllKaraokeTracks(query) {
+      const [ytNat, allWeb] = await Promise.all([
+        searchNativeKaraokeAsync(query, "yt"),
+        searchWebYouTubeKaraokeAsync(query)
+      ]);
+      const seen = new Set();
+      const merged = [];
+      for (const it of [...allWeb, ...ytNat]) {
+        if (!it?.videoId || seen.has(it.videoId)) continue;
+        seen.add(it.videoId);
+        merged.push(it);
+      }
+      return merged;
+    }
+
     function playSwappedAudioStream(audioTr, resumeSec = 0, isKaraokeStream = false) {
       const origTr = queue[currentIndex];
       if (!origTr || !audioTr?.videoId) return;
+      stopKarWebAudio();
       clearTimeout(directAudioTimeout);
       cancelDualCrossfade();
       cancelAllStandbyWarming();
@@ -12572,13 +12858,14 @@
           clearTimeout(directAudioTimeout);
           if (myDirectSeq !== directAudioSeq || queue[currentIndex]?.videoId !== origTr.videoId) return;
           if (res?.ok) {
-            activeStreamLabel = isKaraokeStream ? `Karaoke · ${res.label || "Studio"}` : (res.label || "JioSaavn 320k");
+            activeStreamLabel = isKaraokeStream ? "Studio Karaoke" : (res.label || "JioSaavn 320k");
             updateQualityUI();
           } else {
             fallbackToWeb(res?.fallbackYtId || "");
           }
         });
-        directAudioTimeout = setTimeout(() => fallbackToWeb(""), 10500);
+        // Fast 3.8s failover for karaoke streams so YT karaoke tracks NEVER hang silent!
+        directAudioTimeout = setTimeout(() => fallbackToWeb(""), isKaraokeStream ? 3800 : 9500);
         const forceYt = Boolean(audioTr.exactYt || (!String(audioTr.videoId).startsWith("js_") && isKaraokeStream));
         if (window.AndroidBridge.resolveAndPlayDirectAudioV161) {
           window.AndroidBridge.resolveAndPlayDirectAudioV161(audioTr.videoId, audioTr.title || "", audioTr.channel || "", resumeSec || 0, forceYt, reqId);
@@ -12595,7 +12882,7 @@
     }
 
     function activateKaraokeTrack(origTr, karTr, origPos, origDur) {
-      restoreKaraokeVocalTrimIfNeeded();
+      stopKarWebAudio();
       karCutActive = true;
       karCutBusy = false;
       karCutMode = "instrumental";
@@ -12605,25 +12892,7 @@
       const syncPos = (origPos > 2.5 && (!origDur || !kDur || Math.abs(kDur - origDur) <= 18)) ? origPos : 0;
       playSwappedAudioStream(karTr, syncPos, true);
       updateKaraokeCutUI();
-      toast(`🎤 100% Vocal Cut ON · ${karTr.title.slice(0, 26)}`);
-    }
-
-    function activateKaraokeDspFallback(origTr) {
-      karCutPrevVocalTrim = Number(audioFx.vocalTrim || 0);
-      if (window.AndroidBridge?.setEqTrim) {
-        try {
-          refreshFx(window.AndroidBridge.setEqTrim(Number(audioFx.bassTrim || 0), -6.0, Number(audioFx.trebleTrim || 0)));
-        } catch {}
-      } else {
-        audioFx.vocalTrim = -6.0;
-      }
-      karCutActive = true;
-      karCutBusy = false;
-      karCutMode = "dsp_cut";
-      karCutForVid = origTr.videoId;
-      karCutPickedId = "";
-      updateKaraokeCutUI();
-      toast("No karaoke track found — Max Vocal Cut (-6 dB) ON · Hold Karaoke to search");
+      toast(`🎤 0% Vocal Karaoke · ${karTr.title.slice(0, 26)}`);
     }
 
     async function toggleKaraokeVocalCut() {
@@ -12633,19 +12902,15 @@
       if (karCutBusy) return;
       haptic("medium");
 
-      // Toggle OFF -> Restore Original Vocals seamlessly at current timestamp
+      // Toggle OFF -> Restore Original Vocals at exact timestamp
       if (karCutActive && karCutForVid === tr.videoId) {
         const curPos = getActivePosDur().pos || 0;
-        const wasInst = (karCutMode === "instrumental");
         resetKaraokeVocalCutState(false);
-        if (wasInst) {
-          playSwappedAudioStream(tr, curPos, false);
-        }
+        playSwappedAudioStream(tr, curPos, false);
         toast("Original Vocals Restored");
         return;
       }
 
-      // Toggle ON -> Find 100% Vocal-Free Studio Karaoke / Instrumental track!
       const mySeq = ++karCutSeq;
       const pd = getActivePosDur();
       const origPos = pd.pos || 0;
@@ -12654,7 +12919,24 @@
       karCutForVid = tr.videoId;
       updateKaraokeCutUI();
 
-      // Check session cache first for 0ms instant toggle
+      // ENGINE 1: Try Real-Time 100% Mid-Side (L - R) Vocal Cancellation on the EXACT playing song first!
+      toast("Engaging 100% Vocal Cut...");
+      const corsStreamUrl = await resolveCorsStereoStreamForTrack(tr);
+      if (mySeq !== karCutSeq || queue[currentIndex]?.videoId !== tr.videoId) {
+        karCutBusy = false; updateKaraokeCutUI(); return;
+      }
+      if (corsStreamUrl) {
+        const liveOk = await startMidSideVocalCutPlayback(tr, corsStreamUrl, origPos);
+        if (mySeq !== karCutSeq || queue[currentIndex]?.videoId !== tr.videoId) {
+          stopKarWebAudio(); return;
+        }
+        if (liveOk) {
+          toast("🎤 100% Vocal Cut ON · Live Mid-Side (Bass Kept)");
+          return;
+        }
+      }
+
+      // ENGINE 2: Multi-Source 100% Vocal-Free Studio Karaoke Backing Track!
       if (karCutCache.has(tr.videoId)) {
         const cachedList = karCutCache.get(tr.videoId);
         karCutCandidates = cachedList;
@@ -12664,10 +12946,9 @@
         }
       }
 
-      toast("Finding 100% vocal-free karaoke track...");
       const cleaned = cleanLyricsQuery(tr.title || "", tr.channel || "");
-      const q1 = `${cleaned.bareTitle || cleaned.title} ${cleaned.artist || ""} karaoke instrumental without vocals`.trim();
-      let rawHits = await searchKaraokeTracksAsync(q1);
+      const baseT = cleaned.bareTitle || cleaned.title || tr.title || "";
+      const rawHits = await searchAllKaraokeTracks(`${baseT} karaoke`);
       if (mySeq !== karCutSeq || queue[currentIndex]?.videoId !== tr.videoId) {
         karCutBusy = false; updateKaraokeCutUI(); return;
       }
@@ -12684,24 +12965,25 @@
       };
       addHits(rawHits);
 
-      // Second quick fallback query without artist name (great for regional / Assamese / older Bollywood tracks!)
-      if (!scored.length && (cleaned.bareTitle || cleaned.title)) {
-        const q2 = `${cleaned.bareTitle || cleaned.title} karaoke track`.trim();
-        const hits2 = await searchKaraokeTracksAsync(q2);
+      if (!scored.length) {
+        const instHits = await searchAllKaraokeTracks(`${baseT} instrumental`);
         if (mySeq !== karCutSeq || queue[currentIndex]?.videoId !== tr.videoId) {
           karCutBusy = false; updateKaraokeCutUI(); return;
         }
-        addHits(hits2);
+        addHits(instHits);
       }
 
       scored.sort((a, b) => b.sc - a.sc);
-      const ranked = scored.slice(0, 8).map((x) => x.item);
+      const ranked = scored.slice(0, 10).map((x) => x.item);
       karCutCandidates = ranked;
       if (ranked.length) {
         karCutCache.set(tr.videoId, ranked);
         activateKaraokeTrack(tr, ranked[0], origPos, origDur);
       } else {
-        activateKaraokeDspFallback(tr);
+        karCutBusy = false;
+        updateKaraokeCutUI();
+        toast("No automatic match — pick a Karaoke track!");
+        openKaraokePickerModal();
       }
     }
 
@@ -12712,10 +12994,10 @@
       const cleaned = cleanLyricsQuery(tr.title || "", tr.channel || "");
       openModal("Karaoke (100% Vocal Cut)", (box) => {
         box.innerHTML = `
-          <div class="sec-sub">Pick any 100% vocal-free Karaoke / Instrumental backing track (Male / Female / Acoustic key) while singing with original synced lyrics.</div>
+          <div class="sec-sub">Use <b>Live 100% Vocal Cut</b> on the current song or pick any studio Karaoke / Instrumental track (Male / Female / Acoustic key).</div>
           <div style="display:flex;gap:7px;">
-            <button type="button" id="karPickToggleBtn" class="${karCutActive ? "btn-danger-soft" : "btn-primary"} btn-sm" style="flex:1;">${karCutActive ? "Restore Original Vocals" : "Auto-Match 100% Vocal Cut"}</button>
-            <button type="button" id="karOpenLyrBtn" class="btn-ghost btn-sm">Open Lyrics</button>
+            <button type="button" id="karPickToggleBtn" class="${karCutActive ? "btn-danger-soft" : "btn-primary"} btn-sm" style="flex:1;">${karCutActive ? "Restore Original Vocals" : "100% Vocal Cut ON"}</button>
+            <button type="button" id="karOpenLyrBtn" class="btn-ghost btn-sm">Full Lyrics</button>
           </div>
           <form id="karSearchForm" style="display:flex;gap:7px;">
             <input id="karSearchInp" class="field" type="text" value="${esc((cleaned.bareTitle || cleaned.title) + " karaoke")}" placeholder="Search karaoke track..." style="padding:8px 11px;font-size:0.82rem;" />
@@ -12757,8 +13039,8 @@
           const q = box.querySelector("#karSearchInp").value.trim();
           if (!q) return;
           listBox.innerHTML = '<div class="empty"><div class="spin"></div>Searching 100% vocal-free tracks...</div>';
-          const res = await searchKaraokeTracksAsync(q);
-          renderCands(res.filter((x) => x?.videoId && !x.isAlbum && !x.isArtist).slice(0, 10));
+          const res = await searchAllKaraokeTracks(q);
+          renderCands(res.filter((x) => x?.videoId && !x.isAlbum && !x.isArtist).slice(0, 12));
         });
       });
     }

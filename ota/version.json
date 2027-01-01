@@ -1,6 +1,6 @@
 {
-  "version": "23.1",
-  "build": 75,
-  "notes": "v23.1 Karaoke Pro (Instant OTA): 1) 1-Tap Karaoke (100% Vocal Cut) button placed cleanly in ONE SINGLE LINE on both the Play Card (6-pill row) and the Fullscreen Lyrics toolbar; 2) Automatically matches and swaps to the 100% vocal-free Studio Karaoke / Instrumental track while keeping original artwork & synced lyrics, with 1-tap toggle back to Original Vocals; 3) Long-press Karaoke to pick Male/Female/Acoustic karaoke tracks or search custom backing tracks; 4) Automatic -6 dB vocal-cut fallback for offline/rare tracks. No APK reinstall required!",
+  "version": "23.2",
+  "build": 76,
+  "notes": "v23.2 Karaoke Studio (Instant OTA): 1) Real-Time Web Audio API Mid-Side (L - R) 100% Center Vocal Eliminator with 155 Hz Sub-Bass Keeper + Multi-Source Studio Karaoke Finder (Piped/Invidious YouTube + JioSaavn + fast 3.8s failover); 2) Removed duplicate Lyrics button from Play Card for a clean 5-pill single line (Karaoke | EQ | Loud | Sleep | Save); 3) Removed per-song & per-device auto sound-level switching \u2014 your chosen Sound Level now stays strictly FIXED across all songs and devices until you manually change it!",
   "url": "index.html"
 }
