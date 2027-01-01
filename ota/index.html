@@ -2719,6 +2719,78 @@
     .player-sheet.fm-mode #fmAllBtn { display: flex; }
     .player-sheet.fm-mode .act-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .player-sheet.fm-mode #fmPresetsCard { display: flex; }
+
+    /* v23.0 Live SVG EQ Graph, Real-Time Beat Visualizer & Batch Download Pill */
+    .eq-graph-box {
+      position: relative;
+      border-radius: 16px;
+      padding: 10px 10px 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .eq-graph-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.67rem;
+      font-weight: 750;
+      color: var(--muted);
+    }
+    .eq-graph-svg {
+      width: 100%;
+      height: 82px;
+      display: block;
+      overflow: visible;
+    }
+    .eq-graph-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .viz.live-pcm span, .fm-viz-bar.live-pcm span {
+      animation: none !important;
+      opacity: 0.96;
+      transition: height 75ms linear;
+    }
+    .batch-dl-pill {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      top: calc(56px + var(--safe-top));
+      max-width: 520px;
+      margin: 0 auto;
+      z-index: 102;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 16px;
+      background: var(--modal-bg);
+      border: 1px solid rgba(48, 209, 88, 0.44);
+      box-shadow: var(--shadow);
+      font-size: 0.76rem;
+      font-weight: 750;
+    }
+    .batch-dl-pill.show { display: flex; }
+    .q-win-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+      background: var(--input-bg);
+      color: var(--text-2);
+      font-size: 0.75rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .q-win-btn:active { transform: scale(0.98); background: var(--accent-soft); }
   </style>
 </head>
 <body>
@@ -2731,6 +2803,7 @@
   </div>
 
   <div id="toast" class="toast"></div>
+  <div id="batchDlPill" class="batch-dl-pill"><span id="batchDlTxt">Downloading 0/0...</span><button type="button" id="batchDlStopBtn" class="btn-ghost btn-sm" style="padding:4px 10px;font-size:0.68rem;">Stop</button></div>
   <div id="undoBar" class="undo-bar" role="status"><span id="undoMsg" class="undo-msg">Removed from queue</span><button type="button" id="undoActionBtn" class="undo-btn">Undo</button></div>
   <div id="batchBar" class="batch-bar" role="region" aria-label="Batch selection">
     <div class="batch-row">
@@ -2836,7 +2909,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v22.5 Clean Hyper Pro</span>
+          <span class="sec-sub">v23.0 Ultimate Pro</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -2961,6 +3034,7 @@
       <div class="sec-head" style="margin-top:4px;">
         <h3>Liked Songs (<span id="likedCnt">0</span>)</h3>
         <div style="display:flex;gap:6px;">
+          <button id="dlLikedAllBtn" class="btn-ghost btn-sm" title="Download all liked songs 320k">↓ All</button>
           <button id="likeSelectBtn" class="btn-ghost btn-sm">Select</button>
           <button id="playLikedBtn" class="btn-ghost btn-sm">Play All</button>
         </div>
@@ -3012,7 +3086,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v22.5</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.0</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -3030,7 +3104,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v22.5</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.0</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -3108,6 +3182,13 @@
           </div>
           <label class="switch"><input type="checkbox" id="vinylModeSw" /><span class="slider"></span></label>
         </div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:0.84rem;font-weight:700;">Smart Bluetooth Car / Woofer Trigger</div>
+            <div class="sec-sub">Auto-open Drive Mode on Car BT &amp; auto-tune Woofer BT</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="smartBtSw" checked /><span class="slider"></span></label>
+        </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">
           <button id="studioEqBtn" class="btn-ghost">Audio Mix</button>
@@ -3140,7 +3221,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v22.5 (Build 73) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.0 (Build 74) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3640,7 +3721,7 @@
     let isApplyingCloudLib = false;
     function saveJSON(k, val) {
       try { localStorage.setItem(k, JSON.stringify(val)); } catch {}
-      if (!isApplyingCloudLib && (k === "synctube_playlists" || k === "synctube_liked")) pushCloudLibrary("personal");
+      if (!isApplyingCloudLib && (k === "synctube_playlists" || k === "synctube_liked")) { pushCloudLibrary("personal"); scheduleMediaBrowserCatalogSync(); }
     }
 
     let playlists = loadJSON("synctube_playlists", []);
@@ -3742,6 +3823,19 @@
 
     let sleepEnd = 0, sleepEndTrack = false, sleepSongsLeft = 0;
     let queueSnapshots = loadJSON("synctube_queue_snapshots", []);
+    let fmFastMirrorMap = loadJSON("synctube_fm_fast_urls", {});
+    let offlineLyricsPack = loadJSON("synctube_offline_lyrics", {});
+    let smartBtTriggerOn = localStorage.getItem("synctube_smart_bt") !== "false";
+    let nativeCrossfadeActive = false;
+    let nativeCrossfadeLockUntil = 0;
+    let batchDlQueue = [];
+    let batchDlTotal = 0;
+    let batchDlDone = 0;
+    let batchDlRunning = false;
+    let batchDlCancelled = false;
+    let queueWindowRadius = 40;
+    let liveVizTimer = null;
+    let mediaCatalogTimer = null;
     let customEqPresets = loadJSON("synctube_custom_eq_presets", []);
     let activeCustomPresetId = "";
     let audioFx = { hdSound: true, pureBypass: false, adaptiveUltraHd: true, soundLevel: "bal_bass", loudnessBoost: false, bassTrim: 0, vocalTrim: 0, trebleTrim: 0, stereoBalance: 0, perDeviceAutoProfile: true, songProfile: "bal_bass", songProfileLabel: "Treble+ Bal Bass", volumeLeveling: true, engine: "64-bit Bass+ & Treble (Direct)", outputDevice: "Speaker", outputDeviceName: "Phone Speaker", outputDeviceKey: "speaker" };
@@ -3757,8 +3851,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "22.5", OTA_UI_BUILD = 73;
-    let localVer = { versionCode: 73, versionName: "22.5" };
+    const OTA_UI_VER = "23.0", OTA_UI_BUILD = 74;
+    let localVer = { versionCode: 74, versionName: "23.0" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -5540,40 +5634,88 @@
       }
     }
 
+    function openTrackActionSheet(tr, opts = {}) {
+      if (!tr) return;
+      haptic("medium");
+      const dlMatch = (!tr.isLocal && !tr.isRadio) ? findDownloadedTrack(tr.videoId) : null;
+      openModal(tr.title || "Track Options", (box) => {
+        const sub = document.createElement("div");
+        sub.className = "sec-sub";
+        sub.style.marginTop = "-4px";
+        sub.textContent = `${tr.channel || "Music"}${tr.duration ? " · " + tr.duration : ""}`;
+        box.appendChild(sub);
+
+        const mkBtn = (lbl, cls, fn) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = cls;
+          b.style.textAlign = "left";
+          b.textContent = lbl;
+          b.addEventListener("click", () => { closeModal(); fn(); });
+          box.appendChild(b);
+        };
+        mkBtn("▶  Play Now", "btn-primary", () => addTrack(tr, true));
+        mkBtn("⏭  Play Next in Up Next", "btn-ghost", () => playNextInQueue(tr));
+        mkBtn("+  Add to End of Queue", "btn-ghost", () => addTrack(tr, false));
+        if (!tr.isLocal && !tr.isRadio) {
+          mkBtn(dlMatch ? "✓  Offline 320k Ready (Share / Play)" : "↓  Download 320k M4A Offline", "btn-ghost", () => handleDownloadAction(tr));
+        } else if (tr.isLocal && tr.localUri) {
+          mkBtn("↗  Share Offline Audio File", "btn-ghost", () => shareOfflineTrackFile(tr));
+        }
+        mkBtn("♫  Save to Playlist", "btn-ghost", () => openAddToPlModal(tr));
+        if (!tr.isRadio) {
+          mkBtn("◎  Start Radio Mix from Song", "btn-ghost", () => {
+            loadTrackList([tr], `${tr.title} Radio`);
+            fetchRadio(tr, false);
+            toast(`Radio started: ${(tr.title || "").slice(0, 24)}`);
+          });
+          mkBtn("✉  Send Song to Family Inbox", "btn-ghost", () => openDedicateModal(tr));
+        }
+        if (opts.removable && opts.onRemove) {
+          mkBtn("×  Remove from List", "btn-danger-soft", () => opts.onRemove());
+        }
+      });
+    }
+
     function buildTrackRow(tr, opts = {}) {
       const d = document.createElement("div");
       d.className = "track-row";
+      const dlMatch = (!tr.isLocal && !tr.isRadio) ? findDownloadedTrack(tr.videoId) : null;
+      const prog = (!tr.isLocal && !tr.isRadio) ? activeDownloads.get(tr.videoId) : undefined;
+      const dlBtnHtml = (!tr.isLocal && !tr.isRadio)
+        ? (typeof prog === "number"
+          ? `<button class="ico-btn dl-b dl-busy" data-dlvid="${esc(tr.videoId)}" title="Downloading...">${prog}%</button>`
+          : (dlMatch
+            ? `<button class="ico-btn dl-b dl-done" data-dlvid="${esc(tr.videoId)}" title="Downloaded Offline">✓</button>`
+            : `<button class="ico-btn dl-b" data-dlvid="${esc(tr.videoId)}" title="Download 320k M4A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>`))
+        : (tr.isLocal && tr.localUri ? '<button class="ico-btn sh-loc-b" title="Share Offline Audio File"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>' : "");
       d.innerHTML = `
         <div class="thumb"><img src="${thumb(tr.videoId, tr.artUrl) || LOCAL_ART_FALLBACK}" loading="lazy" decoding="async" alt="" />${tr.duration ? `<span class="dur">${esc(tr.duration)}</span>` : ""}</div>
         <div class="t-info"><div class="t-title">${esc(tr.title)}${opts.showSource ? (String(tr.videoId || "").startsWith("js_") ? '<span class="src-tag js">320k</span>' : '<span class="src-tag yt">YT</span>') : ""}</div><div class="t-meta">${esc(tr.channel || "YouTube Music")}${tr.views ? " · " + esc(tr.views) : ""}</div></div>
         <div class="t-acts">
-          ${opts.showRadio ? '<button class="ico-btn rad-b" title="Start Radio Mix"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg></button>' : ""}
-          <button class="ico-btn pn-b" title="Play Next"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 15l4 3-4 3v-6z" fill="currentColor" stroke="none"/></svg></button>
-          <button class="ico-btn q-b" title="Add to Queue">+</button>
-          ${(!tr.isLocal && !tr.isRadio) ? (() => {
-            const dlMatch = findDownloadedTrack(tr.videoId);
-            const prog = activeDownloads.get(tr.videoId);
-            if (typeof prog === "number") return `<button class="ico-btn dl-b dl-busy" data-dlvid="${esc(tr.videoId)}" title="Downloading...">${prog}%</button>`;
-            if (dlMatch) return `<button class="ico-btn dl-b dl-done" data-dlvid="${esc(tr.videoId)}" title="Downloaded Offline — Tap to Share or Play">✓</button>`;
-            return `<button class="ico-btn dl-b" data-dlvid="${esc(tr.videoId)}" title="Download 320k M4A Offline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>`;
-          })() : (tr.isLocal && tr.localUri ? '<button class="ico-btn sh-loc-b" title="Share Offline Audio File"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>' : "")}
-          <button class="ico-btn pl-b" title="Save"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+          ${dlBtnHtml}
+          <button class="ico-btn more-b" title="More options (or long-press row)" aria-label="More options"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
           ${opts.removable ? '<button class="ico-btn danger rm-b" title="Remove">×</button>' : ""}
         </div>`;
-      d.querySelector(".thumb").addEventListener("click", () => addTrack(tr, true));
-      d.querySelector(".t-info").addEventListener("click", () => addTrack(tr, true));
-      d.querySelector(".rad-b")?.addEventListener("click", () => {
-        haptic("medium");
-        loadTrackList([tr], `${tr.title} Radio`);
-        fetchRadio(tr, false);
-        toast(`Radio started: ${tr.title.slice(0, 24)}`);
-      });
-      d.querySelector(".pn-b").addEventListener("click", () => playNextInQueue(tr));
-      d.querySelector(".q-b").addEventListener("click", () => addTrack(tr, false));
+      let lpTmr = null, lpFired = false;
+      d.addEventListener("touchstart", (e) => {
+        if (e.target.closest("button")) return;
+        lpFired = false;
+        lpTmr = setTimeout(() => { lpFired = true; openTrackActionSheet(tr, opts); }, 460);
+      }, { passive: true });
+      const cancelLp = () => { if (lpTmr) { clearTimeout(lpTmr); lpTmr = null; } };
+      d.addEventListener("touchmove", cancelLp, { passive: true });
+      d.addEventListener("touchend", cancelLp, { passive: true });
+      d.addEventListener("touchcancel", cancelLp, { passive: true });
+      d.addEventListener("contextmenu", (e) => { e.preventDefault(); openTrackActionSheet(tr, opts); });
+
+      const tapPlay = () => { if (lpFired) { lpFired = false; return; } addTrack(tr, true); };
+      d.querySelector(".thumb").addEventListener("click", tapPlay);
+      d.querySelector(".t-info").addEventListener("click", tapPlay);
       d.querySelector(".dl-b")?.addEventListener("click", (e) => { e.stopPropagation(); handleDownloadAction(tr); });
       d.querySelector(".sh-loc-b")?.addEventListener("click", (e) => { e.stopPropagation(); shareOfflineTrackFile(tr); });
-      d.querySelector(".pl-b").addEventListener("click", () => { haptic("light"); openAddToPlModal(tr); });
-      if (opts.removable && opts.onRemove) d.querySelector(".rm-b").addEventListener("click", opts.onRemove);
+      d.querySelector(".more-b").addEventListener("click", (e) => { e.stopPropagation(); openTrackActionSheet(tr, opts); });
+      if (opts.removable && opts.onRemove) d.querySelector(".rm-b").addEventListener("click", (e) => { e.stopPropagation(); opts.onRemove(); });
       return d;
     }
 
@@ -5584,7 +5726,19 @@
       const box = $("qList");
       if (!queue.length) { box.innerHTML = '<div class="empty">Up Next is empty. Tap any song to start listening.</div>'; return; }
       const frag = document.createDocumentFragment();
-      queue.forEach((item, idx) => {
+      const pivot = Math.max(0, currentIndex);
+      const useWin = (queue.length > 60 && batchMode !== "queue");
+      const winStart = useWin ? Math.max(0, pivot - Math.floor(queueWindowRadius / 2)) : 0;
+      const winEnd = useWin ? Math.min(queue.length, winStart + queueWindowRadius) : queue.length;
+      if (winStart > 0) {
+        const upB = document.createElement("button");
+        upB.type = "button"; upB.className = "q-win-btn";
+        upB.textContent = `▲ Show ${winStart} earlier tracks in queue`;
+        upB.addEventListener("click", () => { queueWindowRadius += 60; renderQueue(); });
+        frag.appendChild(upB);
+      }
+      for (let idx = winStart; idx < winEnd; idx++) {
+        const item = queue[idx];
         const d = document.createElement("div");
         const qKey = item.id || String(idx);
         const qBatchOn = batchMode === "queue";
@@ -5612,7 +5766,14 @@
           d.querySelector(".rm-q").addEventListener("click", () => removeQueueIdx(idx));
         }
         frag.appendChild(d);
-      });
+      }
+      if (winEnd < queue.length) {
+        const dnB = document.createElement("button");
+        dnB.type = "button"; dnB.className = "q-win-btn";
+        dnB.textContent = `▼ Show ${queue.length - winEnd} more tracks in queue`;
+        dnB.addEventListener("click", () => { queueWindowRadius += 60; renderQueue(); });
+        frag.appendChild(dnB);
+      }
       box.innerHTML = "";
       box.appendChild(frag);
     }
@@ -5733,7 +5894,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v22.5`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.0`;
     }
 
     function renderHome() {
@@ -6166,13 +6327,15 @@
           box.innerHTML = "";
           const pBtn = document.createElement("button"); pBtn.className = "btn-primary"; pBtn.textContent = `Play Full Album (${tracks.length})`;
           pBtn.addEventListener("click", () => { closeModal(); loadTrackList(tracks, alb.title); });
+          const dlAlbBtn = document.createElement("button"); dlAlbBtn.className = "btn-ghost"; dlAlbBtn.textContent = `↓ Download Full Album 320k (${tracks.length})`;
+          dlAlbBtn.addEventListener("click", () => { closeModal(); startBatchOfflineDownload(tracks, alb.title); });
           const sBtn = document.createElement("button"); sBtn.className = "btn-ghost"; sBtn.textContent = "+ Save Album as Playlist";
           sBtn.addEventListener("click", () => {
             haptic("medium");
             playlists.unshift({ id: Date.now().toString(36), name: alb.title, tracks: tracks.map((t) => ({ videoId: t.videoId, title: t.title, channel: t.channel || "YouTube Music", duration: t.duration || "" })) });
             saveJSON("synctube_playlists", playlists); renderLibrary(); toast(`Saved: ${alb.title}`);
           });
-          box.append(pBtn, sBtn);
+          box.append(pBtn, dlAlbBtn, sBtn);
           tracks.forEach((t) => { rememberArt(t); box.appendChild(buildTrackRow(t)); });
         });
         window.AndroidBridge.fetchAlbumTracks(alb.browseId || "", alb.playlistId || "", id);
@@ -6246,10 +6409,12 @@
       const pl = list[idx]; if (!pl) return;
       openModal(pl.name, (box) => {
         if (!pl.tracks.length) { box.innerHTML = '<div class="empty">Playlist is empty.</div>'; return; }
-        const topBar = document.createElement("div"); topBar.style.cssText = "display:grid;grid-template-columns:1fr auto auto;gap:6px;";
-        const pb = document.createElement("button"); pb.className = "btn-primary"; pb.textContent = `Play All (${pl.tracks.length})`;
+        const topBar = document.createElement("div"); topBar.style.cssText = "display:grid;grid-template-columns:1fr auto auto auto;gap:6px;";
+        const pb = document.createElement("button"); pb.className = "btn-primary"; pb.textContent = `Play (${pl.tracks.length})`;
         pb.addEventListener("click", () => { closeModal(); loadTrackList(pl.tracks, pl.name); });
-        const scb = document.createElement("button"); scb.className = "btn-ghost btn-sm"; scb.textContent = "Share Code";
+        const dlab = document.createElement("button"); dlab.className = "btn-ghost btn-sm"; dlab.textContent = "↓ 320k";
+        dlab.addEventListener("click", () => { closeModal(); startBatchOfflineDownload(pl.tracks, pl.name); });
+        const scb = document.createElement("button"); scb.className = "btn-ghost btn-sm"; scb.textContent = "Share";
         scb.addEventListener("click", () => sharePlaylistCode(pl));
         const db = document.createElement("button"); db.className = "btn-ghost btn-sm"; db.textContent = "Dedupe";
         db.addEventListener("click", () => {
@@ -6262,7 +6427,7 @@
             renderLibrary(); openPlDetail(idx, isShared); toast(`Removed ${rem} duplicate${rem > 1 ? "s" : ""}`);
           } else toast("No duplicates found");
         });
-        topBar.append(pb, scb, db);
+        topBar.append(pb, dlab, scb, db);
         box.appendChild(topBar);
         pl.tracks.forEach((t, ti) => box.appendChild(buildTrackRow(t, { removable: true, onRemove: () => {
           pl.tracks.splice(ti, 1);
@@ -6321,7 +6486,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "22.5", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "23.0", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -6406,6 +6571,25 @@
           <div class="sync-bar" style="padding:10px 12px;">
             <span id="dspEngineLbl" style="font-size:0.8rem;font-weight:750;color:${curPure ? "var(--text)" : "var(--green)"};">${esc(audioFx.engine || "64-bit High-Treble Engine")}</span>
             <span id="dspOutLbl" class="q-pill">${esc(audioFx.outputDeviceName || audioFx.outputDevice || "Phone Speaker")}</span>
+          </div>
+
+          <div class="eq-graph-box">
+            <div class="eq-graph-head">
+              <span id="eqGraphLbl">Live 7-Stage Subtractive Curve</span>
+              <span id="eqGuardPill" style="color:var(--green);">Sub-120Hz Guard</span>
+            </div>
+            <svg id="eqCurveSvg" class="eq-graph-svg" viewBox="0 0 300 84" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="eqFillG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="42" x2="300" y2="42" stroke="rgba(255,255,255,0.16)" stroke-dasharray="3 3" stroke-width="1"/>
+              <path id="eqCurveArea" d="" fill="url(#eqFillG)"/>
+              <path id="eqCurveLine" d="" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="eq-graph-axis"><span>30Hz</span><span>80Hz</span><span>300Hz</span><span>1.4kHz</span><span>5.4kHz</span><span>14kHz</span></div>
           </div>
 
           <div>
@@ -6504,11 +6688,51 @@
           </div>`;
 
         const engLbl = box.querySelector("#dspEngineLbl");
+        const renderLiveEqCurve = () => {
+          const lineEl = box.querySelector("#eqCurveLine");
+          const areaEl = box.querySelector("#eqCurveArea");
+          const gLbl = box.querySelector("#eqGraphLbl");
+          const guardP = box.querySelector("#eqGuardPill");
+          if (!lineEl || !areaEl) return;
+          const isPureNow = Boolean(audioFx.pureBypass);
+          const lvl = audioFx.soundLevel || "bal_bass";
+          const bT = Number(audioFx.bassTrim || 0), vT = Number(audioFx.vocalTrim || 0), tT = Number(audioFx.trebleTrim || 0);
+          const base = isPureNow
+            ? [0, 0, 0, 0, 0, 0, 0, 0]
+            : (lvl === "low_bass" ? [-2.2, -2.8, -1.4, -1.6, -0.8, 0.2, 1.4, 4.2]
+              : (lvl === "high_bass" ? [-1.0, 2.2, 0.8, -2.6, -2.8, -0.6, 1.8, 4.8]
+                : (lvl === "hyper_bass" ? [-1.8, 4.6, 2.0, -4.8, -6.2, -1.4, 2.6, 5.2]
+                  : [-0.8, 0.0, 0.0, -1.8, -1.4, 0.0, 1.5, 4.5])));
+          const ptsDb = isPureNow ? base : [
+            base[0] + bT * 0.35,
+            Math.max(-6.5, Math.min(6.5, base[1] + bT)),
+            Math.max(-4.5, Math.min(3.4, base[2] + bT * 0.4)),
+            base[3],
+            Math.max(-9.5, Math.min(3.5, base[4] + vT)),
+            base[5] + vT * 0.35,
+            Math.max(-3.0, Math.min(4.0, base[6] + tT * 0.4)),
+            Math.max(-1.5, Math.min(7.0, base[7] + tT))
+          ];
+          const xs = [0, 42, 86, 128, 174, 218, 258, 300];
+          const ys = ptsDb.map((db) => Math.max(5, Math.min(79, 42 - db * 3.6)));
+          let d = `M ${xs[0]} ${ys[0].toFixed(1)}`;
+          for (let i = 0; i < xs.length - 1; i++) {
+            const mx = ((xs[i] + xs[i + 1]) * 0.5).toFixed(1);
+            d += ` Q ${xs[i]} ${ys[i].toFixed(1)}, ${mx} ${((ys[i] + ys[i + 1]) * 0.5).toFixed(1)}`;
+          }
+          d += ` T ${xs[xs.length - 1]} ${ys[ys.length - 1].toFixed(1)}`;
+          lineEl.setAttribute("d", d);
+          areaEl.setAttribute("d", `${d} L 300 84 L 0 84 Z`);
+          if (gLbl) gLbl.textContent = isPureNow ? "Pure Bypass · Flat 0 dB" : `Live Curve · ${shortLevelLabel(lvl)}`;
+          if (guardP) guardP.style.display = (!isPureNow && ptsDb[1] > 1.2) ? "inline" : "none";
+        };
         const syncModalHeader = () => {
           const isPureNow = Boolean(audioFx.pureBypass);
           engLbl.style.color = isPureNow ? "var(--text)" : "var(--green)";
           engLbl.textContent = audioFx.engine || "64-bit High-Treble Engine";
+          renderLiveEqCurve();
         };
+        renderLiveEqCurve();
 
         const lvlGrid = box.querySelector("#sndLvlGrid");
         [
@@ -6546,6 +6770,7 @@
           bVl.textContent = fmtDb(b); vVl.textContent = fmtDb(v); tVl.textContent = fmtDb(t);
           if (window.AndroidBridge?.setEqTrim) refreshFx(window.AndroidBridge.setEqTrim(b, v, t));
           else { audioFx.bassTrim = b; audioFx.vocalTrim = v; audioFx.trebleTrim = t; }
+          renderLiveEqCurve();
         };
         [bSl, vSl, tSl].forEach((sl) => sl.addEventListener("input", applyEqSliders));
         box.querySelector("#resetEqTrimBtn").addEventListener("click", () => {
@@ -7328,10 +7553,12 @@
       curLrcOffset = Number(lrcOffsets[tr.videoId] || 0) || 0;
       updateLrcOffsetUI();
 
-      // 1. User-picked manual override first
+      // 1. User-picked manual override or Offline Lyrics Pack (works 100% in Airplane mode!)
       if (!customTitle && !forceRefresh && lyricsOverrides[tr.videoId]) {
         if (renderLyricsPayload(tr, lyricsOverrides[tr.videoId])) return;
       }
+      const packedOffLyr = !customTitle && !forceRefresh ? (offlineLyricsPack[tr.videoId] || (tr.sourceVideoId && offlineLyricsPack[tr.sourceVideoId])) : null;
+      if (packedOffLyr && renderLyricsPayload(tr, packedOffLyr)) return;
 
       // 2. Verified in-session memory cache
       if (!customTitle && !forceRefresh && lyricsMemCache.has(tr.videoId)) {
@@ -7951,9 +8178,11 @@
         const rem = dur - cur;
         const nextIdx = (currentIndex + 1 < queue.length) ? (currentIndex + 1) : (repeatMode === "all" && queue.length > 1 ? 0 : -1);
         if (playingLocalMode) {
-          if (rem <= crossfadeSec && rem > 0.25 && nextIdx >= 0) {
-            crossfadeMul = Math.max(0.08, rem / crossfadeSec);
-          } else if (isAutoTransition && cur < 1.5) {
+          if (rem <= crossfadeSec && rem > 0.35 && nextIdx >= 0) {
+            if (!triggerDualExoCrossfade(nextIdx, rem)) {
+              crossfadeMul = Math.max(0.08, rem / crossfadeSec);
+            }
+          } else if (isAutoTransition && cur < 1.5 && !nativeCrossfadeActive) {
             crossfadeMul = Math.max(0.22, Math.min(1.0, 0.22 + (cur / 1.5) * 0.78));
           } else {
             isAutoTransition = false;
@@ -8149,6 +8378,10 @@
       handleStrictDirectAudioLink(vid, true);
     };
     window.__onMediaAction = (act) => {
+      if (typeof act === "string" && (act.startsWith("play_media_id:") || act.startsWith("play_search:"))) {
+        handleMediaBrowserCommand(act);
+        return;
+      }
       if (act === "bt_autoresume") {
         if (currentIndex >= 0 && !isPlayingNow) {
           toast("Bluetooth connected — Resuming music");
@@ -8583,6 +8816,7 @@
           const devName = audioFx.outputDeviceName || audioFx.outputDevice || "Output";
           const profTag = audioFx.autoSwitchedDevice ? ` · Auto ${shortLevelLabel(audioFx.soundLevel || "bal_bass")}` : "";
           toast(`${devName}${profTag}`);
+          handleSmartBluetoothTrigger(devName, audioFx.outputDevice || "");
         }
       } catch {}
     };
@@ -9583,7 +9817,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v22.5 Clean Hyper Pro");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v23.0 Ultimate Pro");
         });
       });
     }
@@ -10898,6 +11132,7 @@
         settled = true;
         clearTimeout(fmWatchdogTimer);
         fmOnAirStartedAt = fmOnAirStartedAt || Date.now();
+        rememberFastFmUrl(tr.videoId, url);
         updateFmAirStatusUI("live");
         setPlayIcons(true);
         updateQualityUI();
@@ -11007,6 +11242,7 @@
       const meta = tr.radioMeta || liveRadioStations.find((s) => s.id === tr.videoId) || customRadioStations.find((s) => s.id === tr.videoId) || { urls: tr.localUri ? [tr.localUri] : [] };
       const initial = [];
       const addU = (u) => { const c = String(u || "").trim(); if (/^https:\/\//i.test(c) && !initial.includes(c)) initial.push(c); };
+      if (fmFastMirrorMap[tr.videoId]) addU(fmFastMirrorMap[tr.videoId]);
       if (tr.localUri) addU(tr.localUri);
       (tr.radioUrls || []).forEach(addU);
       (meta.urls || []).forEach(addU);
@@ -11483,6 +11719,8 @@
         localTracks = localTracks.filter((x) => x.localUri !== it.localUri && x.sourceVideoId !== tr.videoId);
         localTracks.unshift(it);
         localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+        packOfflineLyricsForTrack(tr, it.videoId);
+        scheduleMediaBrowserCatalogSync();
         updateRowDownloadButtons(tr.videoId);
         if ($("tabLibrary").classList.contains("active")) renderLibrary(); else libraryDirty = true;
         const sizeMb = res.fileSizeBytes ? ` (${(res.fileSizeBytes / 1048576).toFixed(1)} MB)` : "";
@@ -11765,6 +12003,367 @@
       updateFmPlayCardUI(queue[currentIndex]);
       if ($("miniImg")) $("miniImg").src = thumb(queue[currentIndex].videoId);
     }
+  
+    // =====================================================
+    // v23.0 ULTIMATE PRO MODULE:
+    // Dual-ExoPlayer Crossfade, Real-Time 10-Band Visualizer, Smart FM Mirror Memory,
+    // Offline Lyrics Packing, Batch 320k Downloads, Smart BT Triggers & Android Auto Sync
+    // =====================================================
+    function rememberFastFmUrl(stationId, url) {
+      if (!stationId || !url || !/^https:\/\//i.test(url)) return;
+      if (fmFastMirrorMap[stationId] === url) return;
+      fmFastMirrorMap[stationId] = url;
+      try { localStorage.setItem("synctube_fm_fast_urls", JSON.stringify(fmFastMirrorMap)); } catch {}
+    }
+
+    async function packOfflineLyricsForTrack(tr, localVid) {
+      if (!tr?.videoId) return;
+      try {
+        let payload = lyricsOverrides[tr.videoId] || lyricsMemCache.get(tr.videoId) || null;
+        if (!payload) {
+          const cleaned = cleanLyricsQuery(tr.title || "", tr.channel || "");
+          const dur = parseDurationStr(tr.duration);
+          const webRes = await fetchVerifiedWebLyrics(cleaned, dur, tr.title || "", tr.channel || "");
+          if (webRes?.ok) payload = webRes;
+          else if (String(tr.videoId).startsWith("js_")) {
+            const jsRes = await fetchJioSaavnDirectLyrics(tr.videoId, tr.title || "", tr.channel || "");
+            if (jsRes?.ok) payload = jsRes;
+          }
+        }
+        if (payload && (payload.syncedLyrics || payload.plainLyrics)) {
+          const packRec = {
+            ok: true,
+            trackName: payload.trackName || tr.title || "",
+            artistName: payload.artistName || tr.channel || "",
+            duration: Number(payload.duration) || 0,
+            syncedLyrics: payload.syncedLyrics || "",
+            plainLyrics: payload.plainLyrics || "",
+            verified: true,
+            savedAt: Date.now()
+          };
+          offlineLyricsPack[tr.videoId] = packRec;
+          if (localVid) offlineLyricsPack[localVid] = packRec;
+          const keys = Object.keys(offlineLyricsPack);
+          if (keys.length > 140) {
+            keys.sort((a, b) => (offlineLyricsPack[a].savedAt || 0) - (offlineLyricsPack[b].savedAt || 0))
+              .slice(0, keys.length - 120)
+              .forEach((k) => delete offlineLyricsPack[k]);
+          }
+          localStorage.setItem("synctube_offline_lyrics", JSON.stringify(offlineLyricsPack));
+        }
+      } catch {}
+    }
+
+    // True Dual-ExoPlayer Equal-Power Overlapping Crossfade (JioSaavn 320k & Offline Audio)
+    function triggerDualExoCrossfade(nextIdx, remSec) {
+      const now = Date.now();
+      if (nativeCrossfadeActive || now < nativeCrossfadeLockUntil || !playingLocalMode || isLockedForMe()) return false;
+      const nextTr = queue[nextIdx];
+      if (!nextTr || nextTr.isRadio) return false;
+      const hasBridge = Boolean(window.AndroidBridge?.localCrossfadeUri && window.AndroidBridge?.resolveAndCrossfadeDirectAudio);
+      if (!hasBridge) return false;
+
+      const fadeDur = Math.max(1.4, Math.min(crossfadeSec, remSec - 0.15));
+      nativeCrossfadeActive = true;
+      nativeCrossfadeLockUntil = now + Math.round(fadeDur * 1000) + 1800;
+
+      const commitUiToNext = () => {
+        currentIndex = nextIdx;
+        localPosSec = 0; localDurSec = 0;
+        crossfadeMul = 1.0; fadeMul = 1.0;
+        recordHistory(nextTr);
+        renderQueue();
+        updateNowPlaying();
+        applyTrackAudioContext(nextTr);
+        setPlayIcons(true);
+        pushRoomState(true, 0);
+        scheduleNeighborPrebuffer(3200, true);
+        if (autoplayRadio && !nextTr.isRadio && !isLockedForMe() && currentIndex >= queue.length - 1) fetchRadio(nextTr, false);
+        setTimeout(() => { nativeCrossfadeActive = false; }, Math.round(fadeDur * 1000) + 400);
+      };
+
+      if (nextTr.isLocal && nextTr.localUri) {
+        playingLocalMode = true;
+        playingNativeRemote = false;
+        activeStreamLabel = "Offline";
+        window.AndroidBridge.localCrossfadeUri(nextTr.videoId, nextTr.localUri, fadeDur);
+        commitUiToNext();
+        return true;
+      }
+
+      if (!failedDirectAudioSet.has(nextTr.videoId)) {
+        const myDirectSeq = ++directAudioSeq;
+        directPlayStartedAt = Date.now();
+        directPlayLiveReady = false;
+        playingLocalMode = true;
+        playingNativeRemote = true;
+        activeStreamLabel = String(nextTr.videoId || "").startsWith("js_") ? "JioSaavn 320k" : (nextTr.exactYt ? "Opus 160k" : "Hi-Fi 320k");
+        const reqId = reqCounter++;
+        cbDirectAudio.set(reqId, (res) => {
+          if (myDirectSeq !== directAudioSeq || queue[currentIndex]?.videoId !== nextTr.videoId) return;
+          if (res?.ok) {
+            activeStreamLabel = res.label || "JioSaavn 320k";
+            if (res.artUrl) { nextTr.artUrl = res.artUrl; rememberArt(nextTr); }
+            updateQualityUI();
+            markTrackCachedNative(nextTr);
+          } else {
+            nativeCrossfadeActive = false;
+            failedDirectAudioSet.add(nextTr.videoId);
+            fallbackTrackToYouTubeWeb(nextTr, 0, "");
+          }
+        });
+        window.AndroidBridge.resolveAndCrossfadeDirectAudio(nextTr.videoId, nextTr.title || "", nextTr.channel || "", Boolean(nextTr.exactYt), fadeDur, reqId);
+        commitUiToNext();
+        return true;
+      }
+      nativeCrossfadeActive = false;
+      return false;
+    }
+
+    // Real-Time 10-Band Beat-Synced Visualizer (driven by native 64-bit PCM processor!)
+    function stopLiveVisualizerLoop() {
+      if (liveVizTimer !== null) {
+        clearInterval(liveVizTimer);
+        liveVizTimer = null;
+      }
+      $("vizBars")?.classList.remove("live-pcm");
+      $("fmVizBar")?.classList.remove("live-pcm");
+    }
+
+    function updateLiveVisualizerLoop() {
+      const sheetOpen = $("playerSheet")?.classList.contains("open");
+      const canLive = Boolean(
+        !document.hidden &&
+        sheetOpen &&
+        isPlayingNow &&
+        playingLocalMode &&
+        !playingWebRadio &&
+        window.AndroidBridge?.localGetVizBands
+      );
+      if (!canLive) {
+        stopLiveVisualizerLoop();
+        return;
+      }
+      if (liveVizTimer !== null) return;
+      const playSpans = Array.from($("vizBars")?.querySelectorAll("span") || []);
+      const fmSpans = Array.from($("fmVizBar")?.querySelectorAll("span") || []);
+      $("vizBars")?.classList.add("live-pcm");
+      $("fmVizBar")?.classList.add("live-pcm");
+      liveVizTimer = setInterval(() => {
+        if (document.hidden || !$("playerSheet").classList.contains("open") || !isPlayingNow || !playingLocalMode) {
+          stopLiveVisualizerLoop();
+          return;
+        }
+        try {
+          const bands = JSON.parse(window.AndroidBridge.localGetVizBands() || "[]");
+          if (!Array.isArray(bands) || bands.length < 10) return;
+          const isFm = $("playerSheet").classList.contains("fm-mode");
+          if (!isFm && playSpans.length) {
+            for (let i = 0; i < playSpans.length; i++) {
+              const v = Number(bands[i % 10]) || 8;
+              playSpans[i].style.height = `${Math.max(4, Math.round((v / 100) * 24))}px`;
+            }
+          } else if (isFm && fmSpans.length) {
+            for (let i = 0; i < fmSpans.length; i++) {
+              const bi = Math.min(9, Math.floor((i * 10) / fmSpans.length));
+              const v = Number(bands[bi]) || 8;
+              fmSpans[i].style.height = `${Math.max(4, Math.round((v / 100) * 22))}px`;
+            }
+          }
+        } catch {}
+      }, 65);
+    }
+
+    // Hook visualizer lifecycle cleanly into playback, sheet, and visibility changes
+    document.addEventListener("visibilitychange", updateLiveVisualizerLoop);
+    setInterval(updateLiveVisualizerLoop, 600);
+
+    // 1-Tap Batch 320k Offline Download Queue (Playlists, Albums & Liked Songs)
+    function updateBatchDlBanner() {
+      const pill = $("batchDlPill"), txt = $("batchDlTxt");
+      if (!pill || !txt) return;
+      if (batchDlRunning) {
+        txt.textContent = `Downloading 320k: ${batchDlDone}/${batchDlTotal} · ${batchDlQueue.length} queued`;
+        pill.classList.add("show");
+      } else {
+        pill.classList.remove("show");
+      }
+    }
+
+    function runNextBatchDownload() {
+      if (batchDlCancelled || !batchDlQueue.length) {
+        const doneCnt = batchDlDone, totCnt = batchDlTotal, wasCancel = batchDlCancelled;
+        batchDlRunning = false; batchDlCancelled = false; batchDlQueue = [];
+        updateBatchDlBanner();
+        if (doneCnt > 0 || wasCancel) {
+          toast(wasCancel ? `Batch download stopped (${doneCnt}/${totCnt} saved)` : `Batch download complete: ${doneCnt} songs saved!`);
+          if ($("tabLibrary").classList.contains("active")) renderLibrary();
+          scheduleMediaBrowserCatalogSync();
+        }
+        return;
+      }
+      const tr = batchDlQueue.shift();
+      if (!tr?.videoId || tr.isLocal || tr.isRadio || findDownloadedTrack(tr.videoId)) {
+        batchDlDone++;
+        updateBatchDlBanner();
+        setTimeout(runNextBatchDownload, 40);
+        return;
+      }
+      updateBatchDlBanner();
+      activeDownloads.set(tr.videoId, 1);
+      updateRowDownloadButtons(tr.videoId);
+      const id = reqCounter++;
+      cbDownload.set(id, (res) => {
+        activeDownloads.delete(tr.videoId);
+        if (res?.ok && res.item) {
+          const it = res.item;
+          if (it.hasLocalArt && it.videoId) cachedArtSet.add(it.videoId);
+          localTracks = localTracks.filter((x) => x.localUri !== it.localUri && x.sourceVideoId !== tr.videoId);
+          localTracks.unshift(it);
+          localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+          packOfflineLyricsForTrack(tr, it.videoId);
+        }
+        batchDlDone++;
+        updateRowDownloadButtons(tr.videoId);
+        updateBatchDlBanner();
+        setTimeout(runNextBatchDownload, 180);
+      });
+      window.AndroidBridge.downloadTrackOffline(
+        tr.videoId,
+        tr.title || "Track",
+        tr.channel || "Music",
+        tr.duration || "",
+        tr.artUrl || artUrlMap[tr.videoId] || "",
+        id
+      );
+    }
+
+    function startBatchOfflineDownload(tracks, label = "Collection") {
+      if (!window.AndroidBridge?.downloadTrackOffline) {
+        return toast("Install Music v23.0 APK for 320k offline downloads");
+      }
+      const todo = (tracks || []).filter((t) => t?.videoId && !t.isLocal && !t.isRadio && !findDownloadedTrack(t.videoId));
+      if (!todo.length) return toast(`All songs in "${label}" are already downloaded!`);
+      haptic("medium");
+      if (batchDlRunning) {
+        batchDlQueue.push(...todo);
+        batchDlTotal += todo.length;
+        updateBatchDlBanner();
+        toast(`Queued +${todo.length} more songs for 320k download`);
+        return;
+      }
+      batchDlQueue = [...todo];
+      batchDlTotal = todo.length;
+      batchDlDone = 0;
+      batchDlRunning = true;
+      batchDlCancelled = false;
+      updateBatchDlBanner();
+      toast(`Downloading ${todo.length} songs from "${label}" (320k M4A)...`);
+      runNextBatchDownload();
+    }
+
+    $("batchDlStopBtn")?.addEventListener("click", () => {
+      haptic("medium");
+      batchDlCancelled = true;
+      batchDlQueue = [];
+      toast("Stopping after current track...");
+    });
+    $("dlLikedAllBtn")?.addEventListener("click", () => {
+      const list = libScope === "shared" ? sharedLiked : likedSongs;
+      if (!list.length) return toast("No liked songs yet");
+      startBatchOfflineDownload(list, libScope === "shared" ? "Family Shared Likes" : "Liked Songs");
+    });
+
+    // Smart Bluetooth Car & Woofer Triggers
+    function handleSmartBluetoothTrigger(devName, outType) {
+      if (!smartBtTriggerOn || outType !== "Bluetooth") return;
+      const nm = String(devName || "").toLowerCase();
+      const isCar = /\b(car|auto|ford|maruti|suzuki|hyundai|tata|kia|honda|toyota|mahindra|mg|skoda|vw|volkswagen|pioneer|kenwood|alpine|jvc|bt[- ]?car|handsfree|sync)\b/i.test(nm);
+      const isWoofer = /\b(woofer|subwoofer|jbl|bose|marshall|harman|soundbar|partybox|boombox|boat\s*stone|sony\s*srs|home\s*theater|speaker|tower)\b/i.test(nm);
+      if (isWoofer && !audioFx.autoSwitchedDevice && audioFx.soundLevel !== "hyper_bass") {
+        if (window.AndroidBridge?.setSoundLevel) refreshFx(window.AndroidBridge.setSoundLevel("hyper_bass"));
+        toast(`${devName} → Hyper Bass + Treble (Woofer)`);
+      }
+      if (isCar && !driveOpen) {
+        openDriveMode();
+        toast(`Car Bluetooth (${devName}) · Drive Mode ON`);
+      }
+    }
+
+    const smartBtEl = $("smartBtSw");
+    if (smartBtEl) {
+      smartBtEl.checked = smartBtTriggerOn;
+      smartBtEl.addEventListener("change", () => {
+        haptic("light");
+        smartBtTriggerOn = smartBtEl.checked;
+        localStorage.setItem("synctube_smart_bt", String(smartBtTriggerOn));
+        toast(smartBtTriggerOn ? "Smart Bluetooth Car/Woofer Trigger ON" : "Smart Bluetooth Trigger OFF");
+      });
+    }
+
+    // Android Auto & Smartwatch MediaBrowser Catalog Sync + Playback Handler
+    function scheduleMediaBrowserCatalogSync() {
+      if (!window.AndroidBridge?.syncMediaBrowserCatalog) return;
+      clearTimeout(mediaCatalogTimer);
+      mediaCatalogTimer = setTimeout(() => {
+        try {
+          const fmList = (typeof getAllFmStationsList === "function" ? getAllFmStationsList() : []).slice(0, 20);
+          const catalog = {
+            liked: likedSongs.slice(0, 40).map((t) => ({ id: t.videoId, t: t.title || "Song", a: t.channel || "Music" })),
+            playlists: playlists.slice(0, 20).map((pl) => ({
+              id: pl.id,
+              n: pl.name || "Playlist",
+              tracks: (pl.tracks || []).slice(0, 40).map((t) => ({ id: t.videoId, t: t.title || "Song", a: t.channel || "Music" }))
+            })),
+            offline: localTracks.slice(0, 50).map((t) => ({ id: t.videoId, t: t.title || "Offline Audio", a: t.channel || t.artist || "Offline" })),
+            fm: fmList.map((s) => ({ id: s.id, t: s.name || "Live FM", a: `${s.freq || "LIVE FM"} · ${s.tag || "Guwahati"}` }))
+          };
+          window.AndroidBridge.syncMediaBrowserCatalog(JSON.stringify(catalog));
+        } catch {}
+      }, 900);
+    }
+
+    function handleMediaBrowserCommand(cmd) {
+      if (!cmd) return;
+      if (cmd.startsWith("play_search:")) {
+        const q = cmd.slice(12).trim();
+        if (q) { voiceAutoPlay = true; switchTab("tabSearch"); $("searchInput").value = q; runSearch(q); }
+        return;
+      }
+      if (!cmd.startsWith("play_media_id:")) return;
+      const mid = cmd.slice(14);
+      if (mid.startsWith("liked:")) {
+        const vid = mid.slice(6);
+        const idx = likedSongs.findIndex((t) => t.videoId === vid);
+        if (idx >= 0) { loadTrackList([...likedSongs.slice(idx), ...likedSongs.slice(0, idx)], "Liked Songs"); }
+      } else if (mid.startsWith("plplay:")) {
+        const parts = mid.split(":");
+        const pid = parts[1], sIdx = Number(parts[2]) || 0;
+        const pl = playlists.find((p) => p.id === pid);
+        if (pl?.tracks?.length) {
+          const ordered = sIdx > 0 ? [...pl.tracks.slice(sIdx), ...pl.tracks.slice(0, sIdx)] : pl.tracks;
+          loadTrackList(ordered, pl.name);
+        }
+      } else if (mid.startsWith("offline:")) {
+        const vid = mid.slice(8);
+        const idx = localTracks.findIndex((t) => t.videoId === vid);
+        if (idx >= 0) { loadTrackList([...localTracks.slice(idx), ...localTracks.slice(0, idx)], "Offline Downloads"); }
+      } else if (mid.startsWith("fm:")) {
+        const fid = mid.slice(3);
+        const st = (typeof getAllFmStationsList === "function" ? getAllFmStationsList() : []).find((s) => s.id === fid);
+        if (st && typeof playRadioStation === "function") playRadioStation(st);
+      }
+    }
+
+    // Sync Android Auto/Watch catalog on boot & handle any cold-launch car/watch play request!
+    setTimeout(() => {
+      scheduleMediaBrowserCatalogSync();
+      try {
+        const pend = window.AndroidBridge?.consumePendingBrowserAction?.();
+        if (pend) handleMediaBrowserCommand(pend);
+      } catch {}
+    }, 1400);
+
   </script>
 </body>
 </html>

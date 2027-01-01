@@ -1,6 +1,6 @@
 {
-  "version": "22.5",
-  "build": 73,
-  "notes": "v22.5 Clean Hyper Pro: 1) Zero-distortion Subtractive Mastering \u2014 cuts vocal/midrange (-6.2 dB in Hyper Woofer) + 28Hz subsonic filter + true envelope-following peak limiter (replaces tanh fuzz clipper) so even Hyper Bass + Loudness Boost never distorts ('fate hue sound' fixed); 2) Vocal Trim slider widened to -6..+4 dB; 3) Smooth 120Hz UI (lighter GPU blur, off-screen layer culling, DocumentFragment batching, debounced search, zero TDZ variables, FM swipe fixes). Install app-v22.5.zip APK for native 64-bit DSP.",
+  "version": "23.0",
+  "build": 74,
+  "notes": "v23.0 Ultimate Pro: 1) Audio Engine 2.0 \u2014 Multiband Sub-120Hz Bass Guard for tight pump-free woofer bass + 7-stage Subtractive EQ + True Peak Limiter; 2) True Dual-ExoPlayer Equal-Power Overlapping Crossfade (JioSaavn 320k & Offline); 3) Live 10-Band Beat-Synced Visualizer driven by native 64-bit PCM; 4) Live Interactive SVG EQ Graph in Audio Mix; 5) 1-Tap Batch Download All (320k M4A + Offline Lyrics Pack) for Playlists, Albums & Liked; 6) Smart FM Mirror Memory; 7) Cleaner Track Rows + Long-Press Action Sheet; 8) Smart Bluetooth Car/Woofer Triggers; 9) Android Auto & Smartwatch MediaBrowserService; 10) Virtualized Large Queue. Install app-v23.0.zip APK for native engines.",
   "url": "index.html"
 }
