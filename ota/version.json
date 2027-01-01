@@ -1,6 +1,6 @@
 {
-  "version": "23.0",
-  "build": 74,
-  "notes": "v23.0 Ultimate Pro: 1) Audio Engine 2.0 \u2014 Multiband Sub-120Hz Bass Guard for tight pump-free woofer bass + 7-stage Subtractive EQ + True Peak Limiter; 2) True Dual-ExoPlayer Equal-Power Overlapping Crossfade (JioSaavn 320k & Offline); 3) Live 10-Band Beat-Synced Visualizer driven by native 64-bit PCM; 4) Live Interactive SVG EQ Graph in Audio Mix; 5) 1-Tap Batch Download All (320k M4A + Offline Lyrics Pack) for Playlists, Albums & Liked; 6) Smart FM Mirror Memory; 7) Cleaner Track Rows + Long-Press Action Sheet; 8) Smart Bluetooth Car/Woofer Triggers; 9) Android Auto & Smartwatch MediaBrowserService; 10) Virtualized Large Queue. Install app-v23.0.zip APK for native engines.",
+  "version": "23.1",
+  "build": 75,
+  "notes": "v23.1 Karaoke Pro (Instant OTA): 1) 1-Tap Karaoke (100% Vocal Cut) button placed cleanly in ONE SINGLE LINE on both the Play Card (6-pill row) and the Fullscreen Lyrics toolbar; 2) Automatically matches and swaps to the 100% vocal-free Studio Karaoke / Instrumental track while keeping original artwork & synced lyrics, with 1-tap toggle back to Original Vocals; 3) Long-press Karaoke to pick Male/Female/Acoustic karaoke tracks or search custom backing tracks; 4) Automatic -6 dB vocal-cut fallback for offline/rare tracks. No APK reinstall required!",
   "url": "index.html"
 }
