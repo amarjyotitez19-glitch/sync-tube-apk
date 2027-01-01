@@ -1,6 +1,6 @@
 {
-  "version": "23.7",
-  "build": 81,
-  "notes": "v23.7 Reference Audio Cure (APK + OTA): 1) Restored v22.3's exact crystal-clear 6-stage 64-bit HiFiPcmAudioProcessor gain staging (+0.2 dB unity instead of v23.x's muffled -3.6 dB drop), crisp +5.6/+5.8/+6.0 dB high treble Air, and natural vocals (cured the hollow -6.2 dB vocal scoop); 2) Removed the phase-distorting Sub-120Hz Bass Guard and slow 115ms pumping peak limiter, restoring instant transparent softLimit() & wide 1.10 stereo stage; 3) Disabled aggressive Volume Leveling AGC by default (cured -8 dB loud-song squashing); 4) Fixed YouTube stream selector to reject DRC-squashed, non-default dubbed, and <96kbps low-quality streams, and hardened JioSaavn studio matcher to verify artist + true 320kbps so amateur covers never hijack songs.",
+  "version": "23.8",
+  "build": 82,
+  "notes": "v23.8 Ultra Stable Swipe & Layout Cure (Instant OTA): 1) Fixed Play Card swipe bugs \u2014 removed deckEl opacity:0 blanking so title/artist/buttons NEVER disappear during swipes, switched to atomic animate-first cover landing with target-track art verification (eliminating wrong-cover flashes), and added instant scrubber/duration reset on track switch; 2) Fixed FM Radio Play Card swipe & layout \u2014 added flex-shrink:0 to .sheet-scroll children so Guwahati & Assam Tuner Presets stay 100% visible, redesigned FM swipe as a zero-clip inner dial transition with 180ms rapid-surf debounce, and removed the redundant tuning toast overlapping the header; 3) Hardened Mini-Player swipe, closeSheet() transform cleanup, and stale artImg load guards.",
   "url": "index.html"
 }

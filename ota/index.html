@@ -345,6 +345,7 @@
       overflow-x: auto;
       padding-bottom: 4px;
       scrollbar-width: none;
+      touch-action: pan-x;
       -webkit-overflow-scrolling: touch;
     }
     .h-scroll::-webkit-scrollbar { display: none; }
@@ -796,7 +797,7 @@
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
-    .sheet-scroll > * { min-width: 0; max-width: 100%; }
+    .sheet-scroll > * { min-width: 0; max-width: 100%; flex-shrink: 0; }
 
     .player-wrap {
       position: relative;
@@ -2522,6 +2523,7 @@
       pointer-events: none;
     }
     .fm-tuner-top, .fm-tuner-hero, .fm-dial-box, .fm-viz-bar { position: relative; z-index: 2; }
+    .fm-tuner-hero, .fm-dial-box { will-change: transform, opacity; transition: transform 0.22s var(--spring), opacity 0.18s ease; }
     .fm-tuner-top {
       display: flex;
       align-items: center;
@@ -2718,9 +2720,11 @@
     .fm-preset-strip {
       display: flex;
       gap: 7px;
+      width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
       padding-bottom: 2px;
+      touch-action: pan-x;
       -webkit-overflow-scrolling: touch;
     }
     .fm-preset-strip::-webkit-scrollbar { display: none; }
@@ -2956,7 +2960,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v23.7 Reference Audio</span>
+          <span class="sec-sub">v23.8 Ultra Stable</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -3133,7 +3137,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.7</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.8</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -3151,7 +3155,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.7</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.8</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -3268,7 +3272,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.7 (Build 81) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.8 (Build 82) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3864,7 +3868,9 @@
     let vinylModeOn = localStorage.getItem("synctube_vinyl_mode") === "true";
     let pinnedPlIds = new Set(loadJSON("synctube_pinned_pls", []));
     let hiddenLocalFolders = new Set(loadJSON("synctube_hidden_folders", []));
-    let carouselAnimating = false;
+    let carouselAnimating = false, carouselTimer = null, carouselSeq = 0;
+    let fmSwipeTimer = null, fmSwipeSeq = 0, fmTuneDebounceTimer = null;
+    let miniSwipeTimer = null, miniSwipeSeq = 0;
     let deskOpen = false, deskDimOn = false, deskClockTimer = null;
     let localViewMode = localStorage.getItem("synctube_local_view") || "songs"; // "songs" | "albums" | "artists" | "folders"
     let familyInbox = loadJSON("synctube_family_inbox", []);
@@ -3921,8 +3927,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "23.7", OTA_UI_BUILD = 81;
-    let localVer = { versionCode: 81, versionName: "23.7" };
+    const OTA_UI_VER = "23.8", OTA_UI_BUILD = 82;
+    let localVer = { versionCode: 82, versionName: "23.8" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -4057,7 +4063,7 @@
 
       if (prevTr) {
         const pu = thumb(prevTr.videoId, prevTr.artUrl) || LOCAL_ART_FALLBACK;
-        if (prevImg.src !== pu) prevImg.src = pu;
+        if (prevImg.src !== pu) { prevImg.classList.remove("yt-letterbox"); prevImg.src = pu; }
         prevSlide.classList.remove("empty-edge");
         $("miniPrevTitle").textContent = prevTr.title || "";
         $("miniPrevSub").textContent = prevTr.channel || "JioSaavn";
@@ -4069,7 +4075,7 @@
 
       if (nextTr) {
         const nu = thumb(nextTr.videoId, nextTr.artUrl) || LOCAL_ART_FALLBACK;
-        if (nextImg.src !== nu) nextImg.src = nu;
+        if (nextImg.src !== nu) { nextImg.classList.remove("yt-letterbox"); nextImg.src = nu; }
         nextSlide.classList.remove("empty-edge");
         $("miniNextTitle").textContent = nextTr.title || "";
         $("miniNextSub").textContent = nextTr.channel || "JioSaavn";
@@ -5199,9 +5205,22 @@
       clearAbLoop(true);
       resetKaraokeVocalCutState(true);
       clearTimeout(lyricsDeferTimer);
+      clearTimeout(fmTuneDebounceTimer);
       isAutoTransition = Boolean(autoNext && crossfadeSec > 0);
       currentIndex = idx;
       const tr = queue[currentIndex];
+      // Immediately sync scrubber & duration so previous track's time never sticks during rapid swipes!
+      const initPos = Math.max(0, Number(resumeSec) || 0);
+      const parsedDur = tr.isRadio ? 0 : parseDurationStr(tr.duration);
+      localPosSec = initPos;
+      localDurSec = parsedDur;
+      lastSec = -1;
+      lastDur = -1;
+      $("tCur").textContent = fmt(initPos);
+      $("tDur").textContent = tr.isRadio ? "LIVE" : (parsedDur > 0 ? fmt(parsedDur) : "0:00");
+      $("seekBar").max = parsedDur > 0 ? parsedDur : 100;
+      $("seekBar").value = initPos;
+      updateScrubberFill(initPos, parsedDur > 0 ? parsedDur : 100);
       recordHistory(tr);
       renderQueue();
       updateNowPlaying();
@@ -5699,6 +5718,7 @@
         $("deskBg").style.backgroundImage = u ? `url("${u}")` : "none";
         $("deskLyric").textContent = "";
         const ai = $("artImg");
+        ai.dataset.vid = tr.videoId;
         ai.dataset.fb = safeImg;
         if (!carouselAnimating) {
           const targetArt = (tr.isLocal || tr.isRadio || isRadioVideoId(tr.videoId) || cachedArtSet.has(tr.videoId) || String(tr.videoId).startsWith("js_"))
@@ -5996,7 +6016,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.7`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.8`;
     }
 
     function renderHome() {
@@ -6588,7 +6608,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "23.7", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "23.8", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -8356,7 +8376,7 @@
       document.body.style.overflow = open ? "hidden" : "";
     }
     function openSheet() { closeModal(); haptic("light"); if (queueDirty) { queueDirty = false; renderQueue(); } refreshSpotifyCarousel(); $("sheetDim").classList.add("open"); $("playerSheet").classList.add("open"); try { $("playerSheet").scrollLeft = 0; const ss = $("playerSheet").querySelector(".sheet-scroll"); if (ss) ss.scrollLeft = 0; window.scrollTo(0, window.scrollY); } catch {} lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); const tr = queue[currentIndex]; if (tr?.videoId && !tr.isRadio && lyrVid !== tr.videoId) loadLyrics(tr); }
-    function closeSheet() { if (batchMode === "queue") exitBatchMode(); $("playerSheet").classList.remove("open"); $("sheetDim").classList.remove("open"); lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); }
+    function closeSheet() { if (batchMode === "queue") exitBatchMode(); resetAllSwipeTransforms(); $("playerSheet").classList.remove("open"); $("sheetDim").classList.remove("open"); lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); }
     function openModal(title, fn) { $("modalTitle").textContent = title; const b = $("modalBody"); b.innerHTML = ""; fn(b); $("modalSheet").scrollTop = 0; $("modalDim").classList.add("open"); $("modalSheet").classList.add("open"); lockScroll(); }
     function closeModal() { $("modalSheet").classList.remove("open"); $("modalDim").classList.remove("open"); lockScroll(); }
 
@@ -8442,9 +8462,38 @@
     })();
 
     // =====================================================
-    // v17.0 EXACT SPOTIFY 3-CARD HORIZONTAL COVER CAROUSEL PHYSICS
-    // (1:1 finger tracking, depth scale, haptic commit tick, rubber-band ends, 0ms flash!)
+    // v23.8 ULTRA-STABLE 3-CARD HORIZONTAL COVER CAROUSEL PHYSICS
+    // (Animate-first atomic commit, zero title vanish, zero stale cover flash, rapid-swipe safe!)
     // =====================================================
+    function resetAllSwipeTransforms() {
+      carouselSeq++;
+      clearTimeout(carouselTimer); carouselTimer = null;
+      carouselAnimating = false;
+      fmSwipeSeq++;
+      clearTimeout(fmSwipeTimer); fmSwipeTimer = null;
+      miniSwipeSeq++;
+      clearTimeout(miniSwipeTimer); miniSwipeTimer = null;
+
+      const trackEl = $("artTrack"), deckEl = $("swipeDeck"), cue = $("swipeCue");
+      const prevEl = $("spPrevSlide"), curEl = $("spCurSlide"), nextEl = $("spNextSlide");
+      if (trackEl) { trackEl.classList.remove("dragging"); trackEl.style.transform = ""; }
+      if (curEl) { curEl.style.transform = ""; curEl.style.opacity = ""; }
+      if (prevEl) { prevEl.style.transform = ""; prevEl.style.opacity = ""; }
+      if (nextEl) { nextEl.style.transform = ""; nextEl.style.opacity = ""; }
+      if (deckEl) { deckEl.classList.remove("swiping"); deckEl.style.transform = ""; deckEl.style.opacity = ""; }
+      if (cue) cue.classList.remove("show");
+
+      const fmCard = $("fmTunerCard");
+      if (fmCard) {
+        fmCard.style.transition = ""; fmCard.style.transform = "";
+        fmCard.querySelectorAll(".fm-tuner-hero, .fm-dial-box").forEach((n) => {
+          n.style.transition = ""; n.style.transform = ""; n.style.opacity = "";
+        });
+      }
+      const mTrack = $("miniSwipeTrack");
+      if (mTrack) { mTrack.classList.remove("dragging"); mTrack.style.transform = ""; }
+    }
+
     (() => {
       const trackEl = $("artTrack");
       const prevEl = $("spPrevSlide"), curEl = $("spCurSlide"), nextEl = $("spNextSlide");
@@ -8453,9 +8502,9 @@
 
       function setCardVisuals(dx, w) {
         const ratio = Math.min(1, Math.abs(dx) / Math.max(1, w));
-        const curScale = 1 - ratio * 0.08;
-        const curOp = 1 - ratio * 0.16;
-        const inScale = 0.92 + ratio * 0.08;
+        const curScale = 1 - ratio * 0.075;
+        const curOp = 1 - ratio * 0.14;
+        const inScale = 0.925 + ratio * 0.075;
         const inOp = 0.65 + ratio * 0.35;
 
         trackEl.style.transform = `translate3d(${dx}px, 0, 0)`;
@@ -8465,16 +8514,17 @@
         if (dx < 0) {
           nextEl.style.transform = `scale(${inScale.toFixed(4)})`;
           nextEl.style.opacity = inOp.toFixed(3);
-          prevEl.style.transform = "scale(0.92)";
+          prevEl.style.transform = "scale(0.925)";
           prevEl.style.opacity = "0.65";
         } else if (dx > 0) {
           prevEl.style.transform = `scale(${inScale.toFixed(4)})`;
           prevEl.style.opacity = inOp.toFixed(3);
-          nextEl.style.transform = "scale(0.92)";
+          nextEl.style.transform = "scale(0.925)";
           nextEl.style.opacity = "0.65";
         }
-        deckEl.style.transform = `translate3d(${(dx * 0.28).toFixed(1)}px, 0, 0)`;
-        deckEl.style.opacity = (1 - ratio * 0.42).toFixed(3);
+        // Subtle tactile nudge on title deck — NEVER drops opacity to 0 (prevents title disappearing!)
+        deckEl.style.transform = `translate3d(${(dx * 0.14).toFixed(1)}px, 0, 0)`;
+        deckEl.style.opacity = (1 - ratio * 0.22).toFixed(3);
       }
 
       function clearCarouselStyles() {
@@ -8488,19 +8538,77 @@
         cue.classList.remove("show");
       }
 
+      function commitTrackSlide(wantNext, targetIdx, targetTr, cardW) {
+        const mySeq = ++carouselSeq;
+        clearTimeout(carouselTimer);
+        carouselAnimating = true;
+
+        trackEl.classList.remove("dragging");
+        deckEl.classList.remove("swiping");
+        trackEl.style.transform = `translate3d(${wantNext ? -(cardW + GAP) : (cardW + GAP)}px, 0, 0)`;
+        curEl.style.transform = "scale(0.925)"; curEl.style.opacity = "0.58";
+        const inEl = wantNext ? nextEl : prevEl;
+        inEl.style.transform = "scale(1)"; inEl.style.opacity = "1";
+        deckEl.style.transform = `translate3d(${wantNext ? -14 : 14}px, 0, 0)`;
+        deckEl.style.opacity = "0.78";
+        haptic("medium");
+
+        // Animate-first (185ms), then atomically swap art & invoke playIndex on landing -> 0 wrong-cover flash!
+        carouselTimer = setTimeout(() => {
+          if (mySeq !== carouselSeq) return;
+          carouselTimer = null;
+
+          // Resolve exact target art synchronously from targetTr (never stale pre-captured img.src!)
+          const exactUrl = thumb(targetTr.videoId, targetTr.artUrl) || LOCAL_ART_FALLBACK;
+          trackEl.classList.add("dragging");
+          deckEl.classList.add("swiping");
+          const ai = $("artImg");
+          ai.dataset.vid = targetTr.videoId;
+          ai.dataset.fb = exactUrl;
+          ai.classList.remove("art-fading");
+          ai.classList.toggle("yt-letterbox", false);
+          if (ai.src !== exactUrl) ai.src = exactUrl;
+
+          trackEl.style.transform = "translate3d(0, 0, 0)";
+          curEl.style.transform = "scale(1)"; curEl.style.opacity = "1";
+          prevEl.style.transform = "scale(0.925)"; prevEl.style.opacity = "0.65";
+          nextEl.style.transform = "scale(0.925)"; nextEl.style.opacity = "0.65";
+          deckEl.style.transform = "translate3d(0, 0, 0)";
+          deckEl.style.opacity = "1";
+
+          carouselAnimating = false;
+          // Switch actual track NOW so title, duration, scrubber, queue & audio all lock together in 1 frame!
+          playIndex(targetIdx, true);
+
+          requestAnimationFrame(() => {
+            if (mySeq !== carouselSeq) return;
+            clearCarouselStyles();
+            refreshSpotifyCarousel();
+          });
+        }, 185);
+      }
+
       function bindSpotifySwipe(el) {
         if (!el) return;
         let sx = 0, sy = 0, dx = 0, st = 0, axis = null, act = false, crossed = false, cardW = 312;
-        let hasPrev = false, hasNext = false;
+        let hasPrev = false, hasNext = false, isFmSwipe = false;
 
         el.addEventListener("touchstart", (e) => {
-          if (carouselAnimating || e.touches.length !== 1 || e.target.closest("button, input")) return;
+          if (e.touches.length !== 1 || e.target.closest("button, input")) return;
           const x = e.touches[0].clientX;
-          if (x < 20 || x > window.innerWidth - 20) return;
+          if (x < 18 || x > window.innerWidth - 18) return;
+          if (carouselAnimating) {
+            // Rapid swipe: cleanly cancel pending settle without freezing UI!
+            carouselSeq++;
+            clearTimeout(carouselTimer); carouselTimer = null;
+            carouselAnimating = false;
+            clearCarouselStyles();
+          }
+          isFmSwipe = Boolean(queue[currentIndex]?.isRadio);
           const nb = getNeighborTracks();
           hasPrev = Boolean(nb.prevTr) || (currentIndex >= 0);
           hasNext = Boolean(nb.nextTr) || Boolean(autoplayRadio && currentIndex >= 0);
-          cardW = $("artStage").getBoundingClientRect().width || 312;
+          cardW = isFmSwipe ? ($("fmTunerCard")?.getBoundingClientRect().width || 312) : ($("artStage").getBoundingClientRect().width || 312);
           sx = x; sy = e.touches[0].clientY; dx = 0; st = Date.now(); axis = null; act = true; crossed = false;
         }, { passive: true });
 
@@ -8511,27 +8619,38 @@
             if (Math.abs(rx) < 8 && Math.abs(ry) < 8) return;
             axis = Math.abs(rx) > Math.abs(ry) * 1.15 ? "x" : "y";
             if (axis === "x") {
-              refreshSpotifyCarousel();
-              trackEl.classList.add("dragging");
+              if (!isFmSwipe) {
+                refreshSpotifyCarousel();
+                trackEl.classList.add("dragging");
+              }
               deckEl.classList.add("swiping");
             }
           }
           if (axis !== "x") return;
           if (e.cancelable) e.preventDefault();
 
+          if (isFmSwipe) {
+            // In FM mode on #swipeDeck: subtle bounded nudge, never distorting hidden #artTrack!
+            dx = Math.max(-44, Math.min(44, rx * 0.35));
+            deckEl.style.transform = `translate3d(${(dx * 0.45).toFixed(1)}px, 0, 0)`;
+            if (Math.abs(dx) >= 24 && !crossed) { crossed = true; haptic("light"); }
+            else if (Math.abs(dx) < 24) crossed = false;
+            return;
+          }
+
           const nb = getNeighborTracks();
           const canGoRight = Boolean(nb.prevTr);
           const canGoLeft = Boolean(nb.nextTr);
           if (rx > 0 && !canGoRight) {
-            dx = rx * 0.24;
+            dx = rx * 0.22;
           } else if (rx < 0 && !canGoLeft) {
-            dx = rx * 0.28;
+            dx = rx * 0.26;
           } else {
             dx = Math.max(-(cardW + GAP), Math.min(cardW + GAP, rx));
           }
 
           setCardVisuals(dx, cardW);
-          const pastThreshold = Math.abs(dx) >= cardW * 0.25;
+          const pastThreshold = Math.abs(dx) >= cardW * 0.24;
           if (pastThreshold && !crossed && ((dx < 0 && hasNext) || (dx > 0 && hasPrev))) {
             crossed = true;
             haptic("light");
@@ -8554,80 +8673,31 @@
           cue.classList.remove("show");
           if (!wasX) return;
 
+          if (isFmSwipe) {
+            clearCarouselStyles();
+            if (ok && (Math.abs(fdx) >= 24 || (Math.abs(fdx) >= 14 && vel > 0.30))) {
+              if (typeof animateFmTunerSwitch === "function") animateFmTunerSwitch(fdx < 0 ? 1 : -1);
+              else tuneAdjacentFmStation(fdx < 0 ? 1 : -1);
+            }
+            return;
+          }
+
           const nb = getNeighborTracks();
           const wantNext = fdx < 0;
           const canCommit = ok && (Math.abs(fdx) >= cardW * 0.24 || (Math.abs(fdx) >= 26 && vel > 0.33));
 
-          if (canCommit && queue[currentIndex]?.isRadio) {
-            clearCarouselStyles();
-            haptic("medium");
-            if (wantNext) playNext(); else playPrev();
-            return;
-          }
           if (canCommit && wantNext && (nb.nextTr || autoplayRadio)) {
             if (nb.nextTr) {
-              carouselAnimating = true;
-              const landedSrc = $("artNextImg").src || LOCAL_ART_FALLBACK;
-              trackEl.classList.remove("dragging");
-              deckEl.classList.remove("swiping");
-              trackEl.style.transform = `translate3d(${-(cardW + GAP)}px, 0, 0)`;
-              curEl.style.transform = "scale(0.92)"; curEl.style.opacity = "0.55";
-              nextEl.style.transform = "scale(1)"; nextEl.style.opacity = "1";
-              deckEl.style.transform = "translate3d(-34px, 0, 0)"; deckEl.style.opacity = "0";
-              haptic("medium");
-              playNext();
-              setTimeout(() => {
-                trackEl.classList.add("dragging");
-                deckEl.classList.add("swiping");
-                const ai = $("artImg");
-                ai.classList.remove("art-fading");
-                ai.src = landedSrc;
-                ai.classList.toggle("yt-letterbox", ai.naturalWidth === 480 && ai.naturalHeight === 360);
-                if (dynamicColorsOn && ai.complete && ai.naturalWidth > 0 && ai.src !== LOCAL_ART_FALLBACK) extractDynamicAccentFromImg(ai);
-                trackEl.style.transform = "translate3d(0, 0, 0)";
-                curEl.style.transform = "scale(1)"; curEl.style.opacity = "1";
-                nextEl.style.transform = "scale(0.92)"; nextEl.style.opacity = "0.65";
-                deckEl.style.transform = "translate3d(20px, 0, 0)";
-                requestAnimationFrame(() => {
-                  carouselAnimating = false;
-                  clearCarouselStyles();
-                  refreshSpotifyCarousel();
-                });
-              }, 235);
+              const nextIdx = (currentIndex >= 0 && currentIndex + 1 < queue.length) ? (currentIndex + 1) : 0;
+              commitTrackSlide(true, nextIdx, nb.nextTr, cardW);
             } else {
               clearCarouselStyles();
               haptic("medium");
               playNext();
             }
           } else if (canCommit && !wantNext && nb.prevTr) {
-            carouselAnimating = true;
-            const landedSrc = $("artPrevImg").src || LOCAL_ART_FALLBACK;
-            trackEl.classList.remove("dragging");
-            deckEl.classList.remove("swiping");
-            trackEl.style.transform = `translate3d(${cardW + GAP}px, 0, 0)`;
-            curEl.style.transform = "scale(0.92)"; curEl.style.opacity = "0.55";
-            prevEl.style.transform = "scale(1)"; prevEl.style.opacity = "1";
-            deckEl.style.transform = "translate3d(34px, 0, 0)"; deckEl.style.opacity = "0";
-            haptic("medium");
-            playIndex(currentIndex > 0 ? currentIndex - 1 : queue.length - 1, true);
-            setTimeout(() => {
-              trackEl.classList.add("dragging");
-              deckEl.classList.add("swiping");
-              const ai = $("artImg");
-              ai.classList.remove("art-fading");
-              ai.src = landedSrc;
-              ai.classList.toggle("yt-letterbox", ai.naturalWidth === 480 && ai.naturalHeight === 360);
-              if (dynamicColorsOn && ai.complete && ai.naturalWidth > 0 && ai.src !== LOCAL_ART_FALLBACK) extractDynamicAccentFromImg(ai);
-              trackEl.style.transform = "translate3d(0, 0, 0)";
-              curEl.style.transform = "scale(1)"; curEl.style.opacity = "1";
-              prevEl.style.transform = "scale(0.92)"; prevEl.style.opacity = "0.65";
-              deckEl.style.transform = "translate3d(-20px, 0, 0)";
-              requestAnimationFrame(() => {
-                carouselAnimating = false;
-                clearCarouselStyles();
-                refreshSpotifyCarousel();
-              });
-            }, 235);
+            const prevIdx = (currentIndex > 0) ? (currentIndex - 1) : (queue.length - 1);
+            commitTrackSlide(false, prevIdx, nb.prevTr, cardW);
           } else {
             clearCarouselStyles();
           }
@@ -9197,6 +9267,8 @@
 
     $("artImg").addEventListener("error", () => {
       const ai = $("artImg");
+      const curVid = queue[currentIndex]?.videoId || "";
+      if (ai.dataset.vid && curVid && ai.dataset.vid !== curVid) return;
       if (ai.dataset.fb && ai.src !== ai.dataset.fb) {
         ai.src = ai.dataset.fb;
       } else {
@@ -9911,23 +9983,31 @@
         const commit = ok && (Math.abs(fdx) >= mWidth * 0.28 || (Math.abs(fdx) >= 24 && vel > 0.32));
         mTrack.classList.remove("dragging");
         if (commit && fdx < 0 && (nb.nextTr || autoplayRadio)) {
+          const myMiniSeq = ++miniSwipeSeq;
+          clearTimeout(miniSwipeTimer);
           mTrack.style.transform = `translate3d(${-mWidth}px, 0, 0)`;
           haptic("medium");
-          setTimeout(() => {
+          miniSwipeTimer = setTimeout(() => {
+            if (myMiniSeq !== miniSwipeSeq) return;
+            miniSwipeTimer = null;
             mTrack.classList.add("dragging");
             mTrack.style.transform = "translate3d(0, 0, 0)";
             playNext();
             requestAnimationFrame(() => mTrack.classList.remove("dragging"));
-          }, 190);
+          }, 180);
         } else if (commit && fdx > 0 && nb.prevTr) {
+          const myMiniSeq = ++miniSwipeSeq;
+          clearTimeout(miniSwipeTimer);
           mTrack.style.transform = `translate3d(${mWidth}px, 0, 0)`;
           haptic("medium");
-          setTimeout(() => {
+          miniSwipeTimer = setTimeout(() => {
+            if (myMiniSeq !== miniSwipeSeq) return;
+            miniSwipeTimer = null;
             mTrack.classList.add("dragging");
             mTrack.style.transform = "translate3d(0, 0, 0)";
             playIndex(currentIndex > 0 ? currentIndex - 1 : queue.length - 1, true);
             requestAnimationFrame(() => mTrack.classList.remove("dragging"));
-          }, 190);
+          }, 180);
         } else {
           mTrack.style.transform = "";
         }
@@ -10004,6 +10084,8 @@
 
     $("artImg").addEventListener("load", () => {
       const ai = $("artImg");
+      const curVid = queue[currentIndex]?.videoId || "";
+      if (ai.dataset.vid && curVid && ai.dataset.vid !== curVid) return;
       // Detect YouTube's 120x90 grey placeholder returned for missing maxresdefault.jpg and swap to crisp hqdefault/cached art!
       if (ai.naturalWidth > 0 && ai.naturalWidth <= 120 && ai.dataset.fb && ai.src !== ai.dataset.fb) {
         ai.src = ai.dataset.fb;
@@ -11892,15 +11974,16 @@
           rbQuery: st.rbQuery || ""
         }
       };
+      const alreadyFmOpen = Boolean(queue[currentIndex]?.isRadio && $("playerSheet")?.classList.contains("open"));
       if (queue[currentIndex]?.isRadio) {
         const cur = queue[currentIndex];
         queue[currentIndex] = { ...tr, id: cur.id };
         playIndex(currentIndex, true);
-        openSheet();
+        if (!alreadyFmOpen) openSheet();
       } else {
         addTrack(tr, true);
       }
-      toast(`Tuning ${st.name}...`);
+      if (!alreadyFmOpen) toast(`Tuning ${st.name}...`);
     }
 
     function renderLiveRadioHome() {
@@ -12544,13 +12627,89 @@
       updateQualityUI();
     }
 
-    function tuneAdjacentFmStation(step = 1) {
+    function tuneAdjacentFmStation(step = 1, debounceStream = false) {
       const list = getAllFmStationsList();
       if (!list.length) return;
       const curId = queue[currentIndex]?.videoId || "";
       const curPos = list.findIndex((s) => s.id === curId);
       const nextPos = curPos < 0 ? 0 : (curPos + step + list.length) % list.length;
-      playLiveRadioStation(list[nextPos]);
+      const st = list[nextPos];
+      if (!debounceStream || !queue[currentIndex]?.isRadio) {
+        playLiveRadioStation(st);
+        return;
+      }
+      // Instant UI feedback + 180ms network stream debounce so rapid swipes NEVER pile up ExoPlayer/HLS teardown!
+      haptic("medium");
+      clearTimeout(fmTuneDebounceTimer);
+      stopWebRadio();
+      try { window.AndroidBridge?.localStop?.(); } catch {}
+      const firstUrl = (Array.isArray(st.urls) && st.urls[0]) || st.url || "";
+      const cur = queue[currentIndex];
+      const tr = {
+        id: cur.id,
+        videoId: st.id || ("rad_" + Date.now().toString(36)),
+        title: st.name || "Guwahati Live FM",
+        channel: `${st.freq ? st.freq + " · " : ""}${st.tag || "Guwahati Live FM"}`,
+        duration: "LIVE",
+        isLocal: true,
+        isRadio: true,
+        localUri: firstUrl,
+        radioUrls: Array.isArray(st.urls) ? [...st.urls] : (firstUrl ? [firstUrl] : []),
+        radioMeta: {
+          id: st.id || "",
+          freq: st.freq || "LIVE FM",
+          tag: st.tag || "Guwahati Live FM",
+          grad: st.grad || "linear-gradient(135deg,#fe4428,#991b1b)",
+          urls: Array.isArray(st.urls) ? [...st.urls] : (firstUrl ? [firstUrl] : []),
+          akashvaniExact: st.akashvaniExact || null,
+          akashvaniAny: st.akashvaniAny || null,
+          akashvaniExclude: st.akashvaniExclude || null,
+          rbUuid: st.rbUuid || "",
+          rbQuery: st.rbQuery || ""
+        }
+      };
+      queue[currentIndex] = tr;
+      lastNpSig = "";
+      updateNowPlaying();
+      updateFmAirStatusUI("tuning");
+      fmTuneDebounceTimer = setTimeout(() => {
+        fmTuneDebounceTimer = null;
+        if (queue[currentIndex]?.videoId === tr.videoId) {
+          recordHistory(tr);
+          startLiveRadioTrack(tr);
+        }
+      }, 180);
+    }
+
+    function animateFmTunerSwitch(step = 1) {
+      const card = $("fmTunerCard");
+      const inner = card ? Array.from(card.querySelectorAll(".fm-tuner-hero, .fm-dial-box")) : [];
+      const mySeq = ++fmSwipeSeq;
+      clearTimeout(fmSwipeTimer);
+      if (card) { card.style.transition = "transform 0.22s var(--spring)"; card.style.transform = ""; }
+      inner.forEach((n) => {
+        n.style.transition = "transform 0.13s ease-in, opacity 0.12s ease";
+        n.style.transform = `translate3d(${step > 0 ? -36 : 36}px, 0, 0)`;
+        n.style.opacity = "0.18";
+      });
+      fmSwipeTimer = setTimeout(() => {
+        if (mySeq !== fmSwipeSeq) return;
+        fmSwipeTimer = null;
+        tuneAdjacentFmStation(step, true);
+        inner.forEach((n) => {
+          n.style.transition = "none";
+          n.style.transform = `translate3d(${step > 0 ? 32 : -32}px, 0, 0)`;
+          n.style.opacity = "0.25";
+        });
+        requestAnimationFrame(() => {
+          if (mySeq !== fmSwipeSeq) return;
+          inner.forEach((n) => {
+            n.style.transition = "transform 0.22s var(--spring), opacity 0.18s ease";
+            n.style.transform = "";
+            n.style.opacity = "";
+          });
+        });
+      }, 125);
     }
 
     $("fmSigPill")?.addEventListener("click", (e) => { e.stopPropagation(); cycleSoundLevel(); });
@@ -12560,41 +12719,62 @@
       const tr = queue[currentIndex];
       if (!tr?.isRadio) return;
       haptic("medium");
-      toast(`Reconnecting ${tr.title}...`);
       startLiveRadioTrack(tr);
     });
 
-    // Swipe left / right directly on the FM Tuner Card to surf Guwahati & Assam FM stations!
+    // Contained Zero-Clip Swipe on FM Tuner Card (outer glass frame stays anchored, inner dial slides smoothly!)
     (() => {
       const card = $("fmTunerCard");
       if (!card) return;
-      let sx = 0, sy = 0, dx = 0, act = false, axis = null;
+      let sx = 0, sy = 0, dx = 0, st = 0, act = false, axis = null, crossed = false;
+      const getInner = () => Array.from(card.querySelectorAll(".fm-tuner-hero, .fm-dial-box"));
       card.addEventListener("touchstart", (e) => {
         if (e.touches.length !== 1 || e.target.closest("button")) return;
-        sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; axis = null; act = true;
+        const x = e.touches[0].clientX;
+        if (x < 18 || x > window.innerWidth - 18) return;
+        fmSwipeSeq++;
+        clearTimeout(fmSwipeTimer); fmSwipeTimer = null;
+        sx = x; sy = e.touches[0].clientY; dx = 0; st = Date.now(); axis = null; act = true; crossed = false;
       }, { passive: true });
       card.addEventListener("touchmove", (e) => {
         if (!act || e.touches.length !== 1) return;
         const rx = e.touches[0].clientX - sx, ry = e.touches[0].clientY - sy;
         if (!axis) {
-          if (Math.abs(rx) < 10 && Math.abs(ry) < 10) return;
-          axis = Math.abs(rx) > Math.abs(ry) * 1.2 ? "x" : "y";
+          if (Math.abs(rx) < 9 && Math.abs(ry) < 9) return;
+          axis = Math.abs(rx) > Math.abs(ry) * 1.15 ? "x" : "y";
         }
         if (axis !== "x") return;
         if (e.cancelable) e.preventDefault();
-        dx = Math.max(-72, Math.min(72, rx * 0.45));
+        // Outer card moves only ±10px (NEVER clipped by viewport!), inner frequency dial slides up to ±52px inside the glass card!
+        dx = Math.max(-52, Math.min(52, rx * 0.42));
+        const outerDx = (dx * 0.18).toFixed(1);
+        const innerOp = (1 - Math.abs(dx) / 140).toFixed(3);
         card.style.transition = "none";
-        card.style.transform = `translate3d(${dx}px, 0, 0) scale(${(1 - Math.abs(dx) / 520).toFixed(3)})`;
+        card.style.transform = `translate3d(${outerDx}px, 0, 0)`;
+        getInner().forEach((n) => {
+          n.style.transition = "none";
+          n.style.transform = `translate3d(${dx.toFixed(1)}px, 0, 0)`;
+          n.style.opacity = innerOp;
+        });
+        if (Math.abs(dx) >= 24 && !crossed) { crossed = true; haptic("light"); }
+        else if (Math.abs(dx) < 24) crossed = false;
       }, { passive: false });
       const done = (ok) => {
         if (!act) return;
         act = false;
-        const fdx = dx, wasX = axis === "x";
+        const fdx = dx, vel = Math.abs(fdx) / Math.max(1, Date.now() - st), wasX = axis === "x";
         axis = null; dx = 0;
-        card.style.transition = "transform 0.28s var(--spring)";
-        card.style.transform = "";
-        if (ok && wasX && Math.abs(fdx) >= 34) {
-          tuneAdjacentFmStation(fdx < 0 ? 1 : -1);
+        if (!wasX) return;
+        if (ok && (Math.abs(fdx) >= 24 || (Math.abs(fdx) >= 14 && vel > 0.28))) {
+          animateFmTunerSwitch(fdx < 0 ? 1 : -1);
+        } else {
+          card.style.transition = "transform 0.22s var(--spring)";
+          card.style.transform = "";
+          getInner().forEach((n) => {
+            n.style.transition = "transform 0.22s var(--spring), opacity 0.18s ease";
+            n.style.transform = "";
+            n.style.opacity = "";
+          });
         }
       };
       card.addEventListener("touchend", () => done(true));
