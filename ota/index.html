@@ -103,8 +103,10 @@
     html, body {
       background: var(--bg);
       color: var(--text);
+      width: 100%;
+      max-width: 100vw;
       min-height: 100vh;
-      overflow-x: hidden;
+      overflow-x: clip;
       overscroll-behavior-y: auto;
       -webkit-font-smoothing: antialiased;
       user-select: none;
@@ -782,16 +784,19 @@
       position: relative;
       z-index: 2;
       flex: 1;
+      width: 100%;
+      min-width: 0;
       overflow-y: auto;
-      overflow-x: hidden;
+      overflow-x: clip;
       touch-action: pan-y;
-      padding: 4px 18px calc(64px + var(--safe-bottom));
+      padding: 4px 16px calc(88px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       gap: 11px;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
+    .sheet-scroll > * { min-width: 0; max-width: 100%; }
 
     .player-wrap {
       position: relative;
@@ -1137,8 +1142,32 @@
       color: var(--muted);
       font-size: 0.71rem;
       font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
       cursor: pointer;
     }
+    .q-head-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .q-head-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .q-tools-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .q-tools-row::-webkit-scrollbar { display: none; }
     .auto-pill.on { border-color: rgba(48, 209, 88, 0.42); background: rgba(48, 209, 88, 0.15); color: var(--green); }
     .drag-h {
       width: 24px;
@@ -2677,6 +2706,10 @@
       display: none;
       flex-direction: column;
       gap: 9px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
       padding: 13px 14px;
       border-radius: 20px;
       background: var(--surface);
@@ -2730,6 +2763,8 @@
     .player-sheet.fm-mode #fmAllBtn { display: flex; }
     .player-sheet.fm-mode .act-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .player-sheet.fm-mode #fmPresetsCard { display: flex; }
+    .player-sheet.fm-mode .q-head-bar,
+    .player-sheet.fm-mode #qList { display: none; }
 
     /* v23.0 Live SVG EQ Graph, Real-Time Beat Visualizer & Batch Download Pill */
     .eq-graph-box {
@@ -2921,7 +2956,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v23.5 Ultimate Engine</span>
+          <span class="sec-sub">v23.6 Studio Pro</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -3098,7 +3133,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.5</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.6</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -3116,7 +3151,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.5</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.6</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -3233,7 +3268,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.5 (Build 79) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.6 (Build 80) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3532,10 +3567,12 @@
         <div id="fmPresetStrip" class="fm-preset-strip"></div>
       </div>
 
-      <div class="sec-head" style="margin-top:2px;">
-        <h3>Up Next (<span id="qCnt">0</span>)</h3>
-        <div style="display:flex;gap:6px;align-items:center;">
+      <div class="q-head-bar">
+        <div class="q-head-top">
+          <h3 style="font-size:1.02rem;font-weight:750;letter-spacing:-0.02em;">Up Next (<span id="qCnt">0</span>)</h3>
           <button id="radioBtn" class="auto-pill on">Auto Radio: ON</button>
+        </div>
+        <div class="q-tools-row">
           <button id="qSelectBtn" class="btn-ghost btn-sm" title="Multi-select queue tracks">Select</button>
           <button id="sortQBtn" class="btn-ghost btn-sm" title="Sort, Shuffle Remaining &amp; Queue History">Tools</button>
           <button id="dedupeQBtn" class="btn-ghost btn-sm" title="Remove duplicate songs">Dedupe</button>
@@ -3884,8 +3921,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "23.5", OTA_UI_BUILD = 79;
-    let localVer = { versionCode: 79, versionName: "23.5" };
+    const OTA_UI_VER = "23.6", OTA_UI_BUILD = 80;
+    let localVer = { versionCode: 80, versionName: "23.6" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -5959,7 +5996,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.5`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.6`;
     }
 
     function renderHome() {
@@ -6551,7 +6588,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "23.5", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "23.6", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -7752,11 +7789,14 @@
         if (Array.isArray(arr2)) arr2.forEach(addCand);
       }
 
-      // If still empty and we had an altTitle (e.g. "Movie - Song") or albumHint, try 1 final clean search
-      if (!candidates.length && (cleaned.altTitle || cleaned.albumHint)) {
-        const q3 = cleaned.altTitle || `${searchTitle} ${cleaned.albumHint}`;
-        const arr3 = await fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(q3)}`, 4200);
-        if (Array.isArray(arr3)) arr3.forEach(addCand);
+      // If still empty, try Assamese/Indic phonetic spelling variant (e.g. Ou Phuliya -> Ow Phulia) or altTitle/albumHint
+      if (!candidates.length) {
+        const asmAlt = searchTitle.replace(/\bou\b/gi, "ow").replace(/iya\b/gi, "ia").replace(/\bx/gi, "s");
+        const q3 = (asmAlt !== searchTitle ? `${asmAlt} ${primaryArtist}`.trim() : "") || cleaned.altTitle || (cleaned.albumHint ? `${searchTitle} ${cleaned.albumHint}` : "");
+        if (q3) {
+          const arr3 = await fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(q3)}`, 4200);
+          if (Array.isArray(arr3)) arr3.forEach(addCand);
+        }
       }
 
       if (candidates.length) {
@@ -8315,7 +8355,7 @@
       const open = $("playerSheet").classList.contains("open") || $("modalSheet").classList.contains("open") || karOpen || driveOpen || deskOpen;
       document.body.style.overflow = open ? "hidden" : "";
     }
-    function openSheet() { closeModal(); haptic("light"); if (queueDirty) { queueDirty = false; renderQueue(); } refreshSpotifyCarousel(); $("sheetDim").classList.add("open"); $("playerSheet").classList.add("open"); lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); const tr = queue[currentIndex]; if (tr?.videoId && !tr.isRadio && lyrVid !== tr.videoId) loadLyrics(tr); }
+    function openSheet() { closeModal(); haptic("light"); if (queueDirty) { queueDirty = false; renderQueue(); } refreshSpotifyCarousel(); $("sheetDim").classList.add("open"); $("playerSheet").classList.add("open"); try { $("playerSheet").scrollLeft = 0; const ss = $("playerSheet").querySelector(".sheet-scroll"); if (ss) ss.scrollLeft = 0; window.scrollTo(0, window.scrollY); } catch {} lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); const tr = queue[currentIndex]; if (tr?.videoId && !tr.isRadio && lyrVid !== tr.videoId) loadLyrics(tr); }
     function closeSheet() { if (batchMode === "queue") exitBatchMode(); $("playerSheet").classList.remove("open"); $("sheetDim").classList.remove("open"); lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); }
     function openModal(title, fn) { $("modalTitle").textContent = title; const b = $("modalBody"); b.innerHTML = ""; fn(b); $("modalSheet").scrollTop = 0; $("modalDim").classList.add("open"); $("modalSheet").classList.add("open"); lockScroll(); }
     function closeModal() { $("modalSheet").classList.remove("open"); $("modalDim").classList.remove("open"); lockScroll(); }
@@ -12471,7 +12511,10 @@
       });
       const actEl = strip.querySelector(".fm-preset-btn.active");
       if (actEl) {
-        try { actEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch {}
+        try {
+          const targetLeft = Math.max(0, actEl.offsetLeft - Math.max(0, (strip.clientWidth - actEl.offsetWidth) / 2));
+          strip.scrollTo({ left: targetLeft, behavior: "smooth" });
+        } catch {}
       }
     }
 

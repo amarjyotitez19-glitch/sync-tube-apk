@@ -1,6 +1,6 @@
 {
-  "version": "23.5",
-  "build": 79,
-  "notes": "v23.5 Ultimate Lyrics + Native 64-Bit Karaoke (APK + OTA): 1) Built Native 7-Source Zero-CORS LyricsEngine.kt (YouTube Music Synced+Plain + Shazam/Apple Music for Assamese/Zubeen Garg like 'Ou Phuliya' + Official JioSaavn api.php + Script-Smart LRCLIB + Clashgram + YouTube Captions + Lyrics.ovh); 2) Auto-purges stale pre-v23.5 Gurmukhi disk lyrics cache on upgrade + Roman/Native script toggle; 3) Added instant 0ms 64-bit PCM Mid-Side 100% Vocal Cut directly inside HiFiPcmAudioProcessor.kt (zero reload, works on JioSaavn, YT Opus & offline MP3/FLAC); 4) Fixed AudioFxManager vocalTrim clamp & Fixed Sound Level default + zero-GC visualizer thread.",
+  "version": "23.6",
+  "build": 80,
+  "notes": "v23.6 Studio Pro + Assamese & Global Lyrics Cure (APK + OTA): 1) Cured the Play Card horizontal layout shift/cutoff bug (replaced scrollIntoView with strip-only scrollTo, added overflow-x: clip + WebView viewport lock, fixed Up Next wrapping toolbar, and hid Up Next clutter in FM mode); 2) Built Native 8-Source Zero-CORS LyricsEngine.kt with Geetsankalan.com Assamese Lyrics + Assamese phonetic variant matching (Ou/Ow/O, Ph/F, X/S, Iya/Ia) + Shazam/Apple Music (Ou Phuliya \u2014 Zubeen Garg) + YouTube Music Synced/Plain/Captions + Official JioSaavn api.php + Script-Smart LRCLIB + Clashgram + Lyrics.ovh; 3) Native 0ms 64-bit PCM Mid-Side 100% Vocal Cut Karaoke + zero-GC visualizer + Fixed Sound Level default + stale disk lyrics cache purge.",
   "url": "index.html"
 }
