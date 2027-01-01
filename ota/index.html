@@ -2921,7 +2921,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v23.2 Karaoke Studio</span>
+          <span class="sec-sub">v23.3 Ultra Smooth</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -3098,7 +3098,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.2</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.3</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -3116,7 +3116,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.2</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.3</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -3233,7 +3233,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.2 (Build 76) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.3 (Build 77) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3726,12 +3726,16 @@
       localStorage.setItem("synctube_cid", clientId);
     }
 
+    function safeSetStorage(k, val) {
+      try { localStorage.setItem(k, String(val)); } catch {}
+    }
     function loadJSON(k, fb) {
       try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; }
     }
+    window.addEventListener("unhandledrejection", (ev) => { try { ev.preventDefault(); } catch {} });
     let isApplyingCloudLib = false;
     function saveJSON(k, val) {
-      try { localStorage.setItem(k, JSON.stringify(val)); } catch {}
+      try { safeSetStorage(k, JSON.stringify(val)); } catch {}
       if (!isApplyingCloudLib && (k === "synctube_playlists" || k === "synctube_liked")) { pushCloudLibrary("personal"); scheduleMediaBrowserCatalogSync(); }
     }
 
@@ -3877,8 +3881,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "23.2", OTA_UI_BUILD = 76;
-    let localVer = { versionCode: 76, versionName: "23.2" };
+    const OTA_UI_VER = "23.3", OTA_UI_BUILD = 77;
+    let localVer = { versionCode: 77, versionName: "23.3" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -3915,7 +3919,7 @@
           if (keys.length > 420) {
             keys.slice(0, keys.length - 360).forEach((k) => delete artUrlMap[k]);
           }
-          localStorage.setItem("synctube_art_map", JSON.stringify(artUrlMap));
+          safeSetStorage("synctube_art_map", JSON.stringify(artUrlMap));
         } catch {}
       }, 600);
     }
@@ -4260,8 +4264,8 @@
       const norm = ["low_bass", "bal_bass", "high_bass", "hyper_bass"].includes(lvl) ? lvl : "bal_bass";
       fixedSoundLevel = norm;
       fixedPureBypass = false;
-      localStorage.setItem("synctube_fixed_sound_level", norm);
-      localStorage.setItem("synctube_fixed_pure", "false");
+      safeSetStorage("synctube_fixed_sound_level", norm);
+      safeSetStorage("synctube_fixed_pure", "false");
       if (window.AndroidBridge?.setSoundLevel) {
         try { refreshFx(window.AndroidBridge.setSoundLevel(norm)); } catch {}
       } else {
@@ -4311,7 +4315,7 @@
     function toggleCurrentSongPureBypass() {
       haptic("medium");
       fixedPureBypass = !fixedPureBypass;
-      localStorage.setItem("synctube_fixed_pure", String(fixedPureBypass));
+      safeSetStorage("synctube_fixed_pure", String(fixedPureBypass));
       applyTrackAudioContext(queue[currentIndex] || null);
       const profLbl = audioFx.songProfileLabel || shortLevelLabel(fixedSoundLevel || "bal_bass");
       toast(fixedPureBypass ? "Pure Raw Audio ON (Fixed for all songs)" : `${profLbl} ON (Fixed for all songs)`);
@@ -4924,7 +4928,7 @@
           radioUrls: Array.isArray(t.radioUrls) ? t.radioUrls : null,
           radioMeta: t.radioMeta || null
         }));
-        localStorage.setItem("synctube_solo_queue", JSON.stringify({ queue: compact, currentIndex }));
+        safeSetStorage("synctube_solo_queue", JSON.stringify({ queue: compact, currentIndex }));
       } catch {}
     }
 
@@ -4985,7 +4989,7 @@
       }
 
       roomAuth = true; roomSecret = clean;
-      localStorage.setItem("synctube_last_room", clean);
+      safeSetStorage("synctube_last_room", clean);
       $("roomTag").style.color = "var(--green)";
       $("lockOutBtn").style.display = "inline-block";
 
@@ -5034,7 +5038,7 @@
       }
 
       cloudAuth = true; cloudSecret = clean;
-      localStorage.setItem("synctube_cloud_key", clean);
+      safeSetStorage("synctube_cloud_key", clean);
       $("cloudBadge").textContent = "Linking...";
       $("cloudBadge").style.color = "var(--green)";
       if (!fbReady) {
@@ -5070,24 +5074,24 @@
         const myKey = getMyProfileKey();
         const myRemote = cloudMembers[myKey];
         if (myRemote) {
-          if (Array.isArray(myRemote.playlists)) { playlists = myRemote.playlists; localStorage.setItem("synctube_playlists", JSON.stringify(playlists)); }
-          if (Array.isArray(myRemote.likedSongs)) { likedSongs = myRemote.likedSongs; localStorage.setItem("synctube_liked", JSON.stringify(likedSongs)); }
+          if (Array.isArray(myRemote.playlists)) { playlists = myRemote.playlists; safeSetStorage("synctube_playlists", JSON.stringify(playlists)); }
+          if (Array.isArray(myRemote.likedSongs)) { likedSongs = myRemote.likedSongs; safeSetStorage("synctube_liked", JSON.stringify(likedSongs)); }
         } else {
           // One-time migration from legacy flat library if personal library is empty
           if (!playlists.length && Array.isArray(d.playlists)) {
-            playlists = d.playlists; localStorage.setItem("synctube_playlists", JSON.stringify(playlists));
+            playlists = d.playlists; safeSetStorage("synctube_playlists", JSON.stringify(playlists));
           }
           if (!likedSongs.length && Array.isArray(d.likedSongs)) {
-            likedSongs = d.likedSongs; localStorage.setItem("synctube_liked", JSON.stringify(likedSongs));
+            likedSongs = d.likedSongs; safeSetStorage("synctube_liked", JSON.stringify(likedSongs));
           }
         }
         if (Array.isArray(d.sharedPlaylists)) {
-          sharedPlaylists = d.sharedPlaylists; localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists));
+          sharedPlaylists = d.sharedPlaylists; safeSetStorage("synctube_shared_playlists", JSON.stringify(sharedPlaylists));
         } else if (Array.isArray(d.playlists) && !sharedPlaylists.length) {
-          sharedPlaylists = d.playlists; localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists));
+          sharedPlaylists = d.playlists; safeSetStorage("synctube_shared_playlists", JSON.stringify(sharedPlaylists));
         }
         if (Array.isArray(d.sharedLiked)) {
-          sharedLiked = d.sharedLiked; localStorage.setItem("synctube_shared_liked", JSON.stringify(sharedLiked));
+          sharedLiked = d.sharedLiked; safeSetStorage("synctube_shared_liked", JSON.stringify(sharedLiked));
         }
         if (Array.isArray(d.familyInbox)) {
           mergeRemoteInbox(d.familyInbox, true);
@@ -5344,7 +5348,16 @@
       queue.splice(idx, 1);
       if (!queue.length) {
         currentIndex = -1;
-        if (playerReady) { holdGuard(600); player.stopVideo(); setPlayIcons(false); }
+        resetKaraokeVocalCutState(true);
+        stopWebRadio();
+        clearTimeout(directAudioTimeout);
+        directAudioSeq++;
+        if (playingLocalMode) {
+          playingLocalMode = false; playingNativeRemote = false; activeStreamLabel = "";
+          try { window.AndroidBridge?.localStop?.(); } catch {}
+        }
+        if (playerReady) { holdGuard(600); try { player.stopVideo(); } catch {} }
+        setPlayIcons(false);
         renderQueue(); updateNowPlaying(); pushRoomState(false, 0); return;
       }
       if (idx < currentIndex) {
@@ -5442,7 +5455,7 @@
         tuneAdjacentFmStation(-1);
         return;
       }
-      const cur = playingLocalMode ? localPosSec : ((playerReady && player?.getCurrentTime) ? (player.getCurrentTime() || 0) : 0);
+      const cur = getActivePosDur().pos || 0;
       if (cur > 3.5 && currentIndex >= 0) {
         seekActivePlayer(0);
         return;
@@ -5536,6 +5549,7 @@
       }
       syncNativeMedia(Boolean(playing));
       writePresence();
+      if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop();
     }
 
     function getActivePosDur() {
@@ -5647,15 +5661,16 @@
         const ai = $("artImg");
         ai.dataset.fb = safeImg;
         if (!carouselAnimating) {
-          ai.classList.add("art-fading");
-          if (tr.isLocal || tr.isRadio || isRadioVideoId(tr.videoId)) {
-            ai.src = safeImg;
+          const targetArt = (tr.isLocal || tr.isRadio || isRadioVideoId(tr.videoId) || cachedArtSet.has(tr.videoId) || String(tr.videoId).startsWith("js_"))
+            ? safeImg
+            : `https://i.ytimg.com/vi/${tr.videoId}/maxresdefault.jpg`;
+          if (ai.src !== targetArt) {
+            ai.classList.add("art-fading");
+            ai.src = targetArt;
+          }
+          if (tr.isLocal || tr.isRadio || isRadioVideoId(tr.videoId) || (ai.complete && ai.naturalWidth > 0)) {
             ai.classList.remove("art-fading");
             if (!u || tr.isRadio || isRadioVideoId(tr.videoId)) resetDynamicAccent();
-          } else if (cachedArtSet.has(tr.videoId) || String(tr.videoId).startsWith("js_")) {
-            ai.src = safeImg;
-          } else {
-            ai.src = `https://i.ytimg.com/vi/${tr.videoId}/maxresdefault.jpg`;
           }
         }
         refreshSpotifyCarousel();
@@ -5672,7 +5687,7 @@
       }
       syncNativeMedia();
       writePresence();
-      if ((karOpen || $("playerSheet").classList.contains("open")) && !tr.isLocal && lyrVid !== tr.videoId) {
+      if ((karOpen || $("playerSheet").classList.contains("open")) && !tr.isRadio && lyrVid !== tr.videoId) {
         clearTimeout(lyricsDeferTimer);
         const snapTr = tr;
         lyricsDeferTimer = setTimeout(() => {
@@ -5941,7 +5956,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.2`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.3`;
     }
 
     function renderHome() {
@@ -6104,7 +6119,7 @@
             const copy = { id: "sh_" + Date.now().toString(36), name: pl.name, owner: myNickname, tracks: [...pl.tracks] };
             sharedPlaylists = sharedPlaylists.filter((x) => x.name !== pl.name);
             sharedPlaylists.unshift(copy);
-            localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists));
+            safeSetStorage("synctube_shared_playlists", JSON.stringify(sharedPlaylists));
             pushCloudLibrary("shared");
             toast(`Shared "${pl.name}" to Family Folder!`);
           });
@@ -6112,14 +6127,14 @@
             haptic("medium");
             if (pinnedPlIds.has(pl.id)) { pinnedPlIds.delete(pl.id); toast(`Unpinned "${pl.name}"`); }
             else { pinnedPlIds.add(pl.id); toast(`Pinned "${pl.name}" to Home!`); }
-            localStorage.setItem("synctube_pinned_pls", JSON.stringify(Array.from(pinnedPlIds)));
+            safeSetStorage("synctube_pinned_pls", JSON.stringify(Array.from(pinnedPlIds)));
             renderLibrary();
             renderHome();
           });
           row.querySelector(".del-pl").addEventListener("click", () => {
             haptic("light");
             activePls.splice(origIdx, 1);
-            if (isShared) { localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary("shared"); }
+            if (isShared) { safeSetStorage("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary("shared"); }
             else saveJSON("synctube_playlists", playlists);
             renderLibrary(); toast("Playlist deleted");
           });
@@ -6153,7 +6168,7 @@
           } else {
             lkBox.appendChild(buildTrackRow(t, { removable: true, onRemove: () => {
               activeLikes.splice(origIdx, 1);
-              if (isShared) { localStorage.setItem("synctube_shared_liked", JSON.stringify(sharedLiked)); pushCloudLibrary("shared"); }
+              if (isShared) { safeSetStorage("synctube_shared_liked", JSON.stringify(sharedLiked)); pushCloudLibrary("shared"); }
               else saveJSON("synctube_liked", likedSongs);
               updateNowPlaying(); renderLibrary(); renderHome();
             } }));
@@ -6248,7 +6263,7 @@
           row.querySelector(".hide-fld")?.addEventListener("click", () => {
             haptic("medium");
             hiddenLocalFolders.add(groupName.trim().toLowerCase());
-            localStorage.setItem("synctube_hidden_folders", JSON.stringify(Array.from(hiddenLocalFolders)));
+            safeSetStorage("synctube_hidden_folders", JSON.stringify(Array.from(hiddenLocalFolders)));
             renderLibrary();
             toast(`Hidden folder "${groupName}"`);
           });
@@ -6469,7 +6484,7 @@
           pl.tracks = pl.tracks.filter((t) => t?.videoId && !seen.has(t.videoId) && seen.add(t.videoId));
           const rem = before - pl.tracks.length;
           if (rem > 0) {
-            if (isShared) { localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary("shared"); }
+            if (isShared) { safeSetStorage("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary("shared"); }
             else saveJSON("synctube_playlists", playlists);
             renderLibrary(); openPlDetail(idx, isShared); toast(`Removed ${rem} duplicate${rem > 1 ? "s" : ""}`);
           } else toast("No duplicates found");
@@ -6478,7 +6493,7 @@
         box.appendChild(topBar);
         pl.tracks.forEach((t, ti) => box.appendChild(buildTrackRow(t, { removable: true, onRemove: () => {
           pl.tracks.splice(ti, 1);
-          if (isShared) { localStorage.setItem("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary("shared"); }
+          if (isShared) { safeSetStorage("synctube_shared_playlists", JSON.stringify(sharedPlaylists)); pushCloudLibrary("shared"); }
           else saveJSON("synctube_playlists", playlists);
           renderLibrary(); openPlDetail(idx, isShared);
         } })));
@@ -6533,7 +6548,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "23.2", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "23.3", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -6582,7 +6597,7 @@
     function applyPlaybackSpeed(rate, silent = false) {
       const safe = Math.max(0.75, Math.min(1.5, Number(rate) || 1.0));
       playbackSpeed = Math.round(safe * 100) / 100;
-      localStorage.setItem("synctube_playback_speed", String(playbackSpeed));
+      safeSetStorage("synctube_playback_speed", String(playbackSpeed));
       try { window.AndroidBridge?.localSetSpeed?.(playbackSpeed); } catch {}
       try { if (playingKarWebAudio) $("karWebAudio").playbackRate = playbackSpeed; } catch {}
       try { if (playerReady && player?.setPlaybackRate) player.setPlaybackRate(playbackSpeed); } catch {}
@@ -6905,7 +6920,7 @@
               ev.stopPropagation();
               haptic("light");
               customEqPresets = customEqPresets.filter((x) => x.id !== p.id);
-              localStorage.setItem("synctube_custom_eq_presets", JSON.stringify(customEqPresets));
+              safeSetStorage("synctube_custom_eq_presets", JSON.stringify(customEqPresets));
               if (activeCustomPresetId === p.id) activeCustomPresetId = "";
               renderCustomPresets();
               toast(`Deleted "${p.name}"`);
@@ -6936,7 +6951,7 @@
           };
           customEqPresets.unshift(rec);
           if (customEqPresets.length > 12) customEqPresets = customEqPresets.slice(0, 12);
-          localStorage.setItem("synctube_custom_eq_presets", JSON.stringify(customEqPresets));
+          safeSetStorage("synctube_custom_eq_presets", JSON.stringify(customEqPresets));
           activeCustomPresetId = rec.id;
           nameInp.value = "";
           saveRow.style.display = "none";
@@ -6953,7 +6968,7 @@
           b.addEventListener("click", () => {
             haptic("light");
             crossfadeSec = sec;
-            localStorage.setItem("synctube_crossfade_sec", String(sec));
+            safeSetStorage("synctube_crossfade_sec", String(sec));
             cfGrid.querySelectorAll(".p-chip").forEach((c) => c.classList.toggle("active", c === b));
             refreshFx();
             toast(sec === 0 ? "Dual-Deck Crossfade OFF" : `Dual-Deck Crossfade: ${sec}s`);
@@ -7027,7 +7042,7 @@
     }
 
     // =====================================================
-    // KARAOKE & LIVE SYNCED LYRICS
+    // KARAOKE & LIVE SYNCED LYRICS ENGINE 3.0 (HIGH-ACCURACY 5-SOURCE WATERFALL)
     // =====================================================
     function decodeHtmlEntities(s) {
       return String(s || "")
@@ -7063,13 +7078,20 @@
 
     function foldIndicLatin(w) {
       if (!w || w.length <= 2) return w;
-      return w.replace(/([a-z])\1+/g, "$1").replace(/q/g, "k");
+      return w
+        .replace(/([a-z])\1+/g, "$1")
+        .replace(/ee/g, "i")
+        .replace(/oo/g, "u")
+        .replace(/ph/g, "f")
+        .replace(/q/g, "k")
+        .replace(/w/g, "v");
     }
 
     const LYRIC_STOP_TOKENS = new Set([
       "the", "a", "an", "of", "in", "on", "to", "for", "and", "or", "by", "from", "with",
       "song", "full", "video", "audio", "official", "lyrics", "lyric", "version", "remix",
-      "lofi", "slowed", "reverb", "unplugged", "cover", "live", "feat", "ft", "ost", "theme", "title", "track"
+      "lofi", "slowed", "reverb", "unplugged", "cover", "live", "feat", "ft", "ost", "theme",
+      "title", "track", "hd", "4k", "320kbps", "male", "female", "duet", "reprise", "sad", "new"
     ]);
 
     const COMMON_ARTIST_GENERIC = new Set([
@@ -7090,7 +7112,7 @@
     }
 
     function cleanLyricsQuery(rawTitle, rawArtist) {
-      const decodedTitle = decodeHtmlEntities(rawTitle);
+      const decodedTitle = decodeHtmlEntities(rawTitle).replace(/\.(mp3|m4a|flac|wav|ogg|aac)$/i, "");
       let albumHint = "";
       const fromMatch = decodedTitle.match(/\(\s*from\s*["']?([^"'\u0029]+)["']?\s*\)/i);
       if (fromMatch && fromMatch[1]) albumHint = fromMatch[1].trim();
@@ -7099,14 +7121,14 @@
         .replace(/\s*\|.*$/, " ")
         .replace(/\([^\u0029]*(?:official|video|audio|lyric|lyrics|full\s*song|album|version|from\s+[^\u0029]+|feat\.?|ft\.?|with\s+[^\u0029]+|remaster|slowed|reverb|hd|4k|320\s*kbps|lofi|unplugged|reprise|repris|sad|male|female|duet|motion\s*poster|teaser|trailer|soundtrack|ost|title\s*track|bonus|radio\s*edit|extended|acoustic|live|cover|remix|karaoke|instrumental)[^\u0029]*\)/gi, " ")
         .replace(/\u005b[^\u005d]*\u005d/g, " ")
-        .replace(/\s*[-–—]\s*(?:official|full\s*video|lyrical|audio|music\s*video|from\s+.*|feat\.?.*|ft\.?.*|topic|hd|4k|reprise|unplugged|remix|slowed|lofi).*$/i, " ")
+        .replace(/\s*[-–—]\s*(?:official|full\s*video|lyrical|audio|music\s*video|from\s+.*|feat\.?.*|ft\.?.*|topic|hd|4k|reprise|unplugged|remix|slowed|lofi|original|song).*$/i, " ")
         .replace(/\s*\(\s*\)\s*/g, " ")
         .replace(/\s{2,}/g, " ")
         .trim();
 
       const artistRaw = decodeHtmlEntities(rawArtist)
         .replace(/\s*-\s*Topic$/i, "")
-        .replace(/\b(?:YouTube\s*Music|JioSaavn|Offline\s*Device\s*Audio|Various\s*Artists|T-Series|Sony\s*Music(?:\s*India)?|Zee\s*Music(?:\s*Company)?|Saregama(?:\s*Music)?|Tips\s*Official|YRF|Speed\s*Records|Desi\s*Music\s*Factory|Universal\s*Music|Warner\s*Music)\b/gi, "")
+        .replace(/\b(?:YouTube\s*Music|JioSaavn|Offline\s*Device\s*Audio|Various\s*Artists|T-Series|Sony\s*Music(?:\s*India)?|Zee\s*Music(?:\s*Company)?|Saregama(?:\s*Music)?|Tips\s*Official|YRF|Speed\s*Records|Desi\s*Music\s*Factory|Universal\s*Music|Warner\s*Music|Times\s*Music|Eros\s*Now|Shemaroo|Venus)\b/gi, "")
         .replace(/\s*·.*$/, "")
         .trim();
 
@@ -7115,23 +7137,27 @@
         .map((x) => x.trim())
         .filter((x) => x.length >= 2);
 
-      // Strip "Artist - Title" prefix when YouTube titles include the artist name before a dash
-      if (title.includes(" - ") && artistList.length) {
+      // Handle "Artist - Title" or "Title - Movie/Artist" prefixes cleanly
+      if (title.includes(" - ")) {
         const dashIdx = title.indexOf(" - ");
         const left = title.slice(0, dashIdx).trim();
         const right = title.slice(dashIdx + 3).trim();
-        if (right.length >= 2) {
-          const ln = normalizeMatchStr(left);
-          if (artistList.some((a) => {
-            const an = normalizeMatchStr(a);
-            return an.length >= 3 && (ln === an || ln.includes(an));
-          })) {
-            title = right;
-          }
+        const ln = normalizeMatchStr(left);
+        const rn = normalizeMatchStr(right);
+        const leftIsArtist = artistList.some((a) => {
+          const an = normalizeMatchStr(a);
+          return an.length >= 3 && (ln === an || ln.includes(an));
+        });
+        if (leftIsArtist && right.length >= 2) {
+          title = right;
+        } else if (left.length >= 2 && (right.length >= 2)) {
+          // Often "Song Title - Movie Name" on YouTube/JioSaavn
+          if (!albumHint && rn.length >= 3) albumHint = right;
+          if (left.split(/\s+/).length >= 1 && left.length >= 3) title = left;
         }
       }
 
-      const bareTitle = title.replace(/\([^\u0029]*\)/g, " ").replace(/\s{2,}/g, " ").trim();
+      const bareTitle = title.replace(/\([^\u0029]*\)/g, " ").replace(/["'`]/g, "").replace(/\s{2,}/g, " ").trim();
       return {
         title: title || decodedTitle,
         bareTitle: (bareTitle && bareTitle.length >= 2) ? bareTitle : (title || decodedTitle),
@@ -7148,7 +7174,6 @@
         .filter((x) => x.length >= 2);
     }
 
-    // Strict full-artist / distinctive-name matcher: NEVER confuses "Arijit Singh" with "Honey Singh" or "Kumar Sanu" with "Kishore Kumar"!
     function artistsMatchStrict(reqArtists, candArtistStr) {
       if (!Array.isArray(reqArtists) || !reqArtists.length || !candArtistStr) return false;
       const candFull = normalizeMatchStr(candArtistStr);
@@ -7185,12 +7210,10 @@
       return false;
     }
 
-    // Detects non-matching foreign scripts (Korean, Japanese, Chinese, Cyrillic, Arabic, Hebrew, Greek, Thai,
-    // plus unrequested Tamil/Telugu/Kannada/Malayalam/Gujarati/Odia) AND unrelated European / SE-Asian languages!
     function hasWrongLanguageLyrics(lyricsText, rawTitle, rawArtist) {
       const txt = String(lyricsText || "").replace(/\u005b\d{1,2}:\d{2}(?:[.:]\d{1,3})?\u005d/g, " ").trim();
       const nonEmptyLines = txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 1);
-      if (txt.length < 40 || nonEmptyLines.length < 3) return true;
+      if (txt.length < 24 || nonEmptyLines.length < 2) return true;
 
       const req = `${rawTitle || ""} ${rawArtist || ""}`;
       const reqLower = req.toLowerCase();
@@ -7199,7 +7222,7 @@
       if ((req.match(foreignScriptRx) || []).length === 0) {
         const lyrForeign = (txt.match(foreignScriptRx) || []).length;
         const lyrLetters = (txt.match(/[a-zA-Z\u0900-\u0dff\u0400-\u04ff\u0600-\u06ff\u0370-\u03ff\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) || []).length;
-        if (lyrLetters > 0 && (lyrForeign / lyrLetters) > 0.10) return true;
+        if (lyrLetters > 0 && (lyrForeign / lyrLetters) > 0.14) return true;
       }
 
       const regionalScripts = [
@@ -7212,25 +7235,25 @@
       ];
       for (const sc of regionalScripts) {
         if ((req.match(sc.rx) || []).length === 0 && !sc.hint.test(reqLower)) {
-          if ((txt.match(sc.rx) || []).length >= 12) return true;
+          if ((txt.match(sc.rx) || []).length >= 16) return true;
         }
       }
 
       const vietRx = /[\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01a0\u01a1\u01af\u01b0\u1ea0-\u1ef9]/g;
-      if ((req.match(vietRx) || []).length === 0 && (txt.match(vietRx) || []).length >= 5) return true;
+      if ((req.match(vietRx) || []).length === 0 && (txt.match(vietRx) || []).length >= 6) return true;
 
       const hasEuroAccentsInReq = /[áéíóúñüçàèìòùâêîôûäößãõşğıçğłńśźżćęą]/i.test(req);
       if (!hasEuroAccentsInReq) {
         const euroChars = (txt.match(/[áéíóúñüçàèìòùâêîôûäößãõşğı¿¡łńśźżćęą]/gi) || []).length;
         const latinLetters = (txt.match(/[a-zA-Z]/g) || []).length;
-        if (euroChars >= 5 && latinLetters > 20 && (euroChars / latinLetters) > 0.025) return true;
+        if (euroChars >= 6 && latinLetters > 24 && (euroChars / latinLetters) > 0.03) return true;
 
         const lower = ` ${txt.toLowerCase().replace(/[^a-z\s]/g, " ")} `;
         const words = lower.trim().split(/\s+/).filter(Boolean);
         const wordCount = words.length;
-        if (wordCount > 14) {
+        if (wordCount > 16) {
           const euroWords = (lower.match(/\b(que|por|para|como|con|pero|porque|cuando|donde|todo|siempre|corazon|quiero|eres|estoy|nada|noche|vida|amor|contigo|conmigo|nous|vous|avec|pour|dans|mais|comme|toujours|jamais|suis|etre|mon|ton|nicht|und|ich|dich|mich|mein|dein|auch|noch|immer|wenn|aber|sind|sono|tutto|sempre|perche|niente|amore|cuore|voce|nao|muito|tudo|agora|coracao|benim|senin|icin|degil|gibi|sana|bana|aku|kamu|yang|tidak|cinta|dengan|untuk|dalam|hati|bisa|saja|lagi|kita|mereka|tapi|kalau|mahal|ikaw|ako|naman|kasi|dito|ngayon|walang)\b/g) || []).length;
-          if (euroWords >= 5 && (euroWords / wordCount) > 0.06) return true;
+          if (euroWords >= 6 && (euroWords / wordCount) > 0.075) return true;
         }
       }
       return false;
@@ -7241,18 +7264,18 @@
       const synced = String(cand.syncedLyrics || "").trim();
       const plain = String(cand.plainLyrics || "").trim();
       const sampleText = synced || plain;
-      if (sampleText.length < 40) return -1;
+      if (sampleText.length < 24) return -1;
       if (cand.verified === true) return 500;
 
-      // 1. Hard language / script sanity check
+      // 1. Hard foreign-script / wrong-language guard
       if (hasWrongLanguageLyrics(sampleText, rawTitle, rawArtist)) return -1;
 
-      // 2. Strict duration sanity check (durSec now parses tr.duration even before ExoPlayer buffers!)
+      // 2. Smart duration check (allows ±45s for YouTube intros/outros/album edits, boosts close hits!)
       const cDur = Number(cand.duration) || 0;
       const durDiff = (durSec > 20 && cDur > 20) ? Math.abs(cDur - durSec) : -1;
-      if (durDiff > 22) return -1;
+      if (durDiff > 48) return -1;
 
-      // 3. Symmetric cleaned title token matching (with Hindi/Assamese spelling fold: Pyaar==Pyar, Iqrar==Ikrar)
+      // 3. Cleaned title token matching with Indic transliteration folding
       const candCleaned = cleanLyricsQuery(cand.trackName || cand.name || "", cand.artistName || "");
       const reqTitleNorm = normalizeMatchStr(cleaned.bareTitle || cleaned.title);
       const candTitleNorm = normalizeMatchStr(candCleaned.bareTitle || candCleaned.title);
@@ -7266,46 +7289,44 @@
       const reqSet = new Set(reqFold);
       const reqCoverage = reqFold.filter((t) => candSet.has(t)).length / reqFold.length;
       const candPrecision = candFold.filter((t) => reqSet.has(t)).length / candFold.length;
-      const exactTitle = (foldIndicLatin(reqTitleNorm) === foldIndicLatin(candTitleNorm)) || (reqCoverage === 1 && candPrecision === 1);
+      const reqNormFold = foldIndicLatin(reqTitleNorm);
+      const candNormFold = foldIndicLatin(candTitleNorm);
+      const exactTitle = (reqNormFold === candNormFold) || (reqCoverage === 1 && candPrecision === 1);
+      const containsTitle = (reqNormFold.length >= 4 && (candNormFold.includes(reqNormFold) || reqNormFold.includes(candNormFold)));
 
-      // Block partial/substring wrong songs ("Tum Se Hi" vs "Tum Hi Ho", "Hum Tum" vs "Hum Tum Ek Kamre Mein Band Ho")
-      if (reqCoverage < 0.85) return -1;
-      if (candPrecision < 0.72 && !(reqCoverage === 1 && candPrecision >= 0.55)) return -1;
+      if (reqCoverage < 0.65 && !containsTitle) return -1;
+      if (candPrecision < 0.40 && !containsTitle && reqCoverage < 1) return -1;
 
-      // 4. Strict full-artist & album verification (blocks surname collisions like Arijit Singh vs Honey Singh!)
+      // 4. Artist, album, and lyric-body verification (handles composer vs singer gracefully!)
       const artistMatched = artistsMatchStrict(cleaned.allArtists, cand.artistName || "");
       let albumMatched = false;
       if (cleaned.albumHint && cand.albumName) {
         const ah = normalizeMatchStr(cleaned.albumHint);
         const ca = normalizeMatchStr(cand.albumName);
-        if (ah.length >= 4 && (ca.includes(ah) || ah.includes(ca))) albumMatched = true;
+        if (ah.length >= 3 && (ca.includes(ah) || ah.includes(ca))) albumMatched = true;
+      }
+      const lyrNorm = foldIndicLatin(normalizeMatchStr(sampleText));
+      const titleWordInLyrics = reqFold.some((w) => w.length >= 4 && lyrNorm.includes(w));
+
+      // Prevent completely unrelated single-word English collisions when artist doesn't match and title isn't even in lyrics
+      if (!artistMatched && !albumMatched && !exactTitle) {
+        if (reqTokens.length === 1 && !titleWordInLyrics) return -1;
+        if (durDiff > 18 && !titleWordInLyrics) return -1;
       }
 
-      if (candPrecision < 0.72 && !(artistMatched && durDiff >= 0 && durDiff <= 6)) return -1;
-      if (durDiff < 0 && !(artistMatched || albumMatched)) return -1;
-
-      // Without confirmed artist or album: ONLY accept exact 2+ word title AND ±5s duration AND title word inside lyrics!
-      if (cleaned.allArtists.length > 0 && !artistMatched && !albumMatched) {
-        const tightMulti = exactTitle && reqTokens.length >= 2 && durDiff >= 0 && durDiff <= 5;
-        if (!tightMulti) return -1;
-        const lyrNorm = foldIndicLatin(normalizeMatchStr(sampleText));
-        const titleWordInLyrics = reqFold.some((w) => w.length >= 4 && lyrNorm.includes(w));
-        if (!titleWordInLyrics) return -1;
-      }
-
-      if (reqTokens.length === 1 && !artistMatched && !albumMatched) return -1;
-
-      let score = reqCoverage * 60 + candPrecision * 40;
-      if (exactTitle) score += 35;
-      if (artistMatched) score += 85;
+      let score = reqCoverage * 65 + candPrecision * 35;
+      if (exactTitle) score += 45;
+      else if (containsTitle) score += 18;
+      if (artistMatched) score += 90;
       if (albumMatched) score += 45;
+      if (titleWordInLyrics) score += 18;
       if (durDiff >= 0) {
-        if (durDiff <= 3) score += 45;
-        else if (durDiff <= 8) score += 26;
-        else if (durDiff <= 15) score += 8;
-        else score -= 22;
+        if (durDiff <= 4) score += 45;
+        else if (durDiff <= 12) score += 28;
+        else if (durDiff <= 25) score += 12;
+        else score -= 12;
       }
-      if (synced) score += 22;
+      if (synced) score += 24;
       return score;
     }
 
@@ -7365,7 +7386,7 @@
               .forEach((k) => delete lyricsOverrides[k]);
           }
         }
-        localStorage.setItem("synctube_lyrics_overrides", JSON.stringify(lyricsOverrides));
+        safeSetStorage("synctube_lyrics_overrides", JSON.stringify(lyricsOverrides));
       } catch {}
     }
 
@@ -7397,36 +7418,53 @@
           all.push(it);
         }
       };
+      const calls = [];
       if (title && artist) {
         const p = new URLSearchParams({ track_name: title, artist_name: artist });
-        pushArr(await fetchJsonTimeout(`https://lrclib.net/api/search?${p.toString()}`, 5500));
+        calls.push(fetchJsonTimeout(`https://lrclib.net/api/search?${p.toString()}`, 5000));
+        calls.push(fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(`${title} ${artist}`)}`, 5000));
       }
       if (title) {
         const p2 = new URLSearchParams({ track_name: title });
-        pushArr(await fetchJsonTimeout(`https://lrclib.net/api/search?${p2.toString()}`, 5500));
+        calls.push(fetchJsonTimeout(`https://lrclib.net/api/search?${p2.toString()}`, 5000));
+        calls.push(fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(title)}`, 5000));
       }
-      if (!all.length && title) {
-        const q = `${title} ${artist || ""}`.trim();
-        pushArr(await fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`, 5500));
+      const results = await Promise.allSettled(calls);
+      results.forEach((r) => { if (r.status === "fulfilled") pushArr(r.value); });
+
+      // Also include JioSaavn official lyrics hit if manual search found few results
+      if (all.length < 3 && title) {
+        const jsHit = await fetchJioSaavnLyricsBySearch(title, artist);
+        if (jsHit?.ok) {
+          all.push({
+            id: "js_lyr_" + Date.now(),
+            trackName: jsHit.trackName || title,
+            artistName: jsHit.artistName || artist || "JioSaavn",
+            duration: jsHit.duration || 0,
+            syncedLyrics: "",
+            plainLyrics: jsHit.plainLyrics
+          });
+        }
       }
-      return all.slice(0, 15);
+      return all.slice(0, 18);
     }
 
     async function fetchJioSaavnDirectLyrics(videoId, rawTitle, rawArtist) {
       const rawId = String(videoId || "").replace(/^js_/, "").trim();
       if (!rawId) return { ok: false };
       const endpoints = [
-        `https://saavn.dev/api/songs/${encodeURIComponent(rawId)}/lyrics`,
-        `https://saavn.sumit.co/api/songs/${encodeURIComponent(rawId)}/lyrics`
+        `https://saavn.sumit.co/api/songs/${encodeURIComponent(rawId)}/lyrics`,
+        `https://saavn.dev/api/songs/${encodeURIComponent(rawId)}/lyrics`
       ];
-      for (const ep of endpoints) {
-        const d = await fetchJsonTimeout(ep, 4200);
+      const settled = await Promise.allSettled(endpoints.map((ep) => fetchJsonTimeout(ep, 4200)));
+      for (const r of settled) {
+        const d = r.status === "fulfilled" ? r.value : null;
         const lyrRaw = d?.data?.lyrics || d?.lyrics || "";
-        if (typeof lyrRaw === "string" && lyrRaw.trim().length > 40) {
+        if (typeof lyrRaw === "string" && lyrRaw.trim().length > 24) {
           const plain = decodeHtmlEntities(
             lyrRaw.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ")
           ).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-          if (plain.length >= 40 && !hasWrongLanguageLyrics(plain, rawTitle, rawArtist)) {
+          if (plain.length >= 24 && !hasWrongLanguageLyrics(plain, rawTitle, rawArtist)) {
             return {
               ok: true,
               trackName: rawTitle || "",
@@ -7438,6 +7476,58 @@
             };
           }
         }
+      }
+      return { ok: false };
+    }
+
+    async function fetchJioSaavnLyricsBySearch(title, artist) {
+      const q = `${title || ""} ${artist || ""}`.trim();
+      if (!q) return { ok: false };
+      const searchEps = [
+        `https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(q)}&limit=5`,
+        `https://saavn.dev/api/search/songs?query=${encodeURIComponent(q)}&limit=5`
+      ];
+      const resArr = await Promise.allSettled(searchEps.map((ep) => fetchJsonTimeout(ep, 3800)));
+      const songIds = [];
+      for (const r of resArr) {
+        const list = r.status === "fulfilled" ? (r.value?.data?.results || []) : [];
+        for (const s of list) {
+          if (s?.id && s.hasLyrics !== false && !songIds.some((x) => x.id === s.id)) {
+            songIds.push({
+              id: s.id,
+              name: decodeHtmlEntities(s.name || title),
+              artist: decodeHtmlEntities(s.artists?.primary?.map((a) => a.name).join(", ") || artist || "JioSaavn"),
+              duration: Number(s.duration) || 0
+            });
+          }
+          if (songIds.length >= 2) break;
+        }
+        if (songIds.length >= 2) break;
+      }
+      for (const hit of songIds) {
+        const lyr = await fetchJioSaavnDirectLyrics(hit.id, hit.name, hit.artist);
+        if (lyr?.ok) {
+          lyr.duration = hit.duration;
+          return lyr;
+        }
+      }
+      return { ok: false };
+    }
+
+    async function fetchLyricsOvhFallback(title, artist) {
+      if (!title || !artist) return { ok: false };
+      const d = await fetchJsonTimeout(`https://api.lyrics.ovh/v1/${encodeURIComponent(artist)}/${encodeURIComponent(title)}`, 4200);
+      const raw = String(d?.lyrics || "").replace(/^Paroles de la chanson[^\n]*\n+/i, "").trim();
+      if (raw.length >= 30 && !hasWrongLanguageLyrics(raw, title, artist)) {
+        return {
+          ok: true,
+          trackName: title,
+          artistName: artist,
+          duration: 0,
+          syncedLyrics: "",
+          plainLyrics: raw,
+          verified: true
+        };
       }
       return { ok: false };
     }
@@ -7456,41 +7546,36 @@
 
       const searchTitle = cleaned.bareTitle || cleaned.title;
       const tryArtists = (cleaned.allArtists || []).slice(0, 2);
+      if (!searchTitle) return { ok: false };
 
-      // 1. LRCLIB exact /api/get for primary & secondary artists with exact song duration
-      if (searchTitle && tryArtists.length) {
-        for (const art of tryArtists) {
-          const p = new URLSearchParams({ track_name: searchTitle, artist_name: art });
-          if (durSec > 15) p.set("duration", String(durSec));
-          const exact = await fetchJsonTimeout(`https://lrclib.net/api/get?${p.toString()}`, 4800);
-          if (exact && (exact.syncedLyrics || exact.plainLyrics)) {
-            addCand(exact);
-            if (candidates.length && candidates[0].obj.syncedLyrics) break;
-          }
+      // Fire LRCLIB exact /api/get + structured search + FTS5 full-text q= search in PARALLEL (~1s!)
+      const reqs = [];
+      if (tryArtists.length) {
+        const pGet = new URLSearchParams({ track_name: searchTitle, artist_name: tryArtists[0] });
+        if (durSec > 15) pGet.set("duration", String(durSec));
+        reqs.push(fetchJsonTimeout(`https://lrclib.net/api/get?${pGet.toString()}`, 4500).then((x) => (x ? [x] : [])));
+        reqs.push(fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(`${searchTitle} ${tryArtists[0]}`)}`, 4800));
+      }
+      const pTrack = new URLSearchParams({ track_name: searchTitle });
+      reqs.push(fetchJsonTimeout(`https://lrclib.net/api/search?${pTrack.toString()}`, 4800));
+      reqs.push(fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(searchTitle)}`, 4800));
+
+      const settled = await Promise.allSettled(reqs);
+      for (const r of settled) {
+        if (r.status === "fulfilled" && Array.isArray(r.value)) {
+          r.value.forEach(addCand);
         }
       }
 
-      // 2. LRCLIB structured track_name + artist_name search (handles composers vs singers cleanly)
-      if (!candidates.length || !candidates[0].obj.syncedLyrics) {
-        for (const art of tryArtists) {
-          if (!searchTitle || !art) continue;
-          const p2 = new URLSearchParams({ track_name: searchTitle, artist_name: art });
-          const arr2 = await fetchJsonTimeout(`https://lrclib.net/api/search?${p2.toString()}`, 5200);
-          if (Array.isArray(arr2)) arr2.forEach(addCand);
-          if (candidates.length && candidates.some((c) => c.obj.syncedLyrics && c.sc >= 190)) break;
-        }
-      }
-
-      // 3. LRCLIB structured track_name search (strictly gated by scoreLyricsCandidate)
-      if (!candidates.length && searchTitle && searchTitle.length >= 3) {
-        const p3 = new URLSearchParams({ track_name: searchTitle });
-        const arr3 = await fetchJsonTimeout(`https://lrclib.net/api/search?${p3.toString()}`, 5200);
-        if (Array.isArray(arr3)) arr3.forEach(addCand);
+      // If still empty and we had an album/movie hint, try title + album hint
+      if (!candidates.length && cleaned.albumHint) {
+        const arrAlb = await fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(`${searchTitle} ${cleaned.albumHint}`)}`, 4200);
+        if (Array.isArray(arrAlb)) arrAlb.forEach(addCand);
       }
 
       if (candidates.length) {
         candidates.sort((a, b) => b.sc - a.sc);
-        lastLyricsCandidates = candidates.slice(0, 8).map((c) => c.obj);
+        lastLyricsCandidates = candidates.slice(0, 10).map((c) => c.obj);
         const best = candidates[0].obj;
         return {
           ok: true,
@@ -7506,9 +7591,9 @@
       return { ok: false };
     }
 
-    function renderLyricsUnavailable(tr, msg = "Accurate lyrics not found for this song.") {
+    function renderLyricsUnavailable(tr, msg = "Lyrics not found for this track.") {
       lyrVid = "";
-      $("karSub").textContent = tr?.channel || "No verified match";
+      $("karSub").textContent = tr?.channel || "Tap Pick / Fix to search";
       const st = $("karStage");
       st.innerHTML = `
         <div class="empty" style="display:flex;flex-direction:column;gap:10px;align-items:center;">
@@ -7526,7 +7611,7 @@
       st.querySelector("#lyrOpenManualBtn")?.addEventListener("click", () => {
         $("lrcManualBtn").click();
       });
-      updateLiveLyricsCard("No verified lyrics for this song", "Tap to pick or search manually", "Pick ↗");
+      updateLiveLyricsCard("Lyrics unavailable for this song", "Tap to retry or pick manually", "Pick ↗");
     }
 
     function renderLyricsPayload(tr, res) {
@@ -7543,7 +7628,7 @@
           lrcLines.forEach((l) => {
             const d = document.createElement("div"); d.className = "lyr-line"; d.textContent = l.text;
             d.addEventListener("click", () => {
-              if ((!playingLocalMode && !playerReady) || isLockedForMe()) return;
+              if ((!playingLocalMode && !playingKarWebAudio && !playerReady) || isLockedForMe()) return;
               haptic("light");
               karUserScrollUntil = 0;
               seekActivePlayer(Math.max(0, l.time - curLrcOffset));
@@ -7592,70 +7677,93 @@
         if (renderLyricsPayload(tr, lyricsMemCache.get(tr.videoId))) return;
       }
 
-      $("karStage").innerHTML = '<div class="empty"><div class="spin"></div>Matching accurate lyrics...</div>';
-      updateLiveLyricsCard("Matching accurate lyrics...", "", "Verifying...");
+      $("karStage").innerHTML = '<div class="empty"><div class="spin"></div>Finding synced lyrics...</div>';
+      updateLiveLyricsCard("Finding synced lyrics...", "", "Searching...");
 
       const rawTitle = customTitle || tr.title || "";
-      const rawArtist = customTitle ? customArtist : (tr.channel || "");
-      // Use live player duration OR known track metadata duration (fixes dur=0 bug during startup!)
+      const rawArtist = customTitle ? customArtist : (tr.channel || tr.artist || "");
       const liveDur = Math.floor(getActivePosDur().dur || 0);
       const dur = !customTitle ? (liveDur > 15 ? liveDur : parseDurationStr(tr.duration)) : 0;
       const cleaned = cleanLyricsQuery(rawTitle, rawArtist);
+      const cleanT = cleaned.bareTitle || cleaned.title;
 
-      // 3. Strict verified LRCLIB lookup (synced karaoke priority, zero poisoned cache)
-      const webRes = await fetchVerifiedWebLyrics(cleaned, dur, rawTitle, rawArtist);
+      // 3. Parallel LRCLIB + JioSaavn Direct (fastest path for synced karaoke + Indian/regional tracks!)
+      const pLrc = fetchVerifiedWebLyrics(cleaned, dur, rawTitle, rawArtist);
+      const pJsDirect = (!customTitle && String(tr.videoId || "").startsWith("js_"))
+        ? fetchJioSaavnDirectLyrics(tr.videoId, rawTitle, rawArtist)
+        : Promise.resolve({ ok: false });
+
+      const [webRes, jsDirectRes] = await Promise.all([pLrc, pJsDirect]);
       if (myLyrSeq !== lyrReqSeq || queue[currentIndex]?.videoId !== tr.videoId) return;
+
+      // Prefer synced LRCLIB lyrics; fall back to plain LRCLIB or official JioSaavn lyrics
+      if (webRes?.ok && webRes.syncedLyrics && renderLyricsPayload(tr, webRes)) {
+        if (!customTitle) lyricsMemCache.set(tr.videoId, webRes);
+        return;
+      }
       if (webRes?.ok && renderLyricsPayload(tr, webRes)) {
         if (!customTitle) lyricsMemCache.set(tr.videoId, webRes);
         return;
       }
+      if (jsDirectRes?.ok && renderLyricsPayload(tr, jsDirectRes)) {
+        lyricsMemCache.set(tr.videoId, jsDirectRes);
+        return;
+      }
 
-      // 3b. Official JioSaavn Direct Lyrics by exact js_ track ID (unlocks Assamese/Hindi/Regional tracks via OTA!)
-      if (!customTitle && String(tr.videoId || "").startsWith("js_")) {
-        const jsLyr = await fetchJioSaavnDirectLyrics(tr.videoId, rawTitle, rawArtist);
-        if (myLyrSeq !== lyrReqSeq || queue[currentIndex]?.videoId !== tr.videoId) return;
-        if (jsLyr?.ok && renderLyricsPayload(tr, jsLyr)) {
-          lyricsMemCache.set(tr.videoId, jsLyr);
+      // 4. Parallel fallback: JioSaavn Search Lyrics (for YT/Offline songs) + Lyrics.ovh + Native Bridge!
+      const pJsSearch = (!String(tr.videoId || "").startsWith("js_"))
+        ? fetchJioSaavnLyricsBySearch(cleanT, cleaned.artist)
+        : Promise.resolve({ ok: false });
+      const pOvh = fetchLyricsOvhFallback(cleanT, cleaned.artist);
+      const pNative = (!customTitle && window.AndroidBridge?.fetchLyricsWithId)
+        ? new Promise((resolve) => {
+            const id = reqCounter++;
+            let done = false;
+            const guard = setTimeout(() => {
+              if (done) return;
+              done = true;
+              cbLyrics.delete(id);
+              resolve({ ok: false });
+            }, 5500);
+            cbLyrics.set(id, (res) => {
+              if (done) return;
+              done = true;
+              clearTimeout(guard);
+              resolve(res || { ok: false });
+            });
+            try {
+              window.AndroidBridge.fetchLyricsWithId(tr.videoId, cleanT, cleaned.artist, dur, id);
+            } catch {
+              clearTimeout(guard);
+              cbLyrics.delete(id);
+              resolve({ ok: false });
+            }
+          })
+        : Promise.resolve({ ok: false });
+
+      const [nativeRes, jsSearchRes, ovhRes] = await Promise.all([pNative, pJsSearch, pOvh]);
+      if (myLyrSeq !== lyrReqSeq || queue[currentIndex]?.videoId !== tr.videoId) return;
+
+      // Accept native bridge result (properly handles missing duration field!)
+      if (nativeRes?.ok && (nativeRes.syncedLyrics || nativeRes.plainLyrics)) {
+        const natValid = nativeRes.verified === true ||
+          scoreLyricsCandidate(nativeRes, cleaned, 0, rawTitle, rawArtist) > 0 ||
+          !hasWrongLanguageLyrics(nativeRes.syncedLyrics || nativeRes.plainLyrics, rawTitle, rawArtist);
+        if (natValid && renderLyricsPayload(tr, nativeRes)) {
+          lyricsMemCache.set(tr.videoId, nativeRes);
           return;
         }
       }
-
-      // 4. Only query native bridge on future APKs (build >= 57) that return verified official lyrics
-      const apkBuild = (() => {
-        try { return Number(JSON.parse(window.AndroidBridge?.getAppVersionInfo?.() || "{}").versionCode) || 0; } catch { return 0; }
-      })();
-      if (apkBuild >= 57 && !customTitle && window.AndroidBridge?.fetchLyricsWithId) {
-        const id = reqCounter++;
-        let nativeDone = false;
-        const nativeGuard = setTimeout(() => {
-          if (nativeDone) return;
-          nativeDone = true;
-          cbLyrics.delete(id);
-          if (myLyrSeq === lyrReqSeq && queue[currentIndex]?.videoId === tr.videoId) {
-            renderLyricsUnavailable(tr, "No verified lyrics found for this song. Tap Pick / Search Manually to choose a match.");
-          }
-        }, 6500);
-        cbLyrics.set(id, (res) => {
-          if (nativeDone) return;
-          nativeDone = true;
-          clearTimeout(nativeGuard);
-          if (myLyrSeq !== lyrReqSeq || queue[currentIndex]?.videoId !== tr.videoId) return;
-          if (res?.ok && (res.verified === true || scoreLyricsCandidate(res, cleaned, dur, rawTitle, rawArtist) > 0) && renderLyricsPayload(tr, res)) {
-            lyricsMemCache.set(tr.videoId, res);
-            return;
-          }
-          renderLyricsUnavailable(tr, "No verified lyrics found for this song. Tap Pick / Search Manually to choose a match.");
-        });
-        try {
-          window.AndroidBridge.fetchLyricsWithId(tr.videoId, cleaned.bareTitle || cleaned.title, cleaned.artist, dur, id);
-          return;
-        } catch {
-          clearTimeout(nativeGuard);
-          cbLyrics.delete(id);
-        }
+      if (jsSearchRes?.ok && renderLyricsPayload(tr, jsSearchRes)) {
+        lyricsMemCache.set(tr.videoId, jsSearchRes);
+        return;
+      }
+      if (ovhRes?.ok && renderLyricsPayload(tr, ovhRes)) {
+        lyricsMemCache.set(tr.videoId, ovhRes);
+        return;
       }
 
-      renderLyricsUnavailable(tr, "No verified lyrics found for this song. Tap Pick / Search Manually to choose a match.");
+      renderLyricsUnavailable(tr, "No lyrics found automatically. Tap Pick / Search Manually to choose a match.");
     }
 
     function syncLyrics(cur) {
@@ -7888,8 +7996,8 @@
       const open = $("playerSheet").classList.contains("open") || $("modalSheet").classList.contains("open") || karOpen || driveOpen || deskOpen;
       document.body.style.overflow = open ? "hidden" : "";
     }
-    function openSheet() { closeModal(); haptic("light"); if (queueDirty) { queueDirty = false; renderQueue(); } refreshSpotifyCarousel(); $("sheetDim").classList.add("open"); $("playerSheet").classList.add("open"); lockScroll(); const tr = queue[currentIndex]; if (tr?.videoId && !tr.isLocal && lyrVid !== tr.videoId) loadLyrics(tr); }
-    function closeSheet() { if (batchMode === "queue") exitBatchMode(); $("playerSheet").classList.remove("open"); $("sheetDim").classList.remove("open"); lockScroll(); }
+    function openSheet() { closeModal(); haptic("light"); if (queueDirty) { queueDirty = false; renderQueue(); } refreshSpotifyCarousel(); $("sheetDim").classList.add("open"); $("playerSheet").classList.add("open"); lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); const tr = queue[currentIndex]; if (tr?.videoId && !tr.isRadio && lyrVid !== tr.videoId) loadLyrics(tr); }
+    function closeSheet() { if (batchMode === "queue") exitBatchMode(); $("playerSheet").classList.remove("open"); $("sheetDim").classList.remove("open"); lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); }
     function openModal(title, fn) { $("modalTitle").textContent = title; const b = $("modalBody"); b.innerHTML = ""; fn(b); $("modalSheet").scrollTop = 0; $("modalDim").classList.add("open"); $("modalSheet").classList.add("open"); lockScroll(); }
     function closeModal() { $("modalSheet").classList.remove("open"); $("modalDim").classList.remove("open"); lockScroll(); }
 
@@ -7911,17 +8019,19 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // Auto-hide top & bottom bars smoothly on scroll
+    // Auto-hide top & bottom bars smoothly on scroll (rubber-band & overscroll jitter-proof)
     let lastY = 0, sTick = false;
     window.addEventListener("scroll", () => {
       if (sTick) return; sTick = true;
       requestAnimationFrame(() => {
-        const y = window.scrollY;
-        if (y > lastY + 14 && y > 72) {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const y = Math.max(0, Math.min(window.scrollY || 0, maxScroll));
+        const nearBottom = maxScroll > 120 && y >= maxScroll - 24;
+        if (!nearBottom && y > lastY + 16 && y > 76) {
           $("topbar").classList.add("hide-top");
           $("bottomDock").classList.add("hide-dock");
           $("miniPlayer").classList.add("dock-hidden");
-        } else if (y < lastY - 10 || y < 32) {
+        } else if (y < lastY - 12 || y < 32) {
           $("topbar").classList.remove("hide-top");
           $("bottomDock").classList.remove("hide-dock");
           $("miniPlayer").classList.remove("dock-hidden");
@@ -7929,6 +8039,37 @@
         lastY = y; sTick = false;
       });
     }, { passive: true });
+
+    // Smooth swipe-down-to-close on Modal Bottom Sheets (when scrolled to top)
+    (() => {
+      const ms = $("modalSheet");
+      if (!ms) return;
+      let sy = 0, st = 0, dy = 0, pulling = false;
+      ms.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1 || ms.scrollTop > 2 || e.target.closest("input, textarea, select")) return;
+        sy = e.touches[0].clientY; st = Date.now(); dy = 0; pulling = true;
+      }, { passive: true });
+      ms.addEventListener("touchmove", (e) => {
+        if (!pulling || e.touches.length !== 1) return;
+        const r = e.touches[0].clientY - sy;
+        if (r <= 4) { dy = 0; ms.style.transform = ""; return; }
+        if (ms.scrollTop > 2) { pulling = false; ms.style.transform = ""; return; }
+        ms.style.transition = "none";
+        dy = r;
+        ms.style.transform = `translate3d(0, ${dy}px, 0)`;
+      }, { passive: true });
+      const endM = (ok) => {
+        if (!pulling) return;
+        pulling = false;
+        const v = dy / Math.max(1, Date.now() - st);
+        ms.style.transition = "";
+        ms.style.transform = "";
+        if (ok && (dy > 88 || v > 0.52)) { haptic("light"); closeModal(); }
+        dy = 0;
+      };
+      ms.addEventListener("touchend", () => endM(true));
+      ms.addEventListener("touchcancel", () => endM(false));
+    })();
 
     // Swipe-down handle on Play Card
     (() => {
@@ -8347,7 +8488,7 @@
       haptic("light");
       const raw = $("otaUrlInput").value.trim();
       if (window.AndroidBridge?.setOtaBaseUrl) {
-        const st = JSON.parse(window.AndroidBridge.setOtaBaseUrl(raw) || "{}");
+        let st = {}; try { st = JSON.parse(window.AndroidBridge.setOtaBaseUrl(raw) || "{}"); } catch {}
         if (st.baseUrl) $("otaUrlInput").value = st.baseUrl;
         toast("OTA URL saved!");
       }
@@ -8481,11 +8622,11 @@
 
     $("searchForm").addEventListener("submit", (e) => { e.preventDefault(); haptic("light"); $("searchInput").blur(); runSearch($("searchInput").value); });
     document.querySelectorAll("#searchModeBar .seg-btn").forEach((b) => b.addEventListener("click", () => {
-      haptic("light"); searchMode = b.dataset.mode; localStorage.setItem("synctube_search_mode", searchMode); applySearchModeUI();
+      haptic("light"); searchMode = b.dataset.mode; safeSetStorage("synctube_search_mode", searchMode); applySearchModeUI();
       if ($("searchInput").value.trim()) runSearch($("searchInput").value);
     }));
     document.querySelectorAll("#searchSourceBar .seg-btn").forEach((b) => b.addEventListener("click", () => {
-      haptic("light"); searchSource = b.dataset.src || "all"; localStorage.setItem("synctube_search_source", searchSource); applySearchModeUI();
+      haptic("light"); searchSource = b.dataset.src || "all"; safeSetStorage("synctube_search_source", searchSource); applySearchModeUI();
       if ($("searchInput").value.trim()) runSearch($("searchInput").value);
     }));
     document.querySelectorAll("#moodChips .chip").forEach((c) => c.addEventListener("click", () => { haptic("light"); $("searchInput").value = c.dataset.q; runSearch(c.dataset.q); }));
@@ -8538,14 +8679,14 @@
     $("repBtn").addEventListener("click", () => {
       haptic("light");
       repeatMode = repeatMode === "off" ? "all" : (repeatMode === "all" ? "one" : "off");
-      localStorage.setItem("synctube_repeat", repeatMode); applyRepeatUI();
+      safeSetStorage("synctube_repeat", repeatMode); applyRepeatUI();
       toast({ off: "Repeat: OFF", all: "Repeat: ALL", one: "Repeat: ONE" }[repeatMode]);
     });
 
     $("shufBtn").addEventListener("click", () => {
       haptic("medium");
       if (isLockedForMe()) return toast("Room is locked by Host");
-      shuffleOn = !shuffleOn; localStorage.setItem("synctube_shuffle", String(shuffleOn)); applyShuffleUI();
+      shuffleOn = !shuffleOn; safeSetStorage("synctube_shuffle", String(shuffleOn)); applyShuffleUI();
       if (queue.length >= 2) {
         const cur = currentIndex >= 0 ? queue[currentIndex] : null;
         if (shuffleOn) {
@@ -8619,7 +8760,7 @@
     $("saveQBtn").addEventListener("click", () => { if (!queue.length) return toast("Queue is empty"); haptic("light"); openCreatePlModal(queue); });
 
     $("radioBtn").addEventListener("click", () => {
-      haptic("light"); autoplayRadio = !autoplayRadio; localStorage.setItem("synctube_autoplay", String(autoplayRadio)); applyRadioUI();
+      haptic("light"); autoplayRadio = !autoplayRadio; safeSetStorage("synctube_autoplay", String(autoplayRadio)); applyRadioUI();
       if (autoplayRadio && currentIndex >= queue.length - 1 && queue[currentIndex]) fetchRadio(queue[currentIndex], false);
     });
     $("clearQBtn").addEventListener("click", () => {
@@ -8629,6 +8770,7 @@
       const cnt = queue.length;
       captureQueueUndo(`Cleared ${cnt} track${cnt !== 1 ? "s" : ""} from Up Next`);
       clearAbLoop(true);
+      resetKaraokeVocalCutState(true);
       queue = []; currentIndex = -1;
       stopWebRadio(); clearTimeout(directAudioTimeout); directAudioSeq++; if (playingLocalMode) { playingLocalMode = false; playingNativeRemote = false; activeStreamLabel = ""; try { window.AndroidBridge?.localStop?.(); } catch {} setPlayIcons(false); }
       else if (playerReady) { holdGuard(600); player.stopVideo(); setPlayIcons(false); }
@@ -8675,7 +8817,7 @@
     $("saveNickBtn").addEventListener("click", () => {
       const v = $("nickInput").value.trim().slice(0, 20);
       if (!v) return toast("Enter nickname");
-      haptic("medium"); myNickname = v; localStorage.setItem("synctube_nickname", myNickname); renderStats(); writePresence(true); toast(`Saved: ${myNickname}`);
+      haptic("medium"); myNickname = v; safeSetStorage("synctube_nickname", myNickname); renderStats(); writePresence(true); toast(`Saved: ${myNickname}`);
     });
     $("chatForm").addEventListener("submit", (e) => { e.preventDefault(); sendChat($("chatInput").value); $("chatInput").value = ""; });
     $("sheetChatBtn").addEventListener("click", () => {
@@ -8696,7 +8838,13 @@
 
     $("artImg").addEventListener("error", () => {
       const ai = $("artImg");
-      if (ai.dataset.fb && ai.src !== ai.dataset.fb) ai.src = ai.dataset.fb;
+      if (ai.dataset.fb && ai.src !== ai.dataset.fb) {
+        ai.src = ai.dataset.fb;
+      } else {
+        if (ai.src !== LOCAL_ART_FALLBACK) ai.src = LOCAL_ART_FALLBACK;
+        ai.classList.remove("art-fading");
+        resetDynamicAccent();
+      }
     });
     [$("artPrevImg"), $("artNextImg")].forEach((el) => {
       if (!el) return;
@@ -8882,7 +9030,7 @@
     $("autoCacheToggle").addEventListener("change", () => {
       haptic("medium");
       autoCacheOn = $("autoCacheToggle").checked;
-      localStorage.setItem("synctube_auto_cache", String(autoCacheOn));
+      safeSetStorage("synctube_auto_cache", String(autoCacheOn));
       if (autoCacheOn) {
         toast("Auto Pre-Buffer Cache ON");
         if (isPlayingNow) scheduleNeighborPrebuffer(2000, true);
@@ -9017,7 +9165,7 @@
             if (it.hasLocalArt) old.hasLocalArt = true;
           }
         });
-        localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+        safeSetStorage("synctube_local_tracks", JSON.stringify(localTracks));
         renderLibrary();
         renderHome();
         toast(res.scanned ? `Found ${res.items.length} device tracks (${added} new)!` : `Added ${added} offline track${added !== 1 ? "s" : ""}!`);
@@ -9135,7 +9283,7 @@
     };
 
     function saveQueueSnapshotsStore() {
-      try { localStorage.setItem("synctube_queue_snapshots", JSON.stringify(queueSnapshots.slice(0, 8))); } catch {}
+      try { safeSetStorage("synctube_queue_snapshots", JSON.stringify(queueSnapshots.slice(0, 8))); } catch {}
     }
 
     function openQueueSnapshotsModal() {
@@ -9356,7 +9504,7 @@
       recentSearches = recentSearches.filter((x) => x.toLowerCase() !== clean.toLowerCase());
       recentSearches.unshift(clean);
       if (recentSearches.length > 6) recentSearches = recentSearches.slice(0, 6);
-      localStorage.setItem("synctube_recent_searches", JSON.stringify(recentSearches));
+      safeSetStorage("synctube_recent_searches", JSON.stringify(recentSearches));
       renderRecentSearches();
     }
     $("clearRecentSearchBtn").addEventListener("click", () => {
@@ -9440,7 +9588,7 @@
       lastResumeSaveAt = now;
       const safePos = (pos > 5 && pos < dur - 8) ? Math.floor(pos) : 0;
       resumePosObj = { videoId: tr.videoId, position: safePos, updatedAt: now };
-      try { localStorage.setItem("synctube_resume_pos", JSON.stringify(resumePosObj)); } catch {}
+      try { safeSetStorage("synctube_resume_pos", JSON.stringify(resumePosObj)); } catch {}
     }
 
     function resetDynamicAccent() {
@@ -9512,7 +9660,7 @@
     $("dynColorSw").addEventListener("change", () => {
       haptic("medium");
       dynamicColorsOn = $("dynColorSw").checked;
-      localStorage.setItem("synctube_dyn_colors", String(dynamicColorsOn));
+      safeSetStorage("synctube_dyn_colors", String(dynamicColorsOn));
       if (dynamicColorsOn) {
         extractDynamicAccentFromImg($("artImg"));
         toast("Dynamic Cover Colors ON");
@@ -9565,7 +9713,7 @@
       curLrcOffset = reset ? 0 : Math.max(-2.5, Math.min(2.5, Math.round((curLrcOffset + delta) * 4) / 4));
       if (lyrVid) {
         lrcOffsets[lyrVid] = curLrcOffset;
-        localStorage.setItem("synctube_lrc_offsets", JSON.stringify(lrcOffsets));
+        safeSetStorage("synctube_lrc_offsets", JSON.stringify(lrcOffsets));
       }
       updateLrcOffsetUI();
       activeLrc = -1;
@@ -9648,6 +9796,9 @@
         else runManualFetch();
 
         box.querySelector("#goManLyrBtn").addEventListener("click", runManualFetch);
+        [box.querySelector("#manLyrTitle"), box.querySelector("#manLyrArtist")].forEach((inp) => {
+          inp?.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); runManualFetch(); } });
+        });
         box.querySelector("#clearLyrOvrBtn").addEventListener("click", () => {
           haptic("light");
           saveLyricsOverride(tr.videoId, null);
@@ -9785,7 +9936,7 @@
         box.querySelectorAll("#qThemeRow .q-theme-btn").forEach((b) => b.addEventListener("click", () => {
           haptic("light");
           selectedQuoteTheme = b.dataset.qt || "coral";
-          localStorage.setItem("synctube_quote_theme", selectedQuoteTheme);
+          safeSetStorage("synctube_quote_theme", selectedQuoteTheme);
           box.querySelectorAll("#qThemeRow .q-theme-btn").forEach((x) => x.classList.toggle("active", x === b));
         }));
         box.querySelector("#goShareQuoteBtn").addEventListener("click", () => {
@@ -9864,7 +10015,7 @@
             topArts[0] ? `Top Artist: ${topArts[0][0]}` : "Discovering new sounds",
             topSong ? `Top Track: ${topSong.title}` : ""
           ].filter(Boolean).join("\n");
-          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v23.2 Karaoke Studio");
+          renderQuoteCardAndShare(lines, `${myNickname || "My"} Music Recap`, "Music v23.3 Ultra Smooth");
         });
       });
     }
@@ -9964,7 +10115,7 @@
       btn.addEventListener("click", () => {
         haptic("light");
         libSort = btn.dataset.sort || "recent";
-        localStorage.setItem("synctube_lib_sort", libSort);
+        safeSetStorage("synctube_lib_sort", libSort);
         renderLibrary();
       });
     });
@@ -10025,7 +10176,7 @@
 
     // 2. Family Song Inbox (Dedications — zero interruption!)
     function saveFamilyInbox() {
-      try { localStorage.setItem("synctube_family_inbox", JSON.stringify(familyInbox.slice(0, 25))); } catch {}
+      try { safeSetStorage("synctube_family_inbox", JSON.stringify(familyInbox.slice(0, 25))); } catch {}
     }
 
     function mergeRemoteInbox(items, notifyNew = false) {
@@ -10196,7 +10347,7 @@
       b.addEventListener("click", () => {
         haptic("light");
         localViewMode = b.dataset.lv || "songs";
-        localStorage.setItem("synctube_local_view", localViewMode);
+        safeSetStorage("synctube_local_view", localViewMode);
         renderLibrary();
       });
     });
@@ -10277,7 +10428,7 @@
     $("vinylModeSw").addEventListener("change", () => {
       haptic("medium");
       vinylModeOn = $("vinylModeSw").checked;
-      localStorage.setItem("synctube_vinyl_mode", String(vinylModeOn));
+      safeSetStorage("synctube_vinyl_mode", String(vinylModeOn));
       applyVinylModeUI();
       toast(vinylModeOn ? "Spinning Vinyl Mode ON" : "Classic Square Art ON");
     });
@@ -10365,7 +10516,7 @@
     $("restoreFoldersBtn").addEventListener("click", () => {
       haptic("medium");
       hiddenLocalFolders.clear();
-      localStorage.setItem("synctube_hidden_folders", "[]");
+      safeSetStorage("synctube_hidden_folders", "[]");
       renderLibrary();
       toast("All hidden offline folders restored!");
     });
@@ -10433,7 +10584,7 @@
       if (!fixedSoundLevel) {
         refreshFx();
         fixedSoundLevel = audioFx.soundLevel || "bal_bass";
-        localStorage.setItem("synctube_fixed_sound_level", fixedSoundLevel);
+        safeSetStorage("synctube_fixed_sound_level", fixedSoundLevel);
       }
       applyTrackAudioContext(queue[currentIndex] || null);
       $("btProfileBadge").textContent = audioFx.outputDeviceName || audioFx.outputDevice || "Phone Speaker";
@@ -10614,7 +10765,7 @@
         const removeKeys = new Set(batchSelected);
         if (isSh) {
           sharedLiked = sharedLiked.filter((t, i) => !removeKeys.has(t.videoId || String(i)));
-          localStorage.setItem("synctube_shared_liked", JSON.stringify(sharedLiked));
+          safeSetStorage("synctube_shared_liked", JSON.stringify(sharedLiked));
           pushCloudLibrary("shared");
         } else {
           likedSongs = likedSongs.filter((t, i) => !removeKeys.has(t.videoId || String(i)));
@@ -10641,7 +10792,7 @@
     $("lrcSizeBtn").addEventListener("click", () => {
       haptic("light");
       lrcSize = lrcSize === "sm" ? "md" : (lrcSize === "md" ? "lg" : "sm");
-      localStorage.setItem("synctube_lrc_size", lrcSize);
+      safeSetStorage("synctube_lrc_size", lrcSize);
       applyLrcSizeUI();
     });
     $("lrcVerseBtn").addEventListener("click", () => {
@@ -11486,7 +11637,7 @@
           haptic("medium");
           const rec = { id: "rad_c_" + Date.now().toString(36), name: nm, freq: "Custom FM", tag: "Custom Stream", urls: [u], url: u };
           customRadioStations.unshift(rec);
-          localStorage.setItem("synctube_custom_radio", JSON.stringify(customRadioStations.slice(0, 12)));
+          safeSetStorage("synctube_custom_radio", JSON.stringify(customRadioStations.slice(0, 12)));
           renderLiveRadioHome();
           closeModal();
           playLiveRadioStation(rec);
@@ -11714,7 +11865,7 @@
           const curIdx = localTracks.findIndex((x) => x.localUri === lt.localUri);
           if (curIdx >= 0) localTracks.splice(curIdx, 1);
           else if (origIdx >= 0 && origIdx < localTracks.length) localTracks.splice(origIdx, 1);
-          localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+          safeSetStorage("synctube_local_tracks", JSON.stringify(localTracks));
           renderLibrary();
           updateNowPlayingDownloadBtn();
           closeModal();
@@ -11727,7 +11878,7 @@
             cbDeleteLocal.set(id, (res) => {
               const curIdx = localTracks.findIndex((x) => x.localUri === lt.localUri);
               if (curIdx >= 0) localTracks.splice(curIdx, 1);
-              localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+              safeSetStorage("synctube_local_tracks", JSON.stringify(localTracks));
               renderLibrary();
               updateNowPlayingDownloadBtn();
               toast(res?.deleted ? "Deleted file from storage!" : "Removed from list");
@@ -11736,7 +11887,7 @@
           } else {
             const curIdx = localTracks.findIndex((x) => x.localUri === lt.localUri);
             if (curIdx >= 0) localTracks.splice(curIdx, 1);
-            localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+            safeSetStorage("synctube_local_tracks", JSON.stringify(localTracks));
             renderLibrary();
           }
           closeModal();
@@ -11770,7 +11921,7 @@
         if (it.hasLocalArt && it.videoId) cachedArtSet.add(it.videoId);
         localTracks = localTracks.filter((x) => x.localUri !== it.localUri && x.sourceVideoId !== tr.videoId);
         localTracks.unshift(it);
-        localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+        safeSetStorage("synctube_local_tracks", JSON.stringify(localTracks));
         packOfflineLyricsForTrack(tr, it.videoId);
         scheduleMediaBrowserCatalogSync();
         updateRowDownloadButtons(tr.videoId);
@@ -12065,7 +12216,7 @@
       if (!stationId || !url || !/^https:\/\//i.test(url)) return;
       if (fmFastMirrorMap[stationId] === url) return;
       fmFastMirrorMap[stationId] = url;
-      try { localStorage.setItem("synctube_fm_fast_urls", JSON.stringify(fmFastMirrorMap)); } catch {}
+      try { safeSetStorage("synctube_fm_fast_urls", JSON.stringify(fmFastMirrorMap)); } catch {}
     }
 
     async function packOfflineLyricsForTrack(tr, localVid) {
@@ -12101,7 +12252,7 @@
               .slice(0, keys.length - 120)
               .forEach((k) => delete offlineLyricsPack[k]);
           }
-          localStorage.setItem("synctube_offline_lyrics", JSON.stringify(offlineLyricsPack));
+          safeSetStorage("synctube_offline_lyrics", JSON.stringify(offlineLyricsPack));
         }
       } catch {}
     }
@@ -12228,7 +12379,6 @@
 
     // Hook visualizer lifecycle cleanly into playback, sheet, and visibility changes
     document.addEventListener("visibilitychange", updateLiveVisualizerLoop);
-    setInterval(updateLiveVisualizerLoop, 600);
 
     // 1-Tap Batch 320k Offline Download Queue (Playlists, Albums & Liked Songs)
     function updateBatchDlBanner() {
@@ -12272,7 +12422,7 @@
           if (it.hasLocalArt && it.videoId) cachedArtSet.add(it.videoId);
           localTracks = localTracks.filter((x) => x.localUri !== it.localUri && x.sourceVideoId !== tr.videoId);
           localTracks.unshift(it);
-          localStorage.setItem("synctube_local_tracks", JSON.stringify(localTracks));
+          safeSetStorage("synctube_local_tracks", JSON.stringify(localTracks));
           packOfflineLyricsForTrack(tr, it.videoId);
         }
         batchDlDone++;
@@ -12343,7 +12493,7 @@
       smartBtEl.addEventListener("change", () => {
         haptic("light");
         smartBtTriggerOn = smartBtEl.checked;
-        localStorage.setItem("synctube_smart_bt", String(smartBtTriggerOn));
+        safeSetStorage("synctube_smart_bt", String(smartBtTriggerOn));
         toast(smartBtTriggerOn ? "Smart Bluetooth Car/Woofer Trigger ON" : "Smart Bluetooth Trigger OFF");
       });
     }

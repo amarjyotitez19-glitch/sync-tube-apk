@@ -1,6 +1,6 @@
 {
-  "version": "23.2",
-  "build": 76,
-  "notes": "v23.2 Karaoke Studio (Instant OTA): 1) Real-Time Web Audio API Mid-Side (L - R) 100% Center Vocal Eliminator with 155 Hz Sub-Bass Keeper + Multi-Source Studio Karaoke Finder (Piped/Invidious YouTube + JioSaavn + fast 3.8s failover); 2) Removed duplicate Lyrics button from Play Card for a clean 5-pill single line (Karaoke | EQ | Loud | Sleep | Save); 3) Removed per-song & per-device auto sound-level switching \u2014 your chosen Sound Level now stays strictly FIXED across all songs and devices until you manually change it!",
+  "version": "23.3",
+  "build": 77,
+  "notes": "v23.3 Ultra Smooth + Lyrics Engine 3.0 (Instant OTA): 1) Fixed 'Failed to find lyrics' with a fast 5-source waterfall (LRCLIB Exact + Full-Text FTS5 + JioSaavn Official Lyrics for all tracks + Lyrics.ovh + Native Bridge) and smart composer/singer + Indic spelling matching; 2) Offline/downloaded tracks now auto-load packed or online lyrics; 3) Fixed ghost audio when removing the last queue item, fixed Prev/lyrics-seek during Mid-Side Karaoke, and eliminated stuck dimmed album art; 4) Removed 600ms background polling timer, added overscroll-proof auto-hide bars, 120Hz swipe-down modals, and crash-safe storage writes.",
   "url": "index.html"
 }
