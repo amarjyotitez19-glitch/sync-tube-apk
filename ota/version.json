@@ -1,6 +1,6 @@
 {
-  "version": "23.3",
-  "build": 77,
-  "notes": "v23.3 Ultra Smooth + Lyrics Engine 3.0 (Instant OTA): 1) Fixed 'Failed to find lyrics' with a fast 5-source waterfall (LRCLIB Exact + Full-Text FTS5 + JioSaavn Official Lyrics for all tracks + Lyrics.ovh + Native Bridge) and smart composer/singer + Indic spelling matching; 2) Offline/downloaded tracks now auto-load packed or online lyrics; 3) Fixed ghost audio when removing the last queue item, fixed Prev/lyrics-seek during Mid-Side Karaoke, and eliminated stuck dimmed album art; 4) Removed 600ms background polling timer, added overscroll-proof auto-hide bars, 120Hz swipe-down modals, and crash-safe storage writes.",
+  "version": "23.4",
+  "build": 78,
+  "notes": "v23.4 Universal Lyrics Engine 4.0 (Instant OTA): 1) Fixed Gurmukhi/wrong-script lyrics bug (e.g. Akhiyaan Gulaab) with Script-Aware Ranking (+85 Roman priority, Gurmukhi guard) + built-in Indic-to-Roman transliterator (Gurmukhi, Devanagari & Bengali/Assamese) + 1-tap Roman/Native toggle in Lyrics toolbar; 2) Fixed LRCLIB HTTP 429 rate-limit failures by switching to 1 smart multi-variant query; 3) Expanded to a 6-source universal waterfall (LRCLIB + Clashgram Synced + Lyrica Genius/Musixmatch/Apple/YT + JioSaavn Official + Native Bridge + Lyrics.ovh); 4) Fixed 'Artist - Song' parsing for T-Series/label uploads + added Paste Custom Lyrics inside Pick/Fix.",
   "url": "index.html"
 }
