@@ -2921,7 +2921,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v23.4 Universal Lyrics</span>
+          <span class="sec-sub">v23.5 Ultimate Engine</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -3098,7 +3098,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.4</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.5</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -3116,7 +3116,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.4</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.5</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -3233,7 +3233,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.4 (Build 78) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.5 (Build 79) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3884,8 +3884,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "23.4", OTA_UI_BUILD = 78;
-    let localVer = { versionCode: 78, versionName: "23.4" };
+    const OTA_UI_VER = "23.5", OTA_UI_BUILD = 79;
+    let localVer = { versionCode: 79, versionName: "23.5" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -5959,7 +5959,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.4`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.5`;
     }
 
     function renderHome() {
@@ -6551,7 +6551,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "23.4", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "23.5", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -7148,7 +7148,7 @@
       const tbl = INDIC_TABLES[scriptKey];
       if (!tbl) return line;
       const nuktaMap = { "\u0915\u093c":"q","\u0916\u093c":"kh","\u0917\u093c":"gh","\u091c\u093c":"z","\u0921\u093c":"r","\u0922\u093c":"rh","\u092b\u093c":"f","\u0a16\u0a3c":"kh","\u0a17\u0a3c":"gh","\u0a1c\u0a3c":"z","\u0a2b\u0a3c":"f","\u0a38\u0a3c":"sh" };
-      const inh = scriptKey === "bengali" ? "o" : "a";
+      const inh = "a";
       let out = "", doubleNext = false;
       const chars = Array.from(String(line || ""));
       for (let i = 0; i < chars.length; i++) {
@@ -7792,14 +7792,28 @@
         }
       };
 
+      const curVid = queue[currentIndex]?.videoId || "";
+      const pNatCand = window.AndroidBridge?.searchLyricsCandidatesNative
+        ? new Promise((resolve) => {
+            const id = reqCounter++;
+            let done = false;
+            const guard = setTimeout(() => { if (!done) { done = true; cbLyrics.delete(id); resolve(null); } }, 6500);
+            cbLyrics.set(id, (res) => { if (!done) { done = true; clearTimeout(guard); resolve(res?.items || null); } });
+            try { window.AndroidBridge.searchLyricsCandidatesNative(curVid, title, artist || "", id); }
+            catch { clearTimeout(guard); cbLyrics.delete(id); resolve(null); }
+          })
+        : Promise.resolve(null);
+
       const qFull = `${title} ${artist || ""}`.trim();
-      const [lrc1, lrc2, clash, lyrica, jsHit] = await Promise.allSettled([
+      const [natCands, lrc1, lrc2, clash, lyrica, jsHit] = await Promise.allSettled([
+        pNatCand,
         qFull ? fetchJsonTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(qFull)}`, 4800) : null,
         (title && artist) ? fetchJsonTimeout(`https://lrclib.net/api/search?track_name=${encodeURIComponent(title)}`, 4800) : null,
         fetchClashgramLyrics(title, artist),
         fetchLyricaApiLyrics(title, artist),
         fetchJioSaavnLyricsBySearch(title, artist)
       ]);
+      if (natCands.status === "fulfilled") pushArr(natCands.value);
       if (lrc1.status === "fulfilled") pushArr(lrc1.value);
       if (lrc2.status === "fulfilled") pushArr(lrc2.value);
       for (const extra of [clash, lyrica, jsHit]) {
@@ -7937,7 +7951,42 @@
       const cleaned = cleanLyricsQuery(rawTitle, rawArtist);
       const cleanT = cleaned.bareTitle || cleaned.title;
 
-      // 3. Stage A (Fast Parallel): LRCLIB (1 smart call) + Clashgram Synced + JioSaavn Direct
+      // 3. NATIVE-FIRST 7-SOURCE ENGINE (APK Build >= 79): Zero-CORS YouTube Music + Shazam + JioSaavn + LRCLIB + Clashgram + Captions!
+      const apkBuild = (() => {
+        try { return Number(JSON.parse(window.AndroidBridge?.getAppVersionInfo?.() || "{}").versionCode) || 0; } catch { return 0; }
+      })();
+      if (apkBuild >= 79 && window.AndroidBridge?.fetchLyricsWithId) {
+        const nativeRes = await new Promise((resolve) => {
+          const id = reqCounter++;
+          let done = false;
+          const guard = setTimeout(() => {
+            if (done) return;
+            done = true;
+            cbLyrics.delete(id);
+            resolve({ ok: false });
+          }, 7200);
+          cbLyrics.set(id, (res) => {
+            if (done) return;
+            done = true;
+            clearTimeout(guard);
+            resolve(res || { ok: false });
+          });
+          try {
+            window.AndroidBridge.fetchLyricsWithId(customTitle ? "" : tr.videoId, cleanT, cleaned.artist, dur, id);
+          } catch {
+            clearTimeout(guard);
+            cbLyrics.delete(id);
+            resolve({ ok: false });
+          }
+        });
+        if (myLyrSeq !== lyrReqSeq || queue[currentIndex]?.videoId !== tr.videoId) return;
+        if (nativeRes?.ok && (nativeRes.syncedLyrics || nativeRes.plainLyrics) && renderLyricsPayload(tr, nativeRes)) {
+          if (!customTitle) lyricsMemCache.set(tr.videoId, nativeRes);
+          return;
+        }
+      }
+
+      // 3b. Stage A Web (OTA fallback for older APKs or if native missed): LRCLIB + Clashgram + JioSaavn Direct
       const pLrc = fetchVerifiedWebLyrics(cleaned, dur, rawTitle, rawArtist);
       const pClash = fetchClashgramLyrics(cleanT, cleaned.artist);
       const pJsDirect = (!customTitle && String(tr.videoId || "").startsWith("js_"))
@@ -13106,6 +13155,7 @@
 
     function resetKaraokeVocalCutState(silent = true) {
       karCutSeq++;
+      try { window.AndroidBridge?.setKaraokeVocalCut?.(false); } catch {}
       karCutBusy = false;
       karCutActive = false;
       karCutMode = "";
@@ -13354,13 +13404,38 @@
       if (karCutBusy) return;
       haptic("medium");
 
-      // Toggle OFF -> Restore Original Vocals at exact timestamp
+      // Toggle OFF -> Restore Original Vocals at exact timestamp (0ms instant when using native 64-bit PCM!)
       if (karCutActive && karCutForVid === tr.videoId) {
+        if (playingLocalMode && !playingKarWebAudio && karCutMode === "web_midside" && window.AndroidBridge?.setKaraokeVocalCut) {
+          try { window.AndroidBridge.setKaraokeVocalCut(false); } catch {}
+          karCutActive = false;
+          karCutMode = "";
+          karCutForVid = "";
+          updateKaraokeCutUI();
+          updateQualityUI();
+          toast("Karaoke OFF — Original Vocals Restored");
+          return;
+        }
         const curPos = getActivePosDur().pos || 0;
         resetKaraokeVocalCutState(false);
         playSwappedAudioStream(tr, curPos, false);
         toast("Original Vocals Restored");
         return;
+      }
+
+      // ENGINE 0 (Build 79+ Native 64-bit PCM): Instant 0ms Mid-Side 100% Vocal Cut on ExoPlayer — ZERO reload, ZERO CORS, works offline!
+      if (playingLocalMode && !playingWebRadio && window.AndroidBridge?.setKaraokeVocalCut) {
+        try {
+          if (window.AndroidBridge.setKaraokeVocalCut(true)) {
+            karCutActive = true;
+            karCutMode = "web_midside";
+            karCutForVid = tr.videoId;
+            updateKaraokeCutUI();
+            updateQualityUI();
+            toast("Karaoke ON — 100% Vocal Cut (64-bit Live PCM)");
+            return;
+          }
+        } catch {}
       }
 
       const mySeq = ++karCutSeq;
