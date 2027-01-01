@@ -2956,7 +2956,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v23.6 Studio Pro</span>
+          <span class="sec-sub">v23.7 Reference Audio</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -3133,7 +3133,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.6</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.7</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -3151,7 +3151,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.6</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.7</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -3268,7 +3268,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.6 (Build 80) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.7 (Build 81) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3921,8 +3921,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "23.6", OTA_UI_BUILD = 80;
-    let localVer = { versionCode: 80, versionName: "23.6" };
+    const OTA_UI_VER = "23.7", OTA_UI_BUILD = 81;
+    let localVer = { versionCode: 81, versionName: "23.7" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -5996,7 +5996,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.6`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.7`;
     }
 
     function renderHome() {
@@ -6588,7 +6588,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "23.6", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "23.7", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -6657,7 +6657,7 @@
         audioFx.loudnessBoost = next;
         refreshFx();
       }
-      toast(next ? "Loudness Boost ON (+2.2 dB Clean)" : "Loudness Boost OFF");
+      toast(next ? "Loudness Boost ON (+2.8 dB Clean)" : "Loudness Boost OFF");
     }
 
     $("loudBtn").addEventListener("click", toggleLoudnessBoost);
@@ -6678,8 +6678,8 @@
 
           <div class="eq-graph-box">
             <div class="eq-graph-head">
-              <span id="eqGraphLbl">Live 7-Stage Subtractive Curve</span>
-              <span id="eqGuardPill" style="color:var(--green);">Sub-120Hz Guard</span>
+              <span id="eqGraphLbl">Live 6-Stage Reference Curve</span>
+              <span id="eqGuardPill" style="color:var(--green);">Zero-Pump 64-Bit</span>
             </div>
             <svg id="eqCurveSvg" class="eq-graph-svg" viewBox="0 0 300 84" preserveAspectRatio="none">
               <defs>
@@ -6724,7 +6724,7 @@
 
           <div class="toggle-row" style="border-top:1px solid var(--border);padding-top:11px;">
             <div>
-              <div style="font-size:0.88rem;font-weight:750;">Loudness Boost (+2.2 dB Clean)</div>
+              <div style="font-size:0.88rem;font-weight:750;">Loudness Boost (+2.8 dB Clean)</div>
               <div class="sec-sub" style="margin-top:2px;">Increases overall sound volume cleanly for earphones &amp; headphones with zero distortion</div>
             </div>
             <label class="switch"><input type="checkbox" id="loudSw" ${curLoud ? "checked" : ""} /><span class="slider"></span></label>
@@ -6794,10 +6794,10 @@
           const bT = Number(audioFx.bassTrim || 0), vT = Number(audioFx.vocalTrim || 0), tT = Number(audioFx.trebleTrim || 0);
           const base = isPureNow
             ? [0, 0, 0, 0, 0, 0, 0, 0]
-            : (lvl === "low_bass" ? [-2.2, -2.8, -1.4, -1.6, -0.8, 0.2, 1.4, 4.2]
-              : (lvl === "high_bass" ? [-1.0, 2.2, 0.8, -2.6, -2.8, -0.6, 1.8, 4.8]
-                : (lvl === "hyper_bass" ? [-1.8, 4.6, 2.0, -4.8, -6.2, -1.4, 2.6, 5.2]
-                  : [-0.8, 0.0, 0.0, -1.8, -1.4, 0.0, 1.5, 4.5])));
+            : (lvl === "low_bass" ? [-2.0, -2.6, -1.2, -1.8, -0.8, 0.2, 1.8, 5.4]
+              : (lvl === "high_bass" ? [1.8, 2.4, 0.8, -2.0, -1.6, 0.0, 1.8, 5.8]
+                : (lvl === "hyper_bass" ? [3.0, 3.8, 1.4, -2.4, -2.0, 0.0, 2.0, 6.0]
+                  : [0.0, 0.0, 0.0, -1.8, -1.2, 0.2, 1.8, 5.6])));
           const ptsDb = isPureNow ? base : [
             base[0] + bT * 0.35,
             Math.max(-6.5, Math.min(6.5, base[1] + bT)),
@@ -6876,7 +6876,7 @@
           const on = ev.target.checked;
           if (window.AndroidBridge?.setLoudnessBoost) refreshFx(window.AndroidBridge.setLoudnessBoost(on));
           else { audioFx.loudnessBoost = on; refreshFx(); }
-          toast(on ? "Loudness Boost ON (+2.2 dB Clean)" : "Loudness Boost OFF");
+          toast(on ? "Loudness Boost ON (+2.8 dB Clean)" : "Loudness Boost OFF");
         });
 
         box.querySelector("#pureSongSw").addEventListener("change", () => {
@@ -10962,6 +10962,12 @@
 
     // Stage 2 (~110ms after first paint): Sync audio/theme metadata (YT IFrame loads lazily ONLY on web fallback -> 0 startup jump!)
     setTimeout(() => {
+      try {
+        if (!localStorage.getItem("synctube_v237_audiofix")) {
+          localStorage.setItem("synctube_v237_audiofix", "1");
+          window.AndroidBridge?.setVolumeLeveling?.(false);
+        }
+      } catch {}
 
       try {
         if (window.AndroidBridge?.getAppVersionInfo) {
