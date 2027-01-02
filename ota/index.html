@@ -115,7 +115,8 @@
     input, textarea { user-select: text; }
     button { touch-action: manipulation; }
     .topbar, .mini, .dock { contain: layout style; transform: translate3d(0, 0, 0); }
-    .player-sheet:not(.open), .karaoke:not(.open), .drive-overlay:not(.open), .desk-overlay:not(.open), .modal:not(.open) { visibility: hidden; }
+    .player-sheet:not(.open), .karaoke:not(.open), .drive-overlay:not(.open), .desk-overlay:not(.open), .modal:not(.open) { visibility: hidden; will-change: auto; }
+    .player-sheet:not(.open) .ambient-bg, .karaoke:not(.open) .ambient-bg, .drive-overlay:not(.open) .ambient-bg, .desk-overlay:not(.open) .ambient-bg { display: none; }
     .player-sheet, .karaoke, .drive-overlay, .desk-overlay, .modal { transition: transform 0.34s var(--spring), opacity 0.22s ease, visibility 0.34s; }
 
     /* Spatial Aura */
@@ -639,12 +640,14 @@
       bottom: 0;
       left: 0;
       height: 2.5px;
-      width: 0%;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
       background: linear-gradient(90deg, #fe4428, #ff8777);
-      transition: width 0.35s linear;
+      transition: transform 0.35s linear;
     }
     .mini-img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; background: #1a1f2e; flex-shrink: 0; cursor: pointer; }
-    .mini-meta { flex: 1; min-width: 0; cursor: pointer; }
+    .mini-meta { flex: 1; min-width: 0; cursor: pointer; position: relative; overflow: hidden; height: 38px; }
     .mini-t { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mini-s { font-size: 0.71rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mini-btn {
@@ -887,16 +890,18 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .viz { display: flex; align-items: flex-end; gap: 3px; height: 24px; }
+    .viz { display: flex; align-items: flex-end; gap: 3px; height: 24px; contain: layout style paint; }
     .viz span {
       width: 3.5px;
-      height: 5px;
+      height: 24px;
       border-radius: 99px;
       background: linear-gradient(180deg, #ff9687, #fe4428);
       opacity: 0.42;
+      transform-origin: bottom center;
+      transform: scaleY(0.22);
     }
     .viz.on span { opacity: 0.96; animation: vizD var(--d, 0.56s) ease-in-out var(--dl, 0s) infinite alternate; }
-    @keyframes vizD { 0% { height: 5px; } 100% { height: var(--h, 22px); } }
+    @keyframes vizD { 0% { transform: scaleY(0.20); } 100% { transform: scaleY(0.96); } }
     .art-tag {
       font-size: 0.65rem;
       font-weight: 750;
@@ -2164,7 +2169,6 @@
     .player-wrap.vinyl-mode.paused .vinyl-arm { transform: rotate(-2deg); }
 
     /* Exact Spotify Mini-Player Inner Text Carousel */
-    .mini-meta { position: relative; overflow: hidden; height: 38px; }
     .mini-track {
       position: relative;
       width: 100%;
@@ -2677,13 +2681,16 @@
       gap: 4px;
       height: 22px;
       padding-top: 2px;
+      contain: layout style paint;
     }
     .fm-viz-bar span {
       width: 4px;
-      height: 5px;
+      height: 22px;
       border-radius: 99px;
       background: rgba(255, 255, 255, 0.88);
       opacity: 0.36;
+      transform-origin: bottom center;
+      transform: scaleY(0.22);
     }
     .fm-viz-bar.on span {
       opacity: 0.94;
@@ -2806,7 +2813,8 @@
     .viz.live-pcm span, .fm-viz-bar.live-pcm span {
       animation: none !important;
       opacity: 0.96;
-      transition: height 75ms linear;
+      will-change: transform;
+      transition: transform 70ms linear;
     }
     .batch-dl-pill {
       position: fixed;
@@ -2960,7 +2968,7 @@
       <div class="glass-card" style="gap:10px;">
         <div class="sec-head">
           <h3>Listening Pulse</h3>
-          <span class="sec-sub">v23.8 Ultra Stable</span>
+          <span class="sec-sub">v23.9 Ultra Smooth</span>
         </div>
         <div class="stats-row">
           <div class="stat-tile"><div id="stPlays" class="stat-num">0</div><div class="stat-lbl">Plays</div></div>
@@ -3137,7 +3145,7 @@
           <div id="profileAv" class="profile-av">U</div>
           <div style="min-width:0;flex:1;">
             <div id="profileName" style="font-size:1.06rem;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listener</div>
-            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.8</div>
+            <div id="profileSummary" class="sec-sub" style="margin-top:2px;">0 plays · 0m listened · v23.9</div>
           </div>
           <button id="openRecapBtn" class="btn-ghost btn-sm" style="flex-shrink:0;">Music Recap</button>
         </div>
@@ -3155,7 +3163,7 @@
       </div>
       <div class="glass-card">
         <div class="sec-head">
-          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.8</span></h3>
+          <h3>Private Room Sync <span style="font-size:0.72rem;color:var(--accent-2);font-weight:800;">v23.9</span></h3>
           <span id="roomTag" class="sec-sub">Not Connected</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -3272,7 +3280,7 @@
         <div class="sec-head">
           <div>
             <h3>Instant OTA Updates</h3>
-            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.8 (Build 82) · Active</div>
+            <div id="otaStatus" class="sec-sub" style="margin-top:2px;">OTA v23.9 (Build 83) · Active</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -3528,7 +3536,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
           <span id="eqLbl">Bal Bass</span>
         </button>
-        <button id="loudBtn" class="act-pill" title="Clean distortion-free volume boost (+2.2 dB)">
+        <button id="loudBtn" class="act-pill" title="Clean distortion-free volume boost (+2.8 dB)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           <span id="loudLbl">Loud</span>
         </button>
@@ -3765,7 +3773,7 @@
     let clientId = localStorage.getItem("synctube_cid");
     if (!clientId) {
       clientId = "u_" + Math.random().toString(36).slice(2, 10);
-      localStorage.setItem("synctube_cid", clientId);
+      safeSetStorage("synctube_cid", clientId);
     }
 
     function safeSetStorage(k, val) {
@@ -3868,9 +3876,12 @@
     let vinylModeOn = localStorage.getItem("synctube_vinyl_mode") === "true";
     let pinnedPlIds = new Set(loadJSON("synctube_pinned_pls", []));
     let hiddenLocalFolders = new Set(loadJSON("synctube_hidden_folders", []));
-    let carouselAnimating = false, carouselTimer = null, carouselSeq = 0;
+    let carouselAnimating = false, carouselTimer = null, carouselSeq = 0, lastCarouselSwipeAt = 0;
     let fmSwipeTimer = null, fmSwipeSeq = 0, fmTuneDebounceTimer = null;
     let miniSwipeTimer = null, miniSwipeSeq = 0;
+    let seekSafetyTimer = null;
+    let accentCanvas = null, accentCtx = null;
+    const accentColorCache = new Map();
     let deskOpen = false, deskDimOn = false, deskClockTimer = null;
     let localViewMode = localStorage.getItem("synctube_local_view") || "songs"; // "songs" | "albums" | "artists" | "folders"
     let familyInbox = loadJSON("synctube_family_inbox", []);
@@ -3927,8 +3938,8 @@
     const cbDownload = new Map(), cbDeleteLocal = new Map(), activeDownloads = new Map();
     let dlSettings = { configured: false, label: 'Default (Music/MusicApp)', isSdCard: false, treeUri: '' };
     let counterpartSeq = 0;
-    const OTA_UI_VER = "23.8", OTA_UI_BUILD = 82;
-    let localVer = { versionCode: 82, versionName: "23.8" };
+    const OTA_UI_VER = "23.9", OTA_UI_BUILD = 83;
+    let localVer = { versionCode: 83, versionName: "23.9" };
 
     const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
     let batchMode = "";
@@ -4794,18 +4805,20 @@
     }
     window.onYouTubeIframeAPIReady = () => { ytApiReady = true; initPlayer(); };
     // Deferred post-first-paint so YouTube iframe_api NEVER delays app opening!
-    let ytApiStarted = false;
+    let ytApiStarted = false, ytRetryInt = null;
     function startYtApiDeferred() {
       if (ytApiStarted) return;
       ytApiStarted = true;
       loadYtApi();
+      if (!ytRetryInt) {
+        ytRetryInt = setInterval(() => {
+          if (playerReady) { clearInterval(ytRetryInt); ytRetryInt = null; return; }
+          if (window.YT?.Player) { ytApiReady = true; initPlayer(); return; }
+          if (ytRetries < 3) { ytRetries++; loadYtApi(); }
+          else { clearInterval(ytRetryInt); ytRetryInt = null; }
+        }, 4000);
+      }
     }
-    const ytRetryInt = setInterval(() => {
-      if (!ytApiStarted) return;
-      if (playerReady) { clearInterval(ytRetryInt); return; }
-      if (window.YT?.Player) { ytApiReady = true; initPlayer(); return; }
-      if (ytRetries < 3) { ytRetries++; loadYtApi(); } else clearInterval(ytRetryInt);
-    }, 4000);
 
     function createDeckPlayer(deck) {
       if (deck.player || !ytApiReady) return;
@@ -5202,6 +5215,8 @@
     function playIndex(idx, push, resumeSec = 0, autoNext = false) {
       if (idx < 0 || idx >= queue.length) return;
       if (push && isLockedForMe()) { toast("Room is locked by Host"); return; }
+      isSeeking = false;
+      clearTimeout(seekSafetyTimer);
       clearAbLoop(true);
       resetKaraokeVocalCutState(true);
       clearTimeout(lyricsDeferTimer);
@@ -5673,7 +5688,7 @@
       } else {
         $("seekBar").style.background = `linear-gradient(90deg, var(--scrubber-fill) ${pct}%, var(--scrubber-track) ${pct}%)`;
       }
-      $("miniProg").style.width = `${pct}%`;
+      $("miniProg").style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
     }
 
     function updateNowPlaying() {
@@ -6016,7 +6031,7 @@
       $("stArtist").textContent = best.split(",")[0].split("&")[0].trim().slice(0, 14) || "—";
       $("profileName").textContent = myNickname || "Listener";
       $("profileAv").textContent = ((myNickname || "U").trim()[0] || "U").toUpperCase();
-      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.8`;
+      $("profileSummary").textContent = `${listeningStats.plays || 0} plays · ${mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins}m`} listened · v23.9`;
     }
 
     function renderHome() {
@@ -6054,29 +6069,32 @@
         };
       });
 
-      const vg = $("vibeGrid"); vg.innerHTML = "";
+      const vg = $("vibeGrid"), vgFrag = document.createDocumentFragment();
       vibes.forEach((v) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "vibe-tile"; b.style.background = v.g;
         b.innerHTML = `<div class="vibe-t">${esc(v.t)}</div><div class="vibe-s">${esc(v.s)}</div>`;
         b.addEventListener("click", () => { haptic("light"); switchTab("tabSearch"); $("searchInput").value = v.q; runSearch(v.q); });
-        vg.appendChild(b);
+        vgFrag.appendChild(b);
       });
+      vg.innerHTML = ""; vg.appendChild(vgFrag);
 
       const seen = new Set(), items = [];
       [...historySongs, ...likedSongs].forEach((t) => { if (t?.videoId && !seen.has(t.videoId) && items.length < 10) { seen.add(t.videoId); items.push(t); } });
       const js = $("jumpSection"), jc = $("jumpCarousel"), hrList = $("homeRecentList");
       if (items.length) {
-        js.style.display = "flex"; jc.innerHTML = "";
+        js.style.display = "flex";
+        const jcFrag = document.createDocumentFragment(), hrFrag = document.createDocumentFragment();
         items.forEach((t) => {
           const c = document.createElement("div"); c.className = "jump-card";
           const imgSrc = thumb(t.videoId, t.artUrl);
           c.innerHTML = `${imgSrc ? `<img src="${imgSrc}" loading="lazy" decoding="async" alt="" />` : '<div style="width:100%;aspect-ratio:1/1;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#fe4428,#3b82f6);color:#fff;font-size:1.4rem;font-weight:800;">♫</div>'}<div class="jump-title">${esc(t.title)}</div><div class="jump-sub">${esc(t.channel || "YouTube Music")}</div>`;
           c.addEventListener("click", () => addTrack(t, true));
-          jc.appendChild(c);
+          jcFrag.appendChild(c);
         });
-        hrList.innerHTML = "";
-        items.slice(0, 5).forEach((t) => hrList.appendChild(buildTrackRow(t)));
+        items.slice(0, 5).forEach((t) => hrFrag.appendChild(buildTrackRow(t)));
+        jc.innerHTML = ""; jc.appendChild(jcFrag);
+        hrList.innerHTML = ""; hrList.appendChild(hrFrag);
       } else {
         js.style.display = "none";
         hrList.innerHTML = '<div class="empty">Tap any mix above or open <b>Search</b> to play your first song.</div>';
@@ -6270,7 +6288,7 @@
           ? `<div class="empty">No offline files match "${esc(libQuery)}".</div>`
           : '<div class="empty">Tap <b>Scan Device</b> or <b>+ Add</b> to play MP3/M4A/FLAC songs offline via ExoPlayer.</div>';
       } else if (localViewMode === "songs") {
-        locBox.innerHTML = "";
+        const locFrag = document.createDocumentFragment();
         locEntries.forEach(({ item: lt, origIdx }) => {
           const row = document.createElement("div"); row.className = "track-row";
           const locArt = thumb(lt.videoId);
@@ -6288,8 +6306,10 @@
           row.querySelector(".t-info").addEventListener("click", () => addTrack(lt, true));
           row.querySelector(".sh-loc").addEventListener("click", () => shareOfflineTrackFile(lt));
           row.querySelector(".rm-loc").addEventListener("click", () => openRemoveLocalTrackModal(lt, origIdx));
-          locBox.appendChild(row);
+          locFrag.appendChild(row);
         });
+        locBox.innerHTML = "";
+        locBox.appendChild(locFrag);
       } else {
         // Group offline tracks by Album, Artist, or Folder
         const groups = new Map();
@@ -6608,7 +6628,7 @@
     function openBackupModal() {
       haptic("light");
       openModal("Backup & Restore (.json)", (box) => {
-        const buildData = () => JSON.stringify({ app: "Music", version: "23.8", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
+        const buildData = () => JSON.stringify({ app: "Music", version: "23.9", exportedAt: new Date().toISOString(), playlists, likedSongs }, null, 2);
         box.innerHTML = `
           <div class="sec-sub">Back up all ${playlists.length} playlists and ${likedSongs.length} liked songs as JSON.</div>
           <button id="expJsonBtn" class="btn-primary">Save Backup (.json File)</button>
@@ -7587,6 +7607,12 @@
     }
 
     const lyricsMemCache = new Map();
+    function setLyricsMemCache(k, v) {
+      if (!k) return;
+      if (lyricsMemCache.has(k)) lyricsMemCache.delete(k);
+      setLyricsMemCache(k, v);
+      if (lyricsMemCache.size > 60) lyricsMemCache.delete(lyricsMemCache.keys().next().value);
+    }
     let lyricsOverrides = loadJSON("synctube_lyrics_overrides", {});
     let lastLyricsCandidates = [];
     let lyrReqSeq = 0;
@@ -8041,7 +8067,7 @@
         });
         if (myLyrSeq !== lyrReqSeq || queue[currentIndex]?.videoId !== tr.videoId) return;
         if (nativeRes?.ok && (nativeRes.syncedLyrics || nativeRes.plainLyrics) && renderLyricsPayload(tr, nativeRes)) {
-          if (!customTitle) lyricsMemCache.set(tr.videoId, nativeRes);
+          if (!customTitle) setLyricsMemCache(tr.videoId, nativeRes);
           return;
         }
       }
@@ -8070,7 +8096,7 @@
         // If we got a great Roman synced or plain hit, render immediately!
         if ((bestA.syncedLyrics && isBestRoman) || stageA[0].sc >= 170) {
           if (renderLyricsPayload(tr, bestA)) {
-            if (!customTitle) lyricsMemCache.set(tr.videoId, bestA);
+            if (!customTitle) setLyricsMemCache(tr.videoId, bestA);
             return;
           }
         }
@@ -8125,7 +8151,7 @@
       if (allPool.length) {
         const winner = allPool[0].res;
         if (renderLyricsPayload(tr, winner)) {
-          if (!customTitle) lyricsMemCache.set(tr.videoId, winner);
+          if (!customTitle) setLyricsMemCache(tr.videoId, winner);
           return;
         }
       }
@@ -8373,10 +8399,12 @@
     // =====================================================
     function lockScroll() {
       const open = $("playerSheet").classList.contains("open") || $("modalSheet").classList.contains("open") || karOpen || driveOpen || deskOpen;
-      document.body.style.overflow = open ? "hidden" : "";
+      const val = open ? "hidden" : "";
+      document.body.style.overflow = val;
+      document.documentElement.style.overflow = val;
     }
     function openSheet() { closeModal(); haptic("light"); if (queueDirty) { queueDirty = false; renderQueue(); } refreshSpotifyCarousel(); $("sheetDim").classList.add("open"); $("playerSheet").classList.add("open"); try { $("playerSheet").scrollLeft = 0; const ss = $("playerSheet").querySelector(".sheet-scroll"); if (ss) ss.scrollLeft = 0; window.scrollTo(0, window.scrollY); } catch {} lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); const tr = queue[currentIndex]; if (tr?.videoId && !tr.isRadio && lyrVid !== tr.videoId) loadLyrics(tr); }
-    function closeSheet() { if (batchMode === "queue") exitBatchMode(); resetAllSwipeTransforms(); $("playerSheet").classList.remove("open"); $("sheetDim").classList.remove("open"); lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); }
+    function closeSheet() { isSeeking = false; clearTimeout(seekSafetyTimer); if (batchMode === "queue") exitBatchMode(); resetAllSwipeTransforms(); $("sheetDim").style.opacity = ""; $("playerSheet").classList.remove("open"); $("sheetDim").classList.remove("open"); lockScroll(); if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop(); }
     function openModal(title, fn) { $("modalTitle").textContent = title; const b = $("modalBody"); b.innerHTML = ""; fn(b); $("modalSheet").scrollTop = 0; $("modalDim").classList.add("open"); $("modalSheet").classList.add("open"); lockScroll(); }
     function closeModal() { $("modalSheet").classList.remove("open"); $("modalDim").classList.remove("open"); lockScroll(); }
 
@@ -8419,46 +8447,119 @@
       });
     }, { passive: true });
 
-    // Smooth swipe-down-to-close on Modal Bottom Sheets (when scrolled to top)
+    // Smooth axis-locked swipe-down-to-close on Modal Bottom Sheets (zero slider / overscroll conflict!)
     (() => {
-      const ms = $("modalSheet");
+      const ms = $("modalSheet"), dim = $("modalDim");
       if (!ms) return;
-      let sy = 0, st = 0, dy = 0, pulling = false;
+      let sx = 0, sy = 0, st = 0, dy = 0, pulling = false, axis = null;
       ms.addEventListener("touchstart", (e) => {
-        if (e.touches.length !== 1 || ms.scrollTop > 2 || e.target.closest("input, textarea, select")) return;
-        sy = e.touches[0].clientY; st = Date.now(); dy = 0; pulling = true;
+        if (e.touches.length !== 1 || ms.scrollTop > 2 || e.target.closest("input, textarea, select, .eq-slider, .p-grid, .h-scroll")) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); dy = 0; pulling = true; axis = null;
       }, { passive: true });
       ms.addEventListener("touchmove", (e) => {
         if (!pulling || e.touches.length !== 1) return;
-        const r = e.touches[0].clientY - sy;
-        if (r <= 4) { dy = 0; ms.style.transform = ""; return; }
-        if (ms.scrollTop > 2) { pulling = false; ms.style.transform = ""; return; }
+        const rx = e.touches[0].clientX - sx, ry = e.touches[0].clientY - sy;
+        if (!axis) {
+          if (Math.abs(rx) < 8 && Math.abs(ry) < 8) return;
+          axis = (ry > 8 && Math.abs(ry) > Math.abs(rx) * 1.25) ? "y" : "other";
+          if (axis !== "y") { pulling = false; return; }
+        }
+        if (ms.scrollTop > 2 || ry <= 0) { dy = 0; ms.style.transform = ""; if (dim) dim.style.opacity = ""; return; }
+        if (e.cancelable) e.preventDefault();
         ms.style.transition = "none";
-        dy = r;
+        dy = ry;
         ms.style.transform = `translate3d(0, ${dy}px, 0)`;
-      }, { passive: true });
+        if (dim) dim.style.opacity = String(Math.max(0.15, 1 - dy / 340));
+      }, { passive: false });
       const endM = (ok) => {
         if (!pulling) return;
         pulling = false;
         const v = dy / Math.max(1, Date.now() - st);
-        ms.style.transition = "";
-        ms.style.transform = "";
-        if (ok && (dy > 88 || v > 0.52)) { haptic("light"); closeModal(); }
-        dy = 0;
+        ms.style.transition = ""; ms.style.transform = "";
+        if (dim) dim.style.opacity = "";
+        if (ok && axis === "y" && (dy > 88 || v > 0.52)) { haptic("light"); closeModal(); }
+        dy = 0; axis = null;
       };
       ms.addEventListener("touchend", () => endM(true));
       ms.addEventListener("touchcancel", () => endM(false));
     })();
 
-    // Swipe-down handle on Play Card
+    // Smooth swipe-down-to-minimize on Play Card (Header + Top of Scroll, ignores buttons & horizontal swipes!)
     (() => {
-      const h = $("sheetHandle"), sh = $("playerSheet");
-      let sy = 0, st = 0, dy = 0;
-      h.addEventListener("touchstart", (e) => { sy = e.touches[0].clientY; st = Date.now(); dy = 0; sh.style.transition = "none"; }, { passive: true });
-      h.addEventListener("touchmove", (e) => { const r = e.touches[0].clientY - sy; dy = r < 0 ? r * 0.16 : r; sh.style.transform = `translate3d(0, ${dy}px, 0)`; }, { passive: true });
-      const end = (ok) => { const v = dy / Math.max(1, Date.now() - st); sh.style.transition = ""; sh.style.transform = ""; if (ok && (dy > 90 || v > 0.55)) { haptic("light"); closeSheet(); } dy = 0; };
-      h.addEventListener("touchend", () => end(true));
-      h.addEventListener("touchcancel", () => end(false));
+      const h = $("sheetHandle"), sh = $("playerSheet"), dim = $("sheetDim");
+      const ss = sh.querySelector(".sheet-scroll");
+      let sx = 0, sy = 0, st = 0, dy = 0, act = false, axis = null;
+
+      const onStart = (e, fromScroll) => {
+        if (e.touches.length !== 1 || e.target.closest("button, input, .drag-h, .fm-preset-strip, .q-tools-row")) return;
+        if (fromScroll && ss && ss.scrollTop > 2) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); dy = 0; act = true; axis = null;
+      };
+      const onMove = (e, fromScroll) => {
+        if (!act || e.touches.length !== 1) return;
+        const rx = e.touches[0].clientX - sx, ry = e.touches[0].clientY - sy;
+        if (!axis) {
+          if (Math.abs(rx) < 8 && Math.abs(ry) < 8) return;
+          axis = (Math.abs(ry) > Math.abs(rx) * 1.25 && (!fromScroll || ry > 0)) ? "y" : "other";
+          if (axis !== "y") { act = false; return; }
+        }
+        if (fromScroll && ss && ss.scrollTop > 2) { act = false; sh.style.transition = ""; sh.style.transform = ""; if (dim) dim.style.opacity = ""; return; }
+        if (ry < 0 && fromScroll) return;
+        if (e.cancelable) e.preventDefault();
+        sh.style.transition = "none";
+        dy = ry < 0 ? ry * 0.14 : ry;
+        sh.style.transform = `translate3d(0, ${dy}px, 0)`;
+        if (dim && dy > 0) dim.style.opacity = String(Math.max(0.12, 1 - dy / 420));
+      };
+      const onEnd = (ok) => {
+        if (!act) return;
+        act = false;
+        const v = dy / Math.max(1, Date.now() - st);
+        sh.style.transition = ""; sh.style.transform = "";
+        if (dim) dim.style.opacity = "";
+        if (ok && axis === "y" && (dy > 96 || v > 0.55)) { haptic("light"); closeSheet(); }
+        dy = 0; axis = null;
+      };
+      h.addEventListener("touchstart", (e) => onStart(e, false), { passive: true });
+      h.addEventListener("touchmove", (e) => onMove(e, false), { passive: false });
+      h.addEventListener("touchend", () => onEnd(true));
+      h.addEventListener("touchcancel", () => onEnd(false));
+      if (ss) {
+        ss.addEventListener("touchstart", (e) => onStart(e, true), { passive: true });
+        ss.addEventListener("touchmove", (e) => onMove(e, true), { passive: false });
+        ss.addEventListener("touchend", () => onEnd(true));
+        ss.addEventListener("touchcancel", () => onEnd(false));
+      }
+    })();
+
+    // Smooth swipe-down-to-close on Fullscreen Karaoke header (.k-top)
+    (() => {
+      const ks = $("karSheet"), kt = ks?.querySelector(".k-top");
+      if (!ks || !kt) return;
+      let sy = 0, st = 0, dy = 0, act = false;
+      kt.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1 || e.target.closest("button")) return;
+        sy = e.touches[0].clientY; st = Date.now(); dy = 0; act = true;
+      }, { passive: true });
+      kt.addEventListener("touchmove", (e) => {
+        if (!act || e.touches.length !== 1) return;
+        const r = e.touches[0].clientY - sy;
+        if (r <= 4) { dy = 0; ks.style.transform = ""; return; }
+        if (e.cancelable) e.preventDefault();
+        ks.style.transition = "none";
+        dy = r;
+        ks.style.transform = `translate3d(0, ${dy}px, 0)`;
+      }, { passive: false });
+      const endK = (ok) => {
+        if (!act) return;
+        act = false;
+        const v = dy / Math.max(1, Date.now() - st);
+        ks.style.transition = ""; ks.style.transform = "";
+        if (ok && (dy > 90 || v > 0.52)) { haptic("light"); closeKaraoke(); }
+        dy = 0;
+      };
+      kt.addEventListener("touchend", () => endK(true));
+      kt.addEventListener("touchcancel", () => endK(false));
     })();
 
     // =====================================================
@@ -8672,6 +8773,7 @@
           axis = null; dx = 0;
           cue.classList.remove("show");
           if (!wasX) return;
+          lastCarouselSwipeAt = Date.now();
 
           if (isFmSwipe) {
             clearCarouselStyles();
@@ -8847,6 +8949,7 @@
         lastSec = -1;
         renderStats();
       }
+      if (typeof updateLiveVisualizerLoop === "function") updateLiveVisualizerLoop();
     });
     window.addEventListener("online", () => { if (!fbReady) initFirebaseLazy(); });
 
@@ -9134,7 +9237,22 @@
       toast(shuffleOn ? "Shuffle: ON" : "Shuffle: OFF");
     });
 
-    $("seekBar").addEventListener("input", () => { isSeeking = true; const v = Number($("seekBar").value); $("tCur").textContent = fmt(v); updateScrubberFill(v, Number($("seekBar").max) || 100); });
+    $("seekBar").addEventListener("input", () => {
+      isSeeking = true;
+      clearTimeout(seekSafetyTimer);
+      seekSafetyTimer = setTimeout(() => { isSeeking = false; }, 6000);
+      const v = Number($("seekBar").value);
+      $("tCur").textContent = fmt(v);
+      updateScrubberFill(v, Number($("seekBar").max) || 100);
+    });
+    const releaseSeekingSafe = () => { clearTimeout(seekSafetyTimer); isSeeking = false; };
+    $("seekBar").addEventListener("touchcancel", releaseSeekingSafe, { passive: true });
+    $("seekBar").addEventListener("pointercancel", releaseSeekingSafe, { passive: true });
+    $("seekBar").addEventListener("blur", releaseSeekingSafe, { passive: true });
+    $("seekBar").addEventListener("touchend", () => {
+      clearTimeout(seekSafetyTimer);
+      seekSafetyTimer = setTimeout(() => { isSeeking = false; }, 220);
+    }, { passive: true });
     function seekActivePlayer(sec) {
       if (currentIndex < 0) return;
       if (queue[currentIndex]?.isRadio || playingWebRadio) {
@@ -9159,6 +9277,7 @@
       syncLockscreenPosition(true);
     }
     $("seekBar").addEventListener("change", () => {
+      clearTimeout(seekSafetyTimer);
       const sec = Number($("seekBar").value); isSeeking = false;
       haptic("light");
       seekActivePlayer(sec);
@@ -9285,7 +9404,6 @@
     });
 
     const syncClearSearchX = () => $("clearSearchBtn").classList.toggle("show", Boolean($("searchInput").value.trim()));
-    $("searchInput").addEventListener("input", syncClearSearchX);
     $("clearSearchBtn").addEventListener("click", () => {
       haptic("light");
       $("searchInput").value = "";
@@ -9695,6 +9813,7 @@
           if (!directPlayLiveReady && Date.now() - directPlayStartedAt < 900) return;
           setPlayIcons(false);
         } else if (ev.type === "ended") {
+          if (nativeCrossfadeActive) return;
           if (!directPlayLiveReady && Date.now() - directPlayStartedAt < 900) return;
           setPlayIcons(false);
           if (consumeSleepTrackStop()) return;
@@ -10046,21 +10165,34 @@
         return;
       }
       try {
-        const cvs = document.createElement("canvas");
-        cvs.width = 24; cvs.height = 24;
-        const ctx = cvs.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(imgEl, 0, 0, 24, 24);
-        const data = ctx.getImageData(0, 0, 24, 24).data;
-        let bestScore = -1, br = 255, bg = 83, bb = 59;
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i], g = data[i+1], b = data[i+2];
-          const max = Math.max(r, g, b), min = Math.min(r, g, b);
-          const lum = (max + min) / 2;
-          const sat = max - min;
-          if (lum < 48 || lum > 228 || sat < 36) continue;
-          const score = sat * 1.4 - Math.abs(lum - 132) * 0.5;
-          if (score > bestScore) { bestScore = score; br = r; bg = g; bb = b; }
+        const srcKey = imgEl.currentSrc || imgEl.src || "";
+        let rgb = srcKey ? accentColorCache.get(srcKey) : null;
+        if (!rgb) {
+          if (!accentCanvas) {
+            accentCanvas = document.createElement("canvas");
+            accentCanvas.width = 24; accentCanvas.height = 24;
+            accentCtx = accentCanvas.getContext("2d", { willReadFrequently: true });
+          }
+          accentCtx.clearRect(0, 0, 24, 24);
+          accentCtx.drawImage(imgEl, 0, 0, 24, 24);
+          const data = accentCtx.getImageData(0, 0, 24, 24).data;
+          let bestScore = -1, br = 255, bg = 83, bb = 59;
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i+1], b = data[i+2];
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            const lum = (max + min) / 2;
+            const sat = max - min;
+            if (lum < 48 || lum > 228 || sat < 36) continue;
+            const score = sat * 1.4 - Math.abs(lum - 132) * 0.5;
+            if (score > bestScore) { bestScore = score; br = r; bg = g; bb = b; }
+          }
+          rgb = [br, bg, bb];
+          if (srcKey) {
+            accentColorCache.set(srcKey, rgb);
+            if (accentColorCache.size > 60) accentColorCache.delete(accentColorCache.keys().next().value);
+          }
         }
+        const [br, bg, bb] = rgb;
         const isLight = document.documentElement.getAttribute("data-theme") === "light";
         const r1 = isLight ? Math.max(20, Math.round(br * 0.85)) : Math.min(255, Math.round(br * 1.08));
         const g1 = isLight ? Math.max(20, Math.round(bg * 0.85)) : Math.min(255, Math.round(bg * 1.08));
@@ -10125,8 +10257,9 @@
         if (e.touches.length !== 1) return;
         if (Math.abs(e.touches[0].clientX - tapStartX) > 12 || Math.abs(e.touches[0].clientY - tapStartY) > 12) tapMoved = true;
       }, { passive: true });
+      stage.addEventListener("touchcancel", () => { tapMoved = true; }, { passive: true });
       stage.addEventListener("touchend", () => {
-        if (tapMoved || currentIndex < 0) return;
+        if (tapMoved || carouselAnimating || (Date.now() - lastCarouselSwipeAt < 420) || currentIndex < 0) return;
         const rect = stage.getBoundingClientRect();
         const relX = (tapStartX - rect.left) / Math.max(1, rect.width);
         const side = relX < 0.26 ? "L" : (relX > 0.74 ? "R" : "");
@@ -10218,7 +10351,7 @@
                 verified: true
               };
               saveLyricsOverride(tr.videoId, chosen);
-              lyricsMemCache.set(tr.videoId, chosen);
+              setLyricsMemCache(tr.videoId, chosen);
               lyrVid = tr.videoId;
               renderLyricsPayload(tr, chosen);
               closeModal();
@@ -10266,7 +10399,7 @@
             verified: true
           };
           saveLyricsOverride(tr.videoId, customObj);
-          lyricsMemCache.set(tr.videoId, customObj);
+          setLyricsMemCache(tr.videoId, customObj);
           lyrVid = tr.videoId;
           renderLyricsPayload(tr, customObj);
           closeModal();
@@ -10610,6 +10743,7 @@
     };
 
     $("searchInput").addEventListener("input", () => {
+      syncClearSearchX();
       clearTimeout(sugTimer);
       const q = $("searchInput").value.trim();
       if (q.length < 2 || q.startsWith("http") || !window.AndroidBridge?.fetchSearchSuggestions) {
@@ -11007,7 +11141,7 @@
         openDriveMode();
       } else if (t === "offline") {
         switchTab("tabLibrary");
-        setTimeout(() => $("localList")?.scrollIntoView({ behavior: "smooth", block: "start" }), 180);
+        setTimeout(() => { const el = $("localList"); if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 82), behavior: "smooth" }); }, 180);
       }
     };
 
@@ -11046,7 +11180,7 @@
     setTimeout(() => {
       try {
         if (!localStorage.getItem("synctube_v237_audiofix")) {
-          localStorage.setItem("synctube_v237_audiofix", "1");
+          safeSetStorage("synctube_v237_audiofix", "1");
           window.AndroidBridge?.setVolumeLeveling?.(false);
         }
       } catch {}
@@ -12851,8 +12985,17 @@
       nativeCrossfadeLockUntil = now + Math.round(fadeDur * 1000) + 1800;
 
       const commitUiToNext = () => {
+        isSeeking = false;
+        clearAbLoop(true);
+        resetKaraokeVocalCutState(true);
         currentIndex = nextIdx;
-        localPosSec = 0; localDurSec = 0;
+        const parsedDur = parseDurationStr(nextTr.duration);
+        localPosSec = 0; localDurSec = parsedDur; lastSec = -1; lastDur = -1;
+        $("tCur").textContent = "0:00";
+        $("tDur").textContent = parsedDur > 0 ? fmt(parsedDur) : "0:00";
+        $("seekBar").max = parsedDur > 0 ? parsedDur : 100;
+        $("seekBar").value = 0;
+        updateScrubberFill(0, parsedDur > 0 ? parsedDur : 100);
         crossfadeMul = 1.0; fadeMul = 1.0;
         recordHistory(nextTr);
         renderQueue();
@@ -12911,6 +13054,8 @@
       }
       $("vizBars")?.classList.remove("live-pcm");
       $("fmVizBar")?.classList.remove("live-pcm");
+      $("vizBars")?.querySelectorAll("span").forEach((s) => { s.style.transform = ""; });
+      $("fmVizBar")?.querySelectorAll("span").forEach((s) => { s.style.transform = ""; });
     }
 
     function updateLiveVisualizerLoop() {
@@ -12944,21 +13089,19 @@
           if (!isFm && playSpans.length) {
             for (let i = 0; i < playSpans.length; i++) {
               const v = Number(bands[i % 10]) || 8;
-              playSpans[i].style.height = `${Math.max(4, Math.round((v / 100) * 24))}px`;
+              playSpans[i].style.transform = `scaleY(${Math.max(0.16, Math.min(1, v / 100)).toFixed(3)})`;
             }
           } else if (isFm && fmSpans.length) {
             for (let i = 0; i < fmSpans.length; i++) {
               const bi = Math.min(9, Math.floor((i * 10) / fmSpans.length));
               const v = Number(bands[bi]) || 8;
-              fmSpans[i].style.height = `${Math.max(4, Math.round((v / 100) * 22))}px`;
+              fmSpans[i].style.transform = `scaleY(${Math.max(0.16, Math.min(1, v / 100)).toFixed(3)})`;
             }
           }
         } catch {}
       }, 65);
     }
 
-    // Hook visualizer lifecycle cleanly into playback, sheet, and visibility changes
-    document.addEventListener("visibilitychange", updateLiveVisualizerLoop);
 
     // 1-Tap Batch 320k Offline Download Queue (Playlists, Albums & Liked Songs)
     function updateBatchDlBanner() {
@@ -13733,7 +13876,9 @@
       const ranked = scored.slice(0, 10).map((x) => x.item);
       karCutCandidates = ranked;
       if (ranked.length) {
+        if (karCutCache.has(tr.videoId)) karCutCache.delete(tr.videoId);
         karCutCache.set(tr.videoId, ranked);
+        if (karCutCache.size > 40) karCutCache.delete(karCutCache.keys().next().value);
         activateKaraokeTrack(tr, ranked[0], origPos, origDur);
       } else {
         karCutBusy = false;

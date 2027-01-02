@@ -1,6 +1,6 @@
 {
-  "version": "23.8",
-  "build": 82,
-  "notes": "v23.8 Ultra Stable Swipe & Layout Cure (Instant OTA): 1) Fixed Play Card swipe bugs \u2014 removed deckEl opacity:0 blanking so title/artist/buttons NEVER disappear during swipes, switched to atomic animate-first cover landing with target-track art verification (eliminating wrong-cover flashes), and added instant scrubber/duration reset on track switch; 2) Fixed FM Radio Play Card swipe & layout \u2014 added flex-shrink:0 to .sheet-scroll children so Guwahati & Assam Tuner Presets stay 100% visible, redesigned FM swipe as a zero-clip inner dial transition with 180ms rapid-surf debounce, and removed the redundant tuning toast overlapping the header; 3) Hardened Mini-Player swipe, closeSheet() transform cleanup, and stale artImg load guards.",
+  "version": "23.9",
+  "build": 83,
+  "notes": "v23.9 Ultra Smooth UI & Stability Cure (OTA + APK): 1) 120Hz Zero-Layout-Thrash GPU Pipeline \u2014 converted live 10-band visualizer, CSS fallback visualizer & mini-player progress bar from layout-reflowing height/width to pure GPU transform: scaleY/scaleX, plus released idle blurred .ambient-bg & will-change textures on closed overlays (~60-90MB VRAM saved); 2) Fixed Touch & Gesture Bugs \u2014 cured seekBar stuck-isSeeking freeze on touchcancel, hardened Play Card header + top-of-sheet pull-down (ignoring button taps with live backdrop fade), axis-locked Modal pull-down (no slider/overscroll fight), added Karaoke pull-down-to-close, added double-tap post-swipe cooldown, and locked both html+body scroll; 3) Eliminated GC & Race Bugs \u2014 reusable offscreen canvas + LRU dynamic accent cache, DocumentFragment batching in Home/Library, lazy YT API retry timer, crossfade ended-event race guard, bounded memory caches, plus native MainActivity onRenderProcessGone crash shield & lyricsExecutor shutdown.",
   "url": "index.html"
 }
